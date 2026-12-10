@@ -195,6 +195,31 @@ edilirken (yüz yönelimi, dış normal) bu işaret kuralının doğru takip edi
 makalesindeki "funnel" + yönelim teoremleri (Theorem 12, Lemma 13) tam da bunun genel/matematiksel
 çözümü.
 
+## Basit silindir + düz yol karşılaştırması (10 Aralık 2026)
+
+`tests/compare_analytic_vs_section_cylinder.py`: alet ekseni yolun teğetiyle çakışacak şekilde
+kurulan bir silindir (R=10, L=80), düz 120 mm'lik bir yol boyunca kendi ekseni doğrultusunda
+ötelendiğinde (en temiz durum - ara istasyonlarda kesit hep aynı daire olmalı), mevcut yöntemin
+(alet N kenarlı çokgenle - tessellate edilmiş - temsil edilip düzlemle kesilmesi) kesit
+yarıçapındaki hatasını, "analitik" (daire kapalı form, hata yapısal olarak sıfır) ile
+karşılaştırdı:
+
+| N (çokgen köşe) | mevcut yöntem max \|r-R\|/R | analitik |
+|---:|---:|---:|
+| 8   | 7.61e-2 | 0 |
+| 16  | 1.92e-2 | 0 |
+| 32  | 4.82e-3 | 0 |
+| 64  | 1.20e-3 | 0 |
+| 128 | 3.01e-4 | 0 |
+
+Hata tam olarak beklenen `~1/N²` ile ölçekleniyor (her N ikiye katlanınca hata dörtte birine
+iniyor) - mevcut yöntemin "konveks aletler için analitik/tam" diye adlandırdığımız kesit adımı,
+aslında **aletin kendisinin bir çokgen/mesh yaklaşıklığı üzerinden tam** oluyor; yuvarlak
+(silindir, küre, koni) aletlerde bu, N'i yükseltip hatayı küçültmek dışında giderilemiyor.
+Analitik (`n·ẋ=0` ile daire/koni/küre için kapalı form) yöntemde bu hata türü **yapısal olarak
+yok** - tam da kullanıcının en çok kullandığını söylediği alet sınıfı (silindir, kum saati gibi
+devir yüzeyleri) için somut, ölçülebilir bir kazanç.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
