@@ -398,6 +398,56 @@ yok. Düzlemsel/helis özel durumlarında θ'nin sabit çıkması sadece EK bir 
 (hesabı daha da ucuzlatıyor - tek bir açı hesapla, her s'de aynısını kullan), asıl
 kazanç (entegrasyonsuzluk) zaten her yolda geçerli.
 
+## Aşama 2'ye ilk adım: düz (planar) yüzler - köşeli/çıkıntılı borular (10 Aralık 2026)
+
+Devir yüzeylerinden sonra, kullanıcının isteğiyle **köşeli/çıkıntılı boru tarzı** (devir
+yüzeyi OLMAYAN, düz yüzlerden oluşan) aletlere geçtim. `AnalyticFlatFace`
+(`pda_bodysweep_analytic.py`): düz bir yüzün yerel normali `n0` SABİT (θ'ya bağlı değil -
+devir yüzeyinden farkı bu), yüz `X0(u,v) = offset + u·dir_u + v·dir_v` ile parametrelenir.
+`n·v=0` koşulu burada **trigonometrik değil, LİNEER**:
+
+    A(s) + B(s)·u + C(s)·v = 0
+
+yani sabit `s`'de `(u,v)` düzleminde bir **doğru** - devir yüzeyindekinden bile daha basit
+(kök bulmaya, `arccos`'a gerek yok; doğruyu yüzün `[u_lo,u_hi]×[v_lo,v_hi]` dikdörtgenine
+kesmek yeterli).
+
+**Gerçek test:** 40×40mm kare kesitli, 120mm uzunluğunda, bir yüzünde 10×15mm dikdörtgen
+çıkıntılı (kama/anahtar gibi) GERÇEK bir alet kurup (FreeCAD'de gerçek B-rep), 8 düz yüzünü
+(4 ana kare yüz + çıkıntının 3 yüzü, +Y yüzü çıkıntı için ikiye bölünmüş) GERÇEK BSpline yol
+üzerinde (dikey montaj, axis='z') test ettim. Bağımsız `n·v` kontrolü: en kötü |n·v| = 1.2e-5
+(40 kesişim noktasında) - sağlam.
+
+**Beklenmedik ama çok anlamlı bulgu:** 8 yüzden sadece **2 tanesinde** (`-Y` ve çıkıntının üst
+yüzü `kama_üst`) yol boyunca bir iç-yüzey grazing çizgisi (doğru parçası dikdörtgenin içini
+kesiyor) bulundu; diğer 6 yüzde (ikisi path teğeti yönüne bakan +X/-X, ikisi çıkıntının yan
+yüzleri, ikisi ana +Y yüzünün parçaları) `n·v` yüzün TAMAMINDA aynı işarette kaldı (hep
++1.0 ya da hep -1.0 civarı, s'den bağımsız) - yani o yüzler **hiç grazing'e girmiyor**,
+baştan sona ya tamamen görünür (siluetin "ön" tarafı) ya tamamen gizli kalıyor.
+
+Nedeni fiziksel olarak açık: yolun yerel çerçevesinde `e1` (X) yönü **yol teğetine**
+(`t`), `e2` (Y) yönü yolun **yana doğru döndüğü yöne** karşılık geliyor (önceki bölümlerdeki
+θ=90°/270° sonucuyla aynı eksen). Teğet yönüne bakan yüzeyler (+X/-X, kamanın yan yüzleri)
+yol ilerledikçe hep "ön" ya da hep "arka" kalıyor - bunların komşu KÖŞE ÇİZGİLERİ (kenarlar)
+HER NOKTADA zaten siluetin bir parçası, ayrıca hiçbir grazing hesabı gerekmiyor (yolun
+`M(s)` ile sabit bir yerel noktayı taşımak yeterli). Sadece yolun döndüğü yöne bakan
+yüzeylerde (`-Y`, `kama_üst`) gerçek bir iç-yüzey grazing çizgisi oluşuyor - tam da
+poligonal/konveks cisimlerin klasik siluet teorisiyle örtüşüyor (siluet, komşu yüz
+normallerinin görüş yönüne göre işaret DEĞİŞTİRDİĞİ kenarlardan geçer; düz bir yüzün
+içinde ancak yüzeyin kendi hareketi - buradaki `ω×X0` terimi - yüzey normali SABİT olsa
+bile görüş/hız vektörünü yüz üzerinde değiştirebildiği zaman bir iç-kesişme olabilir).
+
+**Pratik sonuç:** Köşeli/prizmatik aletlerde envelope'un büyük kısmı, düz yüzler arasındaki
+**sabit köşe çizgilerinin** basitçe `M(s)` ile taşınmasıyla (hiç `n·v=0` çözülmeden)
+oluşuyor; GERÇEK (ve ucuz - lineer) grazing hesabı sadece yolun dönüş yönüne bakan az
+sayıda yüzde gerekiyor. Bunu, gerçek belgede köşe çizgileri (gri) + iki grazing izini (kırmızı/
+mavi/sarı) üst üste çizip görsel olarak doğruladım - tutarlı.
+
+**Açık soru (Aşama 2'nin geri kalanı):** Bu "hangi yüz grazing'e giriyor" ayrımını,
+her yüz için deneme yapmadan, yüzün normal yönü + yolun döngü yönünden ÖNCEDEN (a priori)
+çıkarsayan bir kural yazılabilir mi - [AMS15]'in "funnel" + yönelim teoremleri muhtemelen
+tam bunu formalize ediyor.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,

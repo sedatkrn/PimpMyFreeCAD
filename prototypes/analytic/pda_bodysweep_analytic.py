@@ -105,3 +105,71 @@ class AnalyticRevolveTool:
         for th in {(phi + dphi) % (2 * np.pi), (phi - dphi) % (2 * np.pi)}:
             out.append((th, self.world_point(w, th, P, M), self.world_normal(w, th, M)))
         return out
+
+
+class AnalyticFlatFace:
+    """Duz (planar) bir yuz: yerel normal n0 SABIT (theta'ya bagli degil - devir yuzeyinden
+    farki bu). Yuz, alet-yerel cercevede iki serbest koordinatla parametrelenir:
+        X0(u, v) = u*dir_u + v*dir_v + offset
+    (ornegin bir kare borunun +x yuzu: offset=half*e1, dir_u=a (eksen boyunca, w), dir_v=e2
+    (yukseklik/genislik boyunca, y), n0=e1).
+
+    n.v=0 koşulu burada TRIGONOMETRIK degil, LINEER:
+        n0.e0 + n0.(omega x offset) + u*(n0.(omega x dir_u)) + v*(n0.(omega x dir_v)) = 0
+    yani  A(s) + B(s)*u + C(s)*v = 0  - sabit s'de (u,v) duzleminde bir DOGRU.
+    """
+
+    def __init__(self, n0, offset, dir_u, dir_v, u_lo, u_hi, v_lo, v_hi):
+        self.n0 = np.asarray(n0, float)
+        self.offset = np.asarray(offset, float)
+        self.dir_u = np.asarray(dir_u, float)
+        self.dir_v = np.asarray(dir_v, float)
+        self.u_lo, self.u_hi = u_lo, u_hi
+        self.v_lo, self.v_hi = v_lo, v_hi
+
+    def world_point(self, u, v, P, M):
+        X0 = self.offset + u * self.dir_u + v * self.dir_v
+        return P + M @ X0
+
+    def world_normal(self, M):
+        n = M @ self.n0
+        return n / np.linalg.norm(n)
+
+    def _ABC(self, path, s):
+        P, M, omega = frame_omega(path, s)
+        e0 = np.array([1.0, 0, 0])
+        n0 = self.n0
+        A = n0 @ e0 + n0 @ np.cross(omega, self.offset)
+        B = n0 @ np.cross(omega, self.dir_u)
+        C = n0 @ np.cross(omega, self.dir_v)
+        return A, B, C, P, M
+
+    def characteristic_line(self, path, s):
+        """Bu yuzde, bu s'de n.v=0 dogrusu: A + B*u + C*v = 0. Dondurulen deger:
+        None (dogru yok / tum yuz ayni isarette - grazing yok), ya da (A,B,C) katsayilari
+        - cagiran kod bunu u_lo..u_hi / v_lo..v_hi dikdortgeniyle kesistirip segment bulur."""
+        A, B, C, P, M = self._ABC(path, s)
+        return A, B, C
+
+    def clip_segment(self, path, s):
+        """Dogruyu [u_lo,u_hi]x[v_lo,v_hi] dikdortgenine kesip, sinirlar icindeki
+        (en fazla 2) uc noktayi dunya koordinatinda dondurur (yoksa bos liste)."""
+        A, B, C, P, M = self._ABC(path, s)
+        pts_uv = []
+        # kenar v=v_lo, v=v_hi: A+B u + C v_fix = 0 -> u = -(A+C v_fix)/B (B!=0 ise)
+        for v_fix in (self.v_lo, self.v_hi):
+            if abs(B) > 1e-12:
+                u = -(A + C * v_fix) / B
+                if self.u_lo - 1e-9 <= u <= self.u_hi + 1e-9:
+                    pts_uv.append((u, v_fix))
+        for u_fix in (self.u_lo, self.u_hi):
+            if abs(C) > 1e-12:
+                v = -(A + B * u_fix) / C
+                if self.v_lo - 1e-9 <= v <= self.v_hi + 1e-9:
+                    pts_uv.append((u_fix, v))
+        # tekrarlari ayikla
+        uniq = []
+        for p in pts_uv:
+            if not any(abs(p[0]-q[0]) < 1e-7 and abs(p[1]-q[1]) < 1e-7 for q in uniq):
+                uniq.append(p)
+        return [(self.world_point(u, v, P, M), self.world_normal(M)) for u, v in uniq]
