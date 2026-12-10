@@ -175,6 +175,26 @@ Kademe planı (riski en düşükten en yükseğe):
    (fast/standard/coarse) bir yapı var, Aşama 1-2 buraya "en analitik, en hızlı" yeni bir üst
    kademe olarak eklenebilir, mevcut yöntemler düşmez.
 
+## Aşama 0 doğrulandı (10 Aralık 2026)
+
+Kullanıcının attığı DeepSeek kaynaklı `ConicalTuzlukSweep` prototipi
+(`prototypes/analytic/conical_tuzluk_sweep.py`) tam olarak yukarıdaki teorinin dairesel-kesit
+özel halini (eksenel-simetrik frustum alet + düzlemsel/dairesel yol, dikey eksen) kapalı form
+olarak çözüyor: `X±(w,t) = r(t) ± rho(w)·n̂(t)` karakteristik eğrisi.
+
+`tests/validate_conical_tuzluk_sweep.py` ile doğrulandı: karakteristik eğriden hesaplanan halka
+alanı, Minkowski-buffer (shapely) alanıyla 3 farklı `w`'de < 1e-5 bağıl hatayla örtüşüyor; toplam
+hacim de dairesel-yol kapalı formuyla < %0.3 hatayla örtüşüyor (hata sayısal integrasyonun `n_w`
+adım sayısından - kapalı forma yaklaşırken küçülüyor). Yani **Aşama 1'in temel iddiası (analitik
+karakteristik eğri = gerçek zarf) bu basit ama gerçek durumda sayısal olarak kanıtlandı.**
+
+Not (küçük ama B-rep inşasında önemli bir detay): kodun `left`/`right` adlandırması yanıltıcı -
+`left = r + rho·n̂` aslında normal yönüne (bu script'teki `n_hat` işaretine) bağlı olarak İÇ
+halka, `right = r - rho·n̂` DIŞ halka çıkıyor (test bunu `abs()` ile atlıyor). Gerçek B-rep inşa
+edilirken (yüz yönelimi, dış normal) bu işaret kuralının doğru takip edilmesi gerekecek - Adsul
+makalesindeki "funnel" + yönelim teoremleri (Theorem 12, Lemma 13) tam da bunun genel/matematiksel
+çözümü.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
