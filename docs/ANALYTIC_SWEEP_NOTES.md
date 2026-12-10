@@ -366,6 +366,36 @@ gerçek belgeye çizip Front ve Isometric görünümlerinde kontrol ettim: yatı
 sınır çizgileri, yolu takip ederek beklenen "Rail Pipe" görünümünü verdi - köşede
 makul şekilde ayrışıyor, görsel olarak tutarlı.
 
+## Gerçekten 3B (düzlemsel olmayan, burkulan) yol testi - asıl soruya cevap (10 Aralık 2026)
+
+Önceki iki özel durum (dikey montaj, yatık montaj) hep **düzlemsel** yollardaydı ve θ sabit
+çıkıyordu - bu da "entegrasyona hiç gerek yok mu, yoksa sadece düzlemsel yol mu kolaylaştırdı"
+sorusunu akla getiriyordu. Bunu ayırt etmek için GERÇEKTEN burkulan bir 3B yol kurdum: gerçek
+BSpline yolun XY şeklini alıp, z'yi düzensiz bir dalga ile (iki farklı frekanslı sinüs
+toplamı) yukarı-aşağı kaldırdım - böylece yolun teğeti hem dönüyor hem eğiliyor, hiçbir
+düzleme sıkışmıyor (önce basit bir helis de denedim - ilginç biçimde onda bile θ sabit
+çıktı, çünkü düzgün helisin açısal hızı govde çerçevesinde SABİT kalıyor; asıl ayırt edici
+test, eğriliği/burulması s boyunca DEĞİŞEN bir yol).
+
+**Sonuç - bu kez θ gerçekten değişiyor** (87.7°–91.4° arası dalgalanıyor, sabit kalmıyor) -
+yani bu artık gerçek bir 3B problem, önceki iki özel durumun kolaylaştırması burada geçerli
+değil. Buna rağmen:
+
+- Kapalı form (tek bir trigonometrik denklem kökü, `grazing_thetas`) HER `(w,s)` noktasında
+  **hiçbir entegrasyona, önceki noktaya, başlangıç değerine gerek duymadan** doğrudan çözüldü.
+- Bağımsız `n·v` kontrolü yine küçük kaldı (~1e-5 - 3e-4, yol örnekleme çözünürlüğüyle sınırlı,
+  önceki testlerle aynı mertebede), θ+0.15 sapmasında hâlâ büyük (~0.1-0.19) - kökler sağlam.
+- Hem dikey (axis='z') hem yatık (axis='t') montaj bu gerçekten burkulan yolda da doğrulandı.
+
+**Cevap:** SEDE'nin Runge-Kutta/ODE'ye ihtiyaç duymasının sebebi hiçbir zaman "yol
+düzlemsel değil" değildi - sebep, GENEL (eksenel simetrik olmayan) nesnelerde `n·v=0`
+koşulunun kapalı formda çözülemeyip sadece yerel diferansiyel denklemle TAKİP edilebilmesiydi.
+Bizim durumumuzda (devir yüzeyi) her `(w,s)` noktası zaten bağımsız, kapalı formda,
+TEK ADIMDA çözülüyor - yol düzlemsel olsun ya da olmasın, entegrasyona hiçbir zaman gerek
+yok. Düzlemsel/helis özel durumlarında θ'nin sabit çıkması sadece EK bir basitleştirme
+(hesabı daha da ucuzlatıyor - tek bir açı hesapla, her s'de aynısını kullan), asıl
+kazanç (entegrasyonsuzluk) zaten her yolda geçerli.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
