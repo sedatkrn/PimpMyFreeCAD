@@ -80,8 +80,14 @@ def main():
     th_deg = sorted(round(np.degrees(t)) % 360 for t in th_list)
     print(f"\n  Teori kontrolu (koni/tuzluk): theta = {th_deg} (beklenen: [90, 270])")
 
+    # 3) Ayni silindir, ama 90 derece yatik (axis='t', Rail Pipe tarzi), coklu w degerinde:
+    #    bu da theta=90/270'e indirgeniyor (w ve yoldan bagimsiz), makine hassasiyetinde.
+    rod_t = AnalyticRevolveTool(axis="t", rho=lambda w: 8.0, drho=lambda w: 0.0, w_lo=0, w_hi=40)
+    w3 = test_case("silindir, eksen='t' (90 derece yatik), coklu w, egri yol",
+                    rod_t, path, w_vals=[1, 20, 40], s_vals=[60, 120, 200])
+
     print("\nSONUÇ:", "TÜM KÖKLER n.v=0'I SAĞLIYOR (kalan iz, yol örneklemesinin kendi "
-          "hatası - bkz. yukarı)" if max(w1, w2) < 1e-4 else "HATA VAR")
+          "hatası - bkz. yukarı)" if max(w1, w2, w3) < 1e-4 else "HATA VAR")
 
 
 if __name__ == "__main__":

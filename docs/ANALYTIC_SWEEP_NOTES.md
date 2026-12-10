@@ -338,6 +338,34 @@ yolun o noktadaki eğrilik yarıçapı `rho(w)`'dan küçük olduğunda komşu n
 taraması, Fusion 360'ın yaptığı gibi (çözmek yerine uyarmak) kullanıcıya nerede dikkatli
 olması gerektiğini söylemek için yeterli olabilir.
 
+## Aynı alet, 90° yatık (eksen yol teğetine çakışık) - ikinci kapalı-form özel durumu (10 Aralık 2026)
+
+Kullanıcının isteğiyle, aynı gerçek alet + gerçek yol testini, aleti dikey yerine **yatık**
+monte ederek (axis='t' - Rail Pipe tarzı, alet ekseni yol teğetiyle çakışık) tekrarladım.
+
+Sonuç, önceki dikey-montaj özel durumunun bir aynası çıktı:
+
+- **w=0'da (eksenel kaymasız, aletin "ekvator" kesiti):** `A=B=C=0` - yani o kesitteki
+  TÜM daire (θ'nın her değeri) karakteristik. Bu beklenen bir sonuç: sabit yarıçaplı bir
+  silindirin kendi ekseni etrafında dönmesi şekli değiştirmediği için, eksenel kaymasız
+  (w=0) kesitte her yönden "sıyırma" gerçekleşiyor - tıpkı düz bir borunun kendisi gibi.
+- **w≠0'da (aletin iki ucuna doğru eksenel kaymada):** θ her zaman **tam 90°/270°** çıktı -
+  hem w değerinden (1mm'den 120mm'ye kadar), hem yol üzerindeki konumdan (s, köşe dahil),
+  BAĞIMSIZ OLARAK. Bağımsız `n·v` kontrolü **makine hassasiyetinde** (1e-12 - 1e-20).
+
+Yani: düzlemsel (zup) bir yolda, **hem dikey montajda (axis='z') hem yatık montajda
+(axis='t')**, karakteristik açı sabit kalıyor (sırasıyla ±90° yatay-dikey düzlemde, ve
+±90° teğet-dikey düzlemde) - yol şeklinden ve w'den tamamen bağımsız. Bunun nedeni, her
+iki durumda da `omega`'nın (yolun yerel açısal hızı) sabit bir eksen (dünya Z) etrafında
+kalması: yol sadece KENDİ düzleminde büküldüğü sürece, karakteristik yön o düzleme dik
+sabit bir yönde donup kalıyor. Gerçek bir ODE/entegrasyon ancak yol düzlemsel OLMADIĞINDA
+(3B'de burkulduğunda, "torsiyon" varsa) gerekli olabilir - bu da ayrıca test edilmeli.
+
+Karakteristik eğrileri (rodun iki ucundaki w değerlerinde, üst/alt θ=90°/270° çizgileri)
+gerçek belgeye çizip Front ve Isometric görünümlerinde kontrol ettim: yatık borunun üst/alt
+sınır çizgileri, yolu takip ederek beklenen "Rail Pipe" görünümünü verdi - köşede
+makul şekilde ayrışıyor, görsel olarak tutarlı.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
