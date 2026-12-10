@@ -310,6 +310,34 @@ dünya kesit düzlemi için (w,s) uzayında hangi noktaların o düzleme denk ge
 OCCT yüzeyi/B-rep'e dönüştürmek; (2) köşeli/konveks olmayan ama devir yüzeyi olmayan aletler
 için (kutu, genel NURBS) hâlâ genel Newton/continuation ya da mevcut kesit yöntemi gerekiyor.
 
+## Canlı FreeCAD testi: gerçek yol + gerçek alet (10 Aralık 2026)
+
+Kapalı formu, sandbox'taki sentetik dairesel yay yerine, kullanıcının gerçek
+`bodysweep_8_12_test` belgesindeki GERÇEK aletle ve GERÇEK yolla (bağlı FreeCAD üzerinden,
+`freecad__execute_code` ile) test ettim:
+
+- **Yol:** `Sketch002` - 5 kontrol noktalı, düzlemsel (z=120) bir BSpline, uzunluğu ~879 mm -
+  basit bir daire DEĞİL, gerçek/düzensiz bir endüstriyel eğri (keskin bir köşe içeriyor).
+- **Alet:** `Fusion` (Cylinder + Extrude) - flanşlı bir pim: gövde R=30mm (w∈[0,120]),
+  flanş/baş R=50mm (w∈[-20,0]); gerçek geometriden `Shape.slice()` ile kesit alınarak
+  doğrulandı (iki ayrı sabit-yarıçaplı devir bölgesi, aralarında düz bir omuz yüzeyi var -
+  omuz/kapak ayrı bir yüzey tipi, bu testin kapsamı dışında).
+
+**Sonuç:** Gerçek, dairesel olmayan yol üzerinde de θ her `s` noktasında tam **90°/270°**
+çıktı (düzlemsel+dikey-eksen özel durumunun yol şeklinden bağımsız olduğunu doğruluyor -
+beklenen), ve bağımsız `n·v` kontrolü kökte ~1e-6 - 1e-3 arası (θ+0.15 sapmasında ~150 kat
+büyüyor) - gerçek, endüstriyel bir yol üzerinde de kapalı form sağlam duruyor.
+
+Karakteristik eğrileri (gövde ve flanş için sol/sağ ofset eğrileri) gerçek belgeye
+`Part::Feature` olarak çizip üstten görüntüledim: eğriler yolun iki tarafında beklenen
+şekilde durdu, köşede kendini kesme (katlanma) YOK - çünkü yolun o köşedeki en küçük eğrilik
+yarıçapı (~179 mm, merkezi farkla kestirildi) flanş yarıçapından (50 mm) büyük. Bu, Aşama
+3'teki katlanma riskini SAYISAL bir eşiğe bağlıyor: **bir `(w,s)` karakteristik noktası,
+yolun o noktadaki eğrilik yarıçapı `rho(w)`'dan küçük olduğunda komşu noktalarla kesişebilir**
+- yani global trimming'e girişmeden önce basit bir "yerel eğrilik yarıçapı < alet yarıçapı"
+taraması, Fusion 360'ın yaptığı gibi (çözmek yerine uyarmak) kullanıcıya nerede dikkatli
+olması gerektiğini söylemek için yeterli olabilir.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
