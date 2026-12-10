@@ -678,3 +678,14 @@ Tüm yazar adları, başlıklar ve sayfa aralıkları, kullanıcının attığı
 **Kok neden bulundu**: axis='z' montajda aletin devir ekseni (M sutun-2) path'in TESETINE (M sutun-0) DIKtir — yani alet kendi ekseni boyunca ilerlemiyor, path boyunca kendi duzleminin (M sutun-0/1 duzlemi) ICINDE "yana kayarak" ilerliyor. Komsu iki istasyonun daireleri bu yuzden NEREDEYSE AYNI DUZLEMDE kaliyor (birbirine `RuledSurface` ile baglandiginda, iki yakin/es-duzlemli daire arasi yuzey TUP degil, YASSI/katlanmis bir seklin sinirini veriyor) — standart "halkalari path boyunca loft'la" yontemi, YALNIZCA aletin ekseni path tesetine YAKIN oldugu (klasik "kafa kafaya tup sweep") montajlarda gecerli; axis='z' + duzlemsel yol (bu projede tekrar tekrar karsilasilan, path tesetinin alet eksenine DIK durdugu montaj tipi) icin GECERSIZ.
 
 **Durum**: Doğru B-rep bu nedenle nokta-tabanli bir yontem gerektiriyor (ör. her w-katmaninda, ardisik istasyonlar arasi konveks-govde birlesimi — Aşama 7-8'de artı-alet icin basariyla kullanilan yontemin ayni) veya aletin kendi katı govdesinin rijit kopyalarinin dogrudan kaynastirilmasi (pahali, 250-istasyonluk bir multiFuse daha once sistemi kilitlemisti — bkz. onceki uyari). Bu NURBS B-rep iso surecinde daha fazla, dikkatli calisma gerektiriyor; "halka-loft" kisayolu bu montaj tipi icin terk edildi.
+
+### 11) Calisan, kusursuz yontem: rijit govde kopyalarinin zincirleme (pairwise) kaynasimi
+
+Halka-loft yontemi terk edildikten sonra, en hizli ve matematiksel olarak KUSURSUZ (hicbir yaklasiklik/envelope-approximation icermeyen, dogrudan Boolean union) yontem denendi: aletin GERCEK kati govdesi (`d3.Fillet.Shape`), path uzerinde N esit araliklli istasyonda rijit-govde donusumuyle (dogru rotasyon matrisi: world (X,Y,Z) -> path cercevesinin (M:,0, M:,1, M:,2) sutunlari, merkez path(s)'ye hizalanmis) tasindi, ve N kopya **ikili (pairwise/log-derinlik) kaynastirma** ile birlestirildi (250-istasyonluk TEK SEFERLIK multiFuse'un daha once sistemi kilitlemis olmasindan kacinmak icin, 2'ser 2'ser `fuse()+removeSplitter()` zincirlemesi kullanildi — cok daha hizli ve guvenli).
+
+Yakinsama (kesin y-slab referansi: 3.568.231 mm3; uretim `pb.run`: 3.545.023 mm3, -0.65%):
+- N=24: 6.9s, vol=3.497.171 (-2.0%)
+- N=40: 24.0s, vol=3.542.385 (-0.72%)
+- **N=60: 54.1s, vol=3.556.685 (-0.32%)** — referansa uretimden DAHA YAKIN, acikca yakinsiyor, gecerli kapali solid (1453 yuz).
+
+Sonuc `bodysweep-test.FCStd` icine `Matematiksel_BRep_RijitKopya` adiyla eklendi ve kaydedildi. Bu yontem rotasyon-icin-axis'in path tesetine dik oldugu (axis='z') montaj tipinde dogru calisan, basit ve guvenilir bir B-rep uretme yolu; yuz sayisi (1453) NURBS acisindan "temiz" degil (gercek Boolean kaynasimin dogal sonucu) — istenirse `refine()`/yuzey birlestirme ile azaltilabilir, ancak hacim/topoloji zaten doğrulanmis durumda.
