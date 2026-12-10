@@ -619,6 +619,15 @@ Kopya belgede (kola kutusu yolu, 30 mm boylu artı alet, orient="z", twist 0):
 Sonuç: konveks parçalara bölünen içbükey alet üretim hattında doğru çıkıyor; sorun, kullanıcının bölmeyi elle
 yapması ve bölünmüş parçaları kendisinin birleştirmesi. Otomatik konveks ayrıştırma bu hattın doğal eksiği.
 
+### 9) `bodysweep-test.FCStd`: köşeleri 5 mm yuvarlatılmış silindir (R=30, H=120), düzlemsel (YZ) BSpline yol (10 Aralık 2026)
+
+Yol x=0 düzleminde (L = 447,41 mm), lokal y ekseni sabit (-X) olduğundan y-dilimi yöntemi kesin referans verir
+(alet dilimi `Shape.slice` ile, ardışık pozların dışbükey kabuğu, 61 dilim, trapez).
+- Kesin referans: **3.568.231 mm³**.
+- Üretim hattı (`pda_bodysweep.run`, hedefsiz): **3.545.023 mm³ (-%0,65)**, geçerli solid, 5 yüz, 107,8 s.
+  Zarf bbox y_min = 15,0 iken alet y_min = 10,0 (başlangıç kuyruğu eksik); -%0,65 farkın nedeni ayrıca
+  incelenmedi. Süre dikkat çekici (fillet'li silindir).
+
 ### Açık soru / sıradaki adım
 
 `AnalyticFlatFace`'in gerçek B-rep inşasına (köşe kenarları + içbükey karakteristik çizgiler birleştirilerek
