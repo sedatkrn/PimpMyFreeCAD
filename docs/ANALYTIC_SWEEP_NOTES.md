@@ -80,9 +80,11 @@ yüzeyler (silindir, koni, küre, serbest-form NURBS) için de aynı tek denklem
 ## Kullanıcının verdiği üç makale (10 Aralık 2026) - teori doğrulandı
 
 Kullanıcı üç PDF attı; üçü de yukarıdaki `n·ẋ=0` denklemini doğruluyor ve üç farklı olgunluk
-seviyesinde somut algoritma veriyor:
+seviyesinde somut algoritma veriyor. Tam bibliyografik atıf için bkz. dosyanın sonundaki
+**## Kaynaklar** bölümü - metinde `[Kim03]`, `[WLB97]`, `[AMS15]` kısaltmalarıyla işaret
+ediliyor.
 
-1. **Kim, Varadhan, Lin, Manocha - "Fast Swept Volume Approximation of Complex Polyhedral
+1. **`[Kim03]` Kim, Varadhan, Lin, Manocha - "Fast Swept Volume Approximation of Complex Polyhedral
    Models" (SM'03, UNC-Chapel Hill).** Poligonal (üçgen ağlı) modeller için: her kenardan
    *ruled surface* (doğrultucu kenar + yörünge), her yüzeyden *developable surface* (zarf
    teorisiyle, düzlemin zarfı) üretip, bunların sınırlı-hatalı üçgenlenmesi + 3B ızgarada
@@ -95,7 +97,7 @@ seviyesinde somut algoritma veriyor:
    **genel/karmaşık aletler için mesh+SDF yolu hâlâ meşru bir "coarse" kademe** - sadece bizim
    implementasyonumuz (harici QuadWild/AutoRemesher'a bağımlı, kırılgan) optimize değil.
 
-2. **Wang, Leu, Blackmore - "Generating Swept Solids for NC Verification Using the SEDE
+2. **`[WLB97]` Wang, Leu, Blackmore - "Generating Swept Solids for NC Verification Using the SEDE
    Method" (Solid Modeling '97).** Burada asıl "matematiksel" dediğimiz yöntemin ODE (adi
    diferansiyel denklem) hali var: **Sweep-Envelope Differential Equation (SEDE)**. Aletin
    kendi yüzeyinde `f(x)=0` (içeride negatif, dışarıda pozitif) ve zaman içindeki konumu
@@ -110,7 +112,7 @@ seviyesinde somut algoritma veriyor:
    listemize denk) için kapalı form yüzey fonksiyonları veriyorlar (Eş. 17-22) - bunlar
    doğrudan alınabilir.
 
-3. **Adsul, Machchhar, Sohoni - "A Computational Framework for Boundary Representation of
+3. **`[AMS15]` Adsul, Machchhar, Sohoni - "A Computational Framework for Boundary Representation of
    Solid Sweeps" (CAD&A 2015, IIT Bombay).** Bu en hedefe uygun olanı: **tam B-rep çıktısı**
    (mesh/voksel değil) üretiyorlar - girdi B-rep'in (yüz/kenar/köşe) her elemanından zarfın
    B-rep'indeki karşılık gelen elemanı üreten bir algoritma (makalenin Algorithm 1). Aynı
@@ -120,8 +122,8 @@ seviyesinde somut algoritma veriyor:
    tamamının `C` ile üretildiğini kanıtlıyorlar (Lemma 6), ve topolojik yapıyı (hangi yüz hangi
    yüzü üretir, komşuluklar, yönelim) "funnel" denen 2B parametre-uzayı × zaman altmanifoldu
    üzerinden çıkarıyorlar (Bölüm 4-5, Algorithm 1-3). Kendi kendine kesişme (trimming) genel
-   durumu için kendi önceki çalışmalarına (Adsul/Machchhar/Sohoni, arXiv:1305.7351, "Local and
-   Global Analysis of Parametric Solid Sweeps") yönlendiriyorlar - Blackmore'un "boundary flow
+   durumu için kendi önceki çalışmalarına (`[AMS13]` Adsul/Machchhar/Sohoni, arXiv:1305.7351,
+   "Local and Global Analysis of Parametric Solid Sweeps") yönlendiriyorlar - Blackmore'un "boundary flow
    formula" (candidate \ trim set) mantığının B-rep'e uyarlanmış hali.
 
 ### Üçünü birleştirince ortaya çıkan net plan
@@ -413,3 +415,36 @@ kazanç (entegrasyonsuzluk) zaten her yolda geçerli.
   o kısmı aktarman yeterli, buna göre notu güncellerim.
 - Aşama 1 prototipini (tek silindir + düz yol, mevcut yöntemle karşılaştırma) şimdi mi
   yazayım, yoksa önce bu planı mı gözden geçirelim?
+
+## Kaynaklar
+
+Bu notlardaki tüm teori (`n·ẋ=0` karakteristik/grazing eğri koşulu, SEDE, B-rep marş
+algoritması) kullanıcının attığı üç PDF'ye ve bunların atıf yaptığı bir öncekine dayanıyor.
+Metinde `[Kısaltma]` ile işaret ediliyor; tam bibliyografik bilgi:
+
+Tüm yazar adları, başlıklar ve sayfa aralıkları, kullanıcının attığı üç PDF'nin kendi metni
+(`pdftotext` ile) ve [WLB97] için ayrıca NJIT/Missouri S&T kurumsal yayın sayfaları
+üzerinden doğrulandı - tahmin/çıkarım yok.
+
+- **`[Kim03]`** Young J. Kim, Gokul Varadhan, Ming C. Lin, Dinesh Manocha (University of
+  North Carolina at Chapel Hill). *"Fast Swept Volume Approximation of Complex Polyhedral
+  Models."* Proceedings of the 8th ACM Symposium on Solid Modeling and Applications
+  (SM '03), 2003. (Ruled/developable yüzey + mesafe alanı + fast marching + Extended
+  Marching Cubes yöntemi; bizim mesh/SDF/ray-traced "coarse" kadememizle aynı aile.)
+
+- **`[WLB97]`** Liping Wang, Ming C. Leu, Denis Blackmore (New Jersey Institute of
+  Technology). *"Generating Swept Solids for NC Verification Using the SEDE Method."*
+  Proceedings of the Fourth ACM Symposium on Solid Modeling and Applications (SMA '97),
+  Atlanta, GA, 14-16 Mayıs 1997, s. 364-375. DOI: 10.1145/267734.267819. (SEDE - Sweep-
+  Envelope Differential Equation - yöntemi; grazing noktalarını Runge-Kutta ile ODE
+  entegrasyonuyla takip etme fikri, Eş. 16-22.)
+
+- **`[AMS15]`** Bharat Adsul, Jinesh Machchhar, Milind Sohoni (Indian Institute of
+  Technology Bombay). *"A Computational Framework for Boundary Representation of Solid
+  Sweeps."* Computer-Aided Design and Applications (CAD&A), Cilt 12, Sayı 2, 2015,
+  s. 181-191. (Tam B-rep çıktısı üreten marş algoritması, Algorithm 1-3.)
+
+- **`[AMS13]`** Bharat Adsul, Jinesh Machchhar, Milind Sohoni. *"Local and Global Analysis
+  of Parametric Solid Sweeps."* arXiv:1305.7351, 2013. ([AMS15]'in kendi kendine
+  kesişme/trimming konusunda yönlendirdiği önceki çalışma - bu notlarda henüz okunmadı,
+  sadece [AMS15] üzerinden ikinci elden anılıyor; gerekirse ayrıca temin edilip okunabilir.)
