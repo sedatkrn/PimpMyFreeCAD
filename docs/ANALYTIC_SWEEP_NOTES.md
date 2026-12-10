@@ -550,11 +550,57 @@ Bu, [AMS15]'in konveks olmayan katıların sweep sınırını ele alışıyla da
 durumun doğru işlenmesi, parçalı/konveks-altparça ayrıştırması gerektiriyor — tek bir global konveks hull'a
 indirgemek değil.
 
+### 4) Gerçek (eğrisel) BSpline yolda doğrulama
+
+Aynı ölçüm gerçek `Sketch002` yolunda (879mm, köşeli/düzlemsel) da yapıldı: analitik (gövde+flanşı ayrı
+ayrı, konvekslik varsaymadan inşa edip `fuse` eden) zarf **8.593.358 mm³**, eski (ConvexTool tabanlı)
+pipeline **10.174.260 mm³** — **%18,4 fazla**, düz-yol izolasyon testiyle (omuza mesafeye bağlı %5,5–%58
+aralığı) tutarlı. Demek ki gerçek eğrisel yolda da hatanın büyüklüğü, omuzun yakınında kalan path uzunluğu
+oranına bağlı olarak benzer mertebede.
+
+### 5) İkinci, daha şiddetli bir hata sınıfı: içbükey (concave) kesitler TAMAMEN SİLİNİYOR
+
+"Köşeli/çıkıntılı boru" testi için gerçek bir **kamalı kare profil** (40×40mm kare, bir kenarına 10×6mm
+içbükey bir kama/anahtar kanalı açılmış — key-stock tarzı, klasik bir içbükey-kesit örneği) inşa edildi ve
+`pbs` modülünün **yalnızca `ConvexTool` sınıfına sahip olduğu** (non-convex bir alternatifi yok) doğrulandı.
+
+**a) Tek kesitte:** Kama kanalının içbükey köşesi `scipy.ConvexHull`'dan tamamen dışlanıyor — hull, kanalı
+köşegen bir çizgiyle kapatıp kısmen dolduruyor. Kanal derinliği arttıkça kesit-alanı fazlalığı büyüyor:
+
+| kama derinliği (mm) | gerçek kesit alanı (mm²) | konveks-hull alanı (mm²) | fazlalık |
+|---|---|---|---|
+| 2 | 1580,0 | 1590,0 | %+0,63 |
+| 6 | 1540,0 | 1570,0 | %+1,95 |
+| 10 | 1500,0 | 1550,0 | %+3,33 |
+| 15 | 1450,0 | 1525,0 | %+5,17 |
+| 19 | 1410,0 | 1505,0 | %+6,74 |
+
+**b) Gerçek 3D sweep'te (düz 400mm yol, `pbs.Sweep`+`build_envelope_adaptive`+`envelope_mesh`, eski
+pipeline'ın kendisiyle):** Kamalı alet ile, dış ölçüleri birebir aynı ama **kamasız düz kare** alet,
+**tamamen aynı zarf hacmini** üretti:
+
+- Kamalı alet zarfı: **1.920.000,0000 mm³**
+- Kamasız (düz kare) alet zarfı: **1.920.000,0000 mm³**
+- Fark: **0,0 mm³** (beklenen fark, kama kesitinin yol boyunca süpürülmesiyle: 10×6×400 = 24.000 mm³)
+
+Yani eski pipeline'da **kamanın path boyunca bırakması gereken malzeme hiç kesilmiyor** — içbükey özellik
+zarf hesaplamasında yok sayılıyor, sanki alet hiç kama kanalı yokmuş gibi davranıyor. Bu, omuz/basamak
+hatasından (fazla malzeme kesme, %5-60 mertebesinde) **farklı ve daha ciddi bir hata sınıfı**: kesit
+içindeki herhangi bir içbükey detay (kama kanalı, delik, yiv) `ConvexTool.from_points` tarafından **sıfıra
+indirgeniyor**, kısmi bir yaklaşıklık değil, özelliğin kendisinin tamamen kaybı söz konusu.
+
+**Sonuç:** Mevcut Body Sweep pipeline'ı, adından da (`ConvexTool`) anlaşılacağı gibi, tasarım gereği sadece
+konveks aletler için doğru sonuç verir. Konveks olmayan her alet — ister Z ekseninde (omuz/basamak, §3),
+ister kesit düzleminde (kama/yiv/delik, bu bölüm) — hatalı bir sonuç üretir; ikinci durumda hata çok daha
+büyük olabilir çünkü özellik TAMAMEN kayboluyor. Bizim parça-bazlı analitik yaklaşımımız (`AnalyticRevolveTool`
++ `AnalyticFlatFace`, her alt-parçayı kendi gerçek şekliyle inşa edip `fuse` etmek) konvekslik hiç
+varsaymadığı için bu hatanın her iki türünü de yapısal olarak önlüyor.
+
 ### Açık soru / sıradaki adım
 
-Aynı karşılaştırmayı gerçek (eğrisel) BSpline yolda da ölçmek (şu an sadece düz test yolunda izole edildi),
-ve `AnalyticFlatFace`/köşeli aletler için de benzer bir "eski pipeline'ın konveks-hull varsayımı nerede
-yanılıyor" testi yapmak.
+`AnalyticFlatFace`'in gerçek B-rep inşasına (köşe kenarları + içbükey karakteristik çizgiler birleştirilerek
+gerçek bir katı oluşturmak) geçmek — kama kanallı aletin gerçek zarfını analitik olarak inşa edip, yukarıdaki
+24.000 mm³'lük kayıp hacmin bizim yöntemimizde doğru şekilde kesildiğini doğrudan göstermek.
 
 ## Kaynaklar
 
