@@ -466,6 +466,96 @@ tam bunu formalize ediyor.
 - Aşama 1 prototipini (tek silindir + düz yol, mevcut yöntemle karşılaştırma) şimdi mi
   yazayım, yoksa önce bu planı mı gözden geçirelim?
 
+## Aşama 2 devamı: analitik B-rep inşası, GERÇEK pipeline ile hacim karşılaştırması ve somut bir hata (10 Aralık 2026)
+
+### 1) Analitik zarftan gerçek katı cisim: ilk başarılı kesim
+
+Aşama 0'da kanıtlanan "sabit yarıçaplı silindir + dikey montaj + düzlemsel yol ⇒ 2D offset-eğrisi (shapely `buffer()`)
+ile tam örtüşüyor" denkliğini doğrudan sömürerek, gerçek flanşlı-pim aletin (govde R=30, flanş R=50, ikisi arasında
+keskin bir omuz) zarfını **gerçek bir OCCT katısı** olarak inşa ettik:
+
+```python
+poly = shapely.LineString(path_xy).buffer(R, cap_style="flat", join_style="round")
+face = Part.Face(Part.makePolygon([...poly.exterior...]))
+solid = face.extrude(FreeCAD.Vector(0,0,H))
+```
+
+Govde (R=30) ve flanş (R=50) için ayrı ayrı extrude edilip `fuse().removeSplitter()` ile birleştirildi, gerçek
+BSpline yol (`Sketch002`, uzunluk ≈879mm) üzerine inşa edildi, (0,0,-110mm) kaydırılarak gerçek bloğa
+(`Extrude001`) oturtuldu, ve `block.cut(envelope)` çağrıldı:
+
+- **Süre: 0.164 saniye, 0 hata, 291 yüz, hacim 47.017.637,22 mm³.**
+- Görsel olarak path'in eğriliğini doğru takip eden, temiz bir oluk/kanal kesimi (isometrik görünümde
+  doğrulandı).
+
+Eski (mesh/SDF/ışın-izlemeli) pipeline'ın en sık şikayet edilen kırılganlığıyla tam tezat: hiçbir boolean
+başarısızlığı, hiçbir "self-intersection" hatası.
+
+### 2) Eski pipeline ile nicel karşılaştırma — büyük bir sapma bulundu
+
+Aynı alet + aynı yol (`pbs.ConvexTool.from_points(tessellate noktaları)` + `pbs.Sweep(..., ends="tube")` +
+`pbs.build_envelope_adaptive(...)` + `pbs.envelope_mesh(...)`) ile eski pipeline'ın ürettiği zarfı da gerçek bir
+katıya çevirip (`Part.makeSolid(Part.Shape().makeShapeFromMesh(...))`) aynı bloğu kestik:
+
+- Eski pipeline toplam zarf hacmi: **10.174.260 mm³** — bizim analitik zarfımızdan (kaydırmadan önce
+  8.593.358 mm³) **%18,4 daha büyük.**
+
+Bu farkın yalnızca uç (cap) farklılığından mı (bizim düz "flat cap", eskisinin `ends="tube"` ile uçlarda aletin
+TAM 3D hacmini sabit tutması) kaynaklandığını ayırt etmek için, **tamamen düz bir test yolu** (köşe/eğrilik
+etkisi sıfır) üzerinde, path'in UÇLARINDAN uzak bir ORTA pencerede ([900mm, 1100mm], alet boyu sadece 140mm,
+yol 2000mm) yatay kesit alanlarını karşılaştırdık:
+
+| z (govde bölgesi, world) | eski pipeline (pencere alanı) | analitik (beklenen, πR²·genişlik) | fark |
+|---|---|---|---|
+| 135 (omuza yakın) | 18.989,88 mm² | 12.000,00 mm² | **+%58,2** |
+| 180 (govde ortası) | 15.993,03 mm² | 12.000,00 mm² | **+%33,3** |
+| 230 (govde tepesine yakın) | 12.663,19 mm² | 12.000,00 mm² | **+%5,5** |
+
+Uçlardan 760-900mm uzakta, dümdüz bir yolda bile eski pipeline govde (R=30 olması beklenen) bölgede sistemli
+olarak daha geniş bir kesit üretiyor — bu **uç etkisiyle açıklanamaz**; omuza (z=120) yaklaştıkça fark büyüyor,
+uzaklaştıkça küçülüyor.
+
+### 3) Kök neden: `ConvexTool.from_points`, konveks OLMAYAN aleti zorla konvekse çeviriyor
+
+Gerçek alet (`Fusion` = R30 govde + R50 flanş, aralarında ani/keskin bir omuz) **konveks değildir** — omuz
+noktasında içbükey bir basamak vardır. Ama eski pipeline aleti her zaman `scipy.spatial.ConvexHull` ile
+**konveks gövdeye** indirgiyor (`ConvexTool.from_points`). Bunun gerçek geometriyi nasıl bozduğunu doğrudan
+ölçtük — aletin kendi konveks-hull katısını inşa edip yerel-z'ye göre dilimledik:
+
+| yerel z | gerçek alet r (olması gereken) | konveks hull r (eski pipeline'ın kullandığı) |
+|---|---|---|
+| -15 … 0 (flanş) | 50 | 50,00 |
+| 5 | **30** (govde başlangıcı) | 49,17 |
+| 15 | **30** | 47,50 |
+| 30 | **30** | 45,00 |
+| 60 (govde ortası!) | **30** | 40,00 |
+| 100 | **30** | 33,33 |
+| 119 (govde ucu) | **30** | 30,17 |
+
+Konveks hull, keskin omuzu **~120mm boyunca kademeli bir koniyle** yumuşatıyor — govde bölgesinin neredeyse
+tamamında gerçek R=30 yerine R=33-49 arası bir "sızıntı" yarıçapı kullanılıyor. Bu, gözlemlenen hacim/alan
+fazlalığının (%58→%5,5 arası, omuza mesafeyle azalan) birebir açıklamasıdır.
+
+**Sonuç: mevcut (konveks-hull tabanlı) Body Sweep pipeline'ı, konveks OLMAYAN (omuzlu/basamaklı/kademeli) aletlerde
+sistematik olarak FAZLA MALZEME kesiyor** — zarfı gerçek olduğundan daha geniş hesaplıyor, bu da kesilen oyuğun
+gerçekte olması gerekenden daha büyük/yumuşatılmış çıkmasına yol açıyor. Bu hata, aletin konveks olmayan her
+basamağında (her omuzda) tekrarlanır ve basamak derinliği arttıkça büyür.
+
+**Bizim yaklaşımımız bu hatayı yapısal olarak önlüyor**: aleti tek bir konveks gövdeye indirgemek yerine, her
+`AnalyticRevolveTool`/`AnalyticFlatFace` parçasını (govde, flanş, vb.) **kendi gerçek şekliyle ayrı ayrı** analitik
+olarak inşa edip `fuse()` ediyoruz — konvekslik hiç varsayılmıyor, bu yüzden keskin omuzlar/basamaklar olduğu
+gibi korunuyor.
+
+Bu, [AMS15]'in konveks olmayan katıların sweep sınırını ele alışıyla da örtüşüyor: orada da genel (non-convex)
+durumun doğru işlenmesi, parçalı/konveks-altparça ayrıştırması gerektiriyor — tek bir global konveks hull'a
+indirgemek değil.
+
+### Açık soru / sıradaki adım
+
+Aynı karşılaştırmayı gerçek (eğrisel) BSpline yolda da ölçmek (şu an sadece düz test yolunda izole edildi),
+ve `AnalyticFlatFace`/köşeli aletler için de benzer bir "eski pipeline'ın konveks-hull varsayımı nerede
+yanılıyor" testi yapmak.
+
 ## Kaynaklar
 
 Bu notlardaki tüm teori (`n·ẋ=0` karakteristik/grazing eğri koşulu, SEDE, B-rep marş
