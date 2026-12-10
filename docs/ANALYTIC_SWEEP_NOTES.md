@@ -590,6 +590,21 @@ Sonuç: konveks alette eski yöntem ve bağımsız yöntem uyuşuyor (beklenen);
 kesiyor, hacim karşılaştırmasında buna dikkat. Düzlemsel yol + sabit y için "y-dilimi başına 2D birleşim"
 hafif, konvekslik varsaymayan, kesin bir referans yöntemi.
 
+### 7) Kalıcı içbükeylik: artı (+) kesitli alet, gerçek yol (10 Aralık 2026)
+
+§5'in aksine burada içbükeylik süpürme düzlemine DİK yönde (y-bağımlı z-genişliği) olduğundan ardışık
+kopyalar onu doldurmaz. Alet: 1 mm boyunda artı prizma (kollar ±42, kalınlık ±10; alan 2960 mm²), yol: kola
+kutusu yolu (L = 923,44 mm), yol tanjantına paralel eksen (y sabit).
+
+- Kesin referans (y-diliminde 2D, ardışık pozların dışbükey kabuğu = sürekli hareket): **2.736.374 mm³**
+  (A·L = 2.733.378 ile tutarlı).
+- Eski pipeline (`ConvexTool`, `ends="tube"`): **4.622.946 mm³ → +%68,9** (hull alanı 5008 mm² · L).
+
+Yani kesit düzlemi içinde süpürmeye dik içbükey bir özellik (kollar arası köşeler) eski pipeline'da tamamen
+doluyor. Bu, §3'teki omuz hatasının kesit-düzlemi karşılığıdır ve gerçek, büyük bir hata sınıfıdır.
+Kapsam notu: ölçülen şey `pda_bodysweep_sections` (ConvexTool/Sweep/envelope) hattıdır; kullanıcının
+üretimdeki `Method = Raytraced` yolunun aynı aleti nasıl işlediği ayrıca test edilmeli.
+
 ### Açık soru / sıradaki adım
 
 `AnalyticFlatFace`'in gerçek B-rep inşasına (köşe kenarları + içbükey karakteristik çizgiler birleştirilerek
