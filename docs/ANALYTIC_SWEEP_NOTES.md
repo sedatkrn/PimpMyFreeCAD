@@ -220,6 +220,49 @@ Analitik (`n·ẋ=0` ile daire/koni/küre için kapalı form) yöntemde bu hata 
 yok** - tam da kullanıcının en çok kullandığını söylediği alet sınıfı (silindir, kum saati gibi
 devir yüzeyleri) için somut, ölçülebilir bir kazanç.
 
+## Eğri (3B) yol + silindir karşılaştırması, ve önemli bir bulgu (10 Aralık 2026)
+
+`tests/compare_analytic_vs_section_cylinder_curved.py`: alet ekseni yol teğetiyle çakışık
+(Rail Pipe mantığı - tam da `pda_railpipe`'ın yaptığı gibi), ama bu sefer yol DÜZ değil, sabit
+eğrilikli bir daire yayı (R_path=150 mm) - yani artık ω≠0 (çerçeve dönüyor), "kesit = hep aynı
+daire" kestirmesi (düz yol testindeki gibi) artık geçerli değil.
+
+Mevcut yöntemle (çokgen alet) aynı pencereyi (Sweep'in kendi `reach` formülü) kullanarak,
+analitik (poz başına TAM düzlem-silindir kesişimi = elips, kapalı form) karşılaştırıldı:
+
+| N (çokgen köşe) | mevcut yöntem alanı | analitik (elips) alanı | bağıl hata |
+|---:|---:|---:|---:|
+| 8   | 261.95 | 279.58 | 6.3 % |
+| 16  | 276.63 | 279.58 | 1.1 % |
+| 32  | 280.40 | 279.58 | 0.29 % |
+| 64  | 281.35 | 279.58 | 0.63 % |
+| 128 | 281.59 | 279.58 | 0.72 % |
+| 256 | 281.65 | 279.58 | 0.74 % |
+
+Düz yoldaki testten farklı olarak hata N arttıkça SIFIRA gitmiyor, ~%0.3-0.7 civarında bir
+tabana oturuyor. Bunun nedeni önemli ve doğru anlaşılmalı: `pda_bodysweep_sections.Sweep`,
+yalnızca her pozun kesin kesitini almıyor - **komşu iki poz arasındaki SÜREKLİ hareketi de**
+(kenar/köşe yörüngelerinin düzlemi deldiği noktaların konveks zarfı - `_part_polys` içindeki
+"continuous motion between pose k and k+1" yorumuna bakınız) işin içine katıyor. Benim
+`analytic_section_area` fonksiyonum ise sadece AYRIK pozların kesitini (her biri tam/elips
+ama birbirinden bağımsız) alıp birleştiriyor - pozlar arası hareketi hesaba katmıyor.
+
+**Sonuç:** Aşama 1'in (her pozu kendi başına analitik kesmek) tek başına YETERLİ olmadığı
+ortaya çıktı - gerçek "tam" çözüm için ya (a) pozlar arası süreklilik de analitik olarak
+eklenmeli, ya da (b) doğrudan Wang/Leu/Blackmore'un **SEDE (ODE ile `s`'ye göre sürekli
+grazing noktası takibi)** yöntemine geçilmeli - bu zaten tam olarak ayrık poz örneklemesi
+YERİNE sürekli integrasyon öneriyor, yukarıdaki kalıntı hatanın nedenini doğrudan ortadan
+kaldırıyor. Yani plan Aşama 2'de netleşti: sıradaki iş tek tek pozları analitik kesmek değil,
+characteristic (grazing) eğriyi `n·ẋ=0` + `∂ₜ(n·ẋ)=0` (SEDE, Denklem 16, Wang/Leu/Blackmore)
+ile `s`'ye göre bir ODE olarak entegre etmek olmalı.
+
+(Teknik not: `n·ẋ=0` koşulunu bir aletin kendi ekseni rastgele yönde "takılıyken" genel 3B
+yol için açtım - yerel çerçevenin açısal hızı `ω(s)` cinsinden `N0·ê0 + N0·(ω×X0)=0` şeklinde,
+θ'da `A+B cosθ+C sinθ=0` kapalı formuna indirgeniyor; dikey-eksen+düzlemsel-yol özel durumunda
+(tuzluk testi) bu tam olarak `θ=±90°` - yani bilinen ofset-eğri formülüne - indirgeniyor, kendi
+içinde tutarlı. Ama bu sadece TEK bir `s`'deki grazing noktasını veriyor; SEDE'nin asıl gücü
+bunu `s` boyunca bir ODE'ye çevirip ayrık poz örneklemesine hiç gerek duymaması.)
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
