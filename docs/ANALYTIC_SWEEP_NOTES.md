@@ -689,3 +689,7 @@ Yakinsama (kesin y-slab referansi: 3.568.231 mm3; uretim `pb.run`: 3.545.023 mm3
 - **N=60: 54.1s, vol=3.556.685 (-0.32%)** — referansa uretimden DAHA YAKIN, acikca yakinsiyor, gecerli kapali solid (1453 yuz).
 
 Sonuc `bodysweep-test.FCStd` icine `Matematiksel_BRep_RijitKopya` adiyla eklendi ve kaydedildi. Bu yontem rotasyon-icin-axis'in path tesetine dik oldugu (axis='z') montaj tipinde dogru calisan, basit ve guvenilir bir B-rep uretme yolu; yuz sayisi (1453) NURBS acisindan "temiz" degil (gercek Boolean kaynasimin dogal sonucu) — istenirse `refine()`/yuzey birlestirme ile azaltilabilir, ancak hacim/topoloji zaten doğrulanmis durumda.
+
+### 12) Not: rijit-kopya/pairwise-fuse yontemi KULLANICI TARAFINDAN REDDEDILDI
+
+Kullanici bu yontemi istemedigini belirtti: "biz bunu istemiyoruz zaten bizim kendi yöntemimiz var ve bundan daha süzgün sonuç alıyoruz" — yani mevcut uretim hatti (`pb.run`, Raytraced) zaten DAHA DUZGUN (az yuzeyli, NURBS) sonuc veriyor. §11'deki rijit-kopya/pairwise-fuse yaklasimi (1453 yuz, kaba Boolean kaynasim) bu nedenle BIR COZUM OLARAK ONERILMIYOR; sadece "hacim dogru mu" sorusuna bagimsiz bir dogrulama olarak degerli kaldi (3.556.685 mm3, kesin referansa -0.32%).
