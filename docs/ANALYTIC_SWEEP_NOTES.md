@@ -77,6 +77,72 @@ yüzeyler (silindir, koni, küre, serbest-form NURBS) için de aynı tek denklem
   eğri olarak çıkarılır - klasik "marching" yaklaşımı, scipy ile de yapılabilir (fsolve / kendi
   Newton-Raphson'umuz, Jacobian'ı n ve ẋ'in u,v,t türevlerinden).
 
+## Kullanıcının verdiği üç makale (10 Aralık 2026) - teori doğrulandı
+
+Kullanıcı üç PDF attı; üçü de yukarıdaki `n·ẋ=0` denklemini doğruluyor ve üç farklı olgunluk
+seviyesinde somut algoritma veriyor:
+
+1. **Kim, Varadhan, Lin, Manocha - "Fast Swept Volume Approximation of Complex Polyhedral
+   Models" (SM'03, UNC-Chapel Hill).** Poligonal (üçgen ağlı) modeller için: her kenardan
+   *ruled surface* (doğrultucu kenar + yörünge), her yüzeyden *developable surface* (zarf
+   teorisiyle, düzlemin zarfı) üretip, bunların sınırlı-hatalı üçgenlenmesi + 3B ızgarada
+   işaretli uzaklık alanı (fast marching ile iç/dış) + Extended Marching Cubes ile dış sınırı
+   çıkarıyorlar - yani bizim şu anki mesh/SDF/ray-traced zincirimizle AYNI AİLEDEN (voksel +
+   iso-surface), sadece çok daha ölçeklenebilir/optimize edilmiş hali. Bunu "çıkmaz" saymamıza
+   gerek yok - 2003'te UNC grubu da karmaşık poligonal modeller için analitik arrangement'ın
+   pratikte imkansız olduğunu söyleyip bu yolu seçmiş (bkz. makalenin "most of this work deals
+   with the SV of generic, free form objects" ve arrangement'ın karmaşıklığı kısımları). Yani:
+   **genel/karmaşık aletler için mesh+SDF yolu hâlâ meşru bir "coarse" kademe** - sadece bizim
+   implementasyonumuz (harici QuadWild/AutoRemesher'a bağımlı, kırılgan) optimize değil.
+
+2. **Wang, Leu, Blackmore - "Generating Swept Solids for NC Verification Using the SEDE
+   Method" (Solid Modeling '97).** Burada asıl "matematiksel" dediğimiz yöntemin ODE (adi
+   diferansiyel denklem) hali var: **Sweep-Envelope Differential Equation (SEDE)**. Aletin
+   kendi yüzeyinde `f(x)=0` (içeride negatif, dışarıda pozitif) ve zaman içindeki konumu
+   `η(x,t)=A(t)ᵀ(x-Γ(t))` ile tanımlanınca, zarf koşulu tam olarak bizim yazdığımız
+   `F(x,t) = f(η(x,t)) = 0` VE `∂_t F(x,t) = 0` (iki denklem - 2. denklem bizim `n·ẋ=0`'ın
+   başka bir yazımı: `⟨N(x), X_σ(x,t)⟩ = 0`). Yazarlar bunu tek bir vektör alanına (SEDE,
+   Denklem 16) indirgeyip, grazing noktalarından (`∂₀M(0)`) başlayıp **Runge-Kutta ile ODE
+   entegre ederek** grazing eğrisini zaman içinde takip ediyorlar - yani bizim "(u,v) ızgarasını
+   Newton ile tara" fikrimizin yerine, çok daha sağlam/standart bir yöntem: **başlangıç
+   grazing noktalarını bul, sonra onları SEDE ODE'siyle ileri entegre et**. Genel 7-parametreli
+   APT takım modeli (düz uç, top uç, konik, fillet - tam bizim "silindir/koni/küre/kutu"
+   listemize denk) için kapalı form yüzey fonksiyonları veriyorlar (Eş. 17-22) - bunlar
+   doğrudan alınabilir.
+
+3. **Adsul, Machchhar, Sohoni - "A Computational Framework for Boundary Representation of
+   Solid Sweeps" (CAD&A 2015, IIT Bombay).** Bu en hedefe uygun olanı: **tam B-rep çıktısı**
+   (mesh/voksel değil) üretiyorlar - girdi B-rep'in (yüz/kenar/köşe) her elemanından zarfın
+   B-rep'indeki karşılık gelen elemanı üreten bir algoritma (makalenin Algorithm 1). Aynı
+   `g(x,t) = ⟨A(t)·N(x), v_x(t)⟩` denklemini kullanıyorlar (bizim `n·ẋ`'in resmi karşılığı);
+   `C(t) = {x : g(x,t)=0}` = *curve of contact* (= characteristic/grazing eğri); tüm `t`'lerin
+   birleşimi *contact set* `C`. "Basit sweep" (self-intersection yok) durumunda zarfın
+   tamamının `C` ile üretildiğini kanıtlıyorlar (Lemma 6), ve topolojik yapıyı (hangi yüz hangi
+   yüzü üretir, komşuluklar, yönelim) "funnel" denen 2B parametre-uzayı × zaman altmanifoldu
+   üzerinden çıkarıyorlar (Bölüm 4-5, Algorithm 1-3). Kendi kendine kesişme (trimming) genel
+   durumu için kendi önceki çalışmalarına (Adsul/Machchhar/Sohoni, arXiv:1305.7351, "Local and
+   Global Analysis of Parametric Solid Sweeps") yönlendiriyorlar - Blackmore'un "boundary flow
+   formula" (candidate \ trim set) mantığının B-rep'e uyarlanmış hali.
+
+### Üçünü birleştirince ortaya çıkan net plan
+
+- Blackmore/Wang'ın **SEDE/ODE takibi**, bizim "Newton ile (u,v,t) tara" fikrimizden daha
+  sağlam: grazing noktalarını başta bul (alet durağanken, `t=0`'da `⟨N(x),v⟩=0` çöz - bizim
+  "konveks alette siluet" hesabımızla neredeyse aynı), sonra onları ODE ile zaman içinde
+  taşı (Runge-Kutta) - (u,v) ızgarası taramaya, kaybolan/yeni beliren kökleri arama derdine
+  hiç gerek kalmıyor.
+- Adsul ve ark.'nın **B-rep marş algoritması** (Algorithm 1), bunu nasıl gerçek bir FreeCAD/OCCT
+  Solid'e (ayrık üçgen değil, yüz/kenar/köşe) çevireceğimizin şablonu: aletin her yüzü için
+  curve-of-contact'ı hesapla (yukarıdaki ODE ile), komşuluk/yönelimi "funnel" mantığıyla çıkar,
+  sonra OCCT'nin kendi sewing/yüz inşa fonksiyonlarıyla (ör. `BRepBuilderAPI_MakeFace`,
+  `BRepBuilderAPI_Sewing`) zarfı inşa et.
+- Basit (self-intersection'sız) sweep'ler için bu TAM ve kapalı bir çözüm (Lemma 6); karmaşık/
+  kendi kendine kesişen sweep'ler (dar virajlar, kıvrımlı yollar) için trimming gerekiyor -
+  bizim şu anki `silhouette_extent`/ray-traced gölge mantığımız zaten bunun kaba bir sayısal
+  yaklaşığı, demek ki o kademe tamamen atılmıyor, üstüne "doğru" bir analitik kademe ekleniyor.
+  Kim ve ark.'nın mesh+SDF yolu da genel/çok karmaşık aletler için en alt (coarse) kademe
+  olarak kalabilir.
+
 ### Asıl zor kısım: kendi kendine kesişen / örtülen bölgelerin ayıklanması
 
 Characteristic-curve denklemi yüzeyin TÜMÜNÜ (örtülü kalan iç kısımlar dahil) verir; gerçek
