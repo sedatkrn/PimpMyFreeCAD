@@ -605,6 +605,20 @@ doluyor. Bu, §3'teki omuz hatasının kesit-düzlemi karşılığıdır ve ger�
 Kapsam notu: ölçülen şey `pda_bodysweep_sections` (ConvexTool/Sweep/envelope) hattıdır; kullanıcının
 üretimdeki `Method = Raytraced` yolunun aynı aleti nasıl işlediği ayrıca test edilmeli.
 
+### 8) Üretim hattı (`pda_bodysweep.run`) artı alette (10 Aralık 2026)
+
+Kopya belgede (kola kutusu yolu, 30 mm boylu artı alet, orient="z", twist 0):
+- Bütün artı: üretim hattı alet konveks değil diye **reddediyor** ("zarf hacmi %69,2 fazla; konveks parçalara
+  bölünmeli") — §7'deki +%68,9 ile tutarlı; yani üretimde bu hata sessiz değil, kullanıcıya hata olarak dönüyor.
+- İki konveks kol ayrı ayrı süpürülüp `fuse` edilince (4,5 s + 4,8 s + 2,8 s, geçerli solid, 14 yüz):
+  kol A 1.556.304, kol B 1.576.010 mm³. Kesin referanstan (kuyruk dahil) %3,1 düşük; fark tam olarak
+  hedefsiz çalıştırmada başlangıç kuyruğunun (30 mm x 1680 mm² = 50.400 mm³/kol) zarfta olmamasıdır
+  (kuyruk eklenince A: -%0,05, B: +%0,05). Birleşik artı: 2.743.369 + 88.800 (kuyruk) = 2.832.169 vs
+  referans 2.845.952 (-%0,5, açıklanmadı; ortak bölge/uç kapak kaynaklı olabilir).
+
+Sonuç: konveks parçalara bölünen içbükey alet üretim hattında doğru çıkıyor; sorun, kullanıcının bölmeyi elle
+yapması ve bölünmüş parçaları kendisinin birleştirmesi. Otomatik konveks ayrıştırma bu hattın doğal eksiği.
+
 ### Açık soru / sıradaki adım
 
 `AnalyticFlatFace`'in gerçek B-rep inşasına (köşe kenarları + içbükey karakteristik çizgiler birleştirilerek
