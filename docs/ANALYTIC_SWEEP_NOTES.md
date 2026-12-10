@@ -573,6 +573,23 @@ BEKLENEN davranıştır. Kalıcı iz bırakan içbükeylik, süpürme düzlemine
 Dolayısıyla §3 (omuz, %5,5-%58) sağlam bir bulgu olarak kalır; §5 ise bir hata sınıfı değildir.
 Not: `reach` formülü `norm(V)` ile ORİJİNE uzaklığa bakıyor, alet merkezli değilse (örn. z 0..120) şişiyor.
 
+### 6) Gerçek test dosyası: `test-2 kola kutusu` (sekizgen alet, düzlemsel yaylı yol) (10 Aralık 2026)
+
+Alet: 8 kenarlı prizma (köşe yarıçapı 42,72 mm, alan 5162,1 mm², 30 mm boy, yol tanjantına paralel),
+yol: XZ düzleminde çizgi+yay (L = 923,44 mm), blok 900x400x400. Kullanıcının kendi `BodySweep` nesnesi
+(Raytraced, Offset 3 mm, Twist 90°) 10 yüzlü geçerli bir solid (5.806.230 mm³): ofsetli sekizgen alanı
+5976,7 mm² (kapak 5976,6 mm²) ve Y yarı-genişliği 45,968 mm ile birebir tutuyor; yani fark ayar farkıdır.
+
+Ofsetsiz/twist'siz karşılaştırma (konveks alet, beklenen: uyum):
+- Bağımsız referans: y sabit olduğundan problem her y-diliminde 2D'ye iner (dilim = dönen dikdörtgen,
+  shapely birleşimi, y üzerinde integral): **~4,93-4,94M mm³** (A·(L+30) = 4,92M ile tutarlı).
+- Eski pipeline (`ends="tube"`) zarfı: 4.790.134 mm³ (tol 0,05 ve 0,01'de aynı); bbox x_min=-450, yani
+  başlangıçtaki 30 mm'lik alet kuyruğu zarfta yok (A·30 = 154,9k). 4,790M + 0,155M = 4,945M ≈ referans.
+
+Sonuç: konveks alette eski yöntem ve bağımsız yöntem uyuşuyor (beklenen); `ends="tube"` kuyruğu ayrıca ekliyor/
+kesiyor, hacim karşılaştırmasında buna dikkat. Düzlemsel yol + sabit y için "y-dilimi başına 2D birleşim"
+hafif, konvekslik varsaymayan, kesin bir referans yöntemi.
+
 ### Açık soru / sıradaki adım
 
 `AnalyticFlatFace`'in gerçek B-rep inşasına (köşe kenarları + içbükey karakteristik çizgiler birleştirilerek
