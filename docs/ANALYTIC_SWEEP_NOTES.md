@@ -263,6 +263,53 @@ yol için açtım - yerel çerçevenin açısal hızı `ω(s)` cinsinden `N0·ê
 içinde tutarlı. Ama bu sadece TEK bir `s`'deki grazing noktasını veriyor; SEDE'nin asıl gücü
 bunu `s` boyunca bir ODE'ye çevirip ayrık poz örneklemesine hiç gerek duymaması.)
 
+## SEDE'nin kapalı formu: devir yüzeyli aletler için ODE'ye gerek yok (10 Aralık 2026)
+
+`prototypes/analytic/pda_bodysweep_analytic.py`: devir yüzeyli (eksenel simetrik - silindir,
+koni, küre profilleri) bir alet, yolun hareketli çerçevesine rastgele bir yönde (`axis='t'`:
+Rail Pipe gibi yol teğetiyle çakışık; `axis='z'`: tuzluk gibi dikey) tutturulduğunda, genel 3B
+yolda `n·ẋ=0` koşulunu KAPALI FORMA indirgedim:
+
+    A(w,s) + B(w,s)·cosθ + C(w,s)·sinθ = 0
+
+`A,B,C`, yolun yerel çerçevesinin açısal hızı `ω(s)`'den (sonlu farkla hesaplanıyor) ve alet
+profilinin `rho(w), rho'(w)`'sinden kapalı formda çıkıyor (bkz. kod). **Bu, devir yüzeyleri
+için SEDE'nin Runge-Kutta ODE'sinin yerini tutuyor** - her `(w,s)` çifti için trigonometrik
+denklemi çözüp grazing açısını (0, 1 ya da 2 kök, ya da tüm daire) doğrudan, adım adım
+entegrasyona hiç gerek kalmadan veriyor.
+
+`tests/validate_sede_closedform.py`: bu kapalı formu, Sweep/poligon mekanizmasına HİÇ
+bulaşmadan, bağımsız bir sayısal `n·v` kontrolüyle doğruladım - bulunan θ'da gerçek nokta
+hızını (SADECE `s` kaydırılarak, `w,θ` sabit tutularak) sonlu farkla hesaplayıp normalle
+çarptım:
+
+- **Rail Pipe tarzı (axis='t'), eğri (R=150mm) yol:** bulunan köklerde `n·v` **makine
+  hassasiyetinde sıfır** (~1e-17), θ'yi 0.15 rad kaydırınca `n·v` belirgin şekilde sıfırdan
+  uzaklaşıyor (~1e-2 - 4e-2) - kökün gerçek, düzgün bir sıfır geçişi olduğunu gösteriyor.
+- **Tuzluk tarzı (axis='z'), aynı eğri yol:** bulunan köklerde `n·v` küçük ama tam sıfır değil
+  (~1e-5 - 1e-3, yol kaç noktayla örneklendiğine göre); bunun `PolyPath`'in kendisinin parça-
+  doğrusal (piecewise-linear) örneklenmiş olmasından kaynaklandığını, yol nokta sayısını
+  arttırarak doğruladım: 400 nokta → 1.1e-3, 4000 → 2.2e-4, 40.000 → 1.6e-5, 300.000 → 3.4e-6
+  (yaklaşık `~1/n` ile küçülüyor) - yani **kapalı formun kendisinde hata yok**, sadece
+  yardımcı yol-örnekleme kodunun (daha iyi bir yol temsiliyle kolayca giderilebilecek) kendi
+  ayrıklaştırma hatası. Ayrıca aynı durumda teorinin öngördüğü `θ=90°,270°` (önceki bölümdeki
+  2B ofset-eğri sonucu) tam olarak çıktı - iki bağımsız doğrulama (teorik özel durum +
+  bağımsız sayısal n·v testi) birbirini destekliyor.
+
+**Sonuç:** Aletlerimizin çoğu (silindir, koni, küre, kutu/köşeli olanlar hariç) devir yüzeyi
+olduğu için, SEDE'nin genel ODE/Runge-Kutta makinesine hiç gerek yok - karakteristik yüzeyin
+TAMAMINI (her `(w,s)` için grazing açısı/açıları) kapalı formda, adım boyutundan bağımsız
+olarak hesaplayabiliyoruz. Bu, önceki bölümdeki "ayrık poz" sınırlamasını da ortadan
+kaldırıyor: artık `s`'yi istediğimiz kadar sık (ya da B-rep inşası için istediğimiz
+parametrizasyonla) örnekleyebiliriz, çünkü her `s` için cevap zaten kapalı formda - "pozlar
+arası ne oluyor" sorusu, pozları sonsuz sıklaştırabildiğimiz için kayboluyor.
+
+**Sırada:** (1) bu kapalı formu, gerçek bir kesit/B-rep üretimine bağlamak - yani belli bir
+dünya kesit düzlemi için (w,s) uzayında hangi noktaların o düzleme denk geldiğini bulup
+(1B kök bulma, her w için), ya da doğrudan karakteristik yüzeyi (w,s) ızgarasında örnekleyip
+OCCT yüzeyi/B-rep'e dönüştürmek; (2) köşeli/konveks olmayan ama devir yüzeyi olmayan aletler
+için (kutu, genel NURBS) hâlâ genel Newton/continuation ya da mevcut kesit yöntemi gerekiyor.
+
 ## Önerilen ilk adım (bu dalda)
 
 - `pda_bodysweep_analytic.py` (yeni, prototip): OCCT yüzey tipi başına (`Part.Plane`,
