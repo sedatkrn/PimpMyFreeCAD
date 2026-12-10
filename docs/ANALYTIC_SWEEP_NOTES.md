@@ -693,3 +693,211 @@ Sonuc `bodysweep-test.FCStd` icine `Matematiksel_BRep_RijitKopya` adiyla eklendi
 ### 12) Not: rijit-kopya/pairwise-fuse yontemi KULLANICI TARAFINDAN REDDEDILDI
 
 Kullanici bu yontemi istemedigini belirtti: "biz bunu istemiyoruz zaten bizim kendi yöntemimiz var ve bundan daha süzgün sonuç alıyoruz" — yani mevcut uretim hatti (`pb.run`, Raytraced) zaten DAHA DUZGUN (az yuzeyli, NURBS) sonuc veriyor. §11'deki rijit-kopya/pairwise-fuse yaklasimi (1453 yuz, kaba Boolean kaynasim) bu nedenle BIR COZUM OLARAK ONERILMIYOR; sadece "hacim dogru mu" sorusuna bagimsiz bir dogrulama olarak degerli kaldi (3.556.685 mm3, kesin referansa -0.32%).
+
+---
+
+## OTURUM DEVIR NOTU (2026-12-10) — buradan devam edilecek
+
+Bu bolum, yeni bir oturumun tek basina devam edebilmesi icin yazildi. Asagidaki 5 bolum
+(13-17) bu oturumda bulunanlari ve ACIK KALAN tek problemi anlatir.
+
+### 13) Kapaksiz zarf ve "yanak" yuzeylerinin analitik turetilmesi (DONMEYEN alet)
+
+Sahne: `bodysweep-test.FCStd`, `Sketch` = X=0 duzleminde duzlemsel BSpline yol, L=447,406 mm.
+Alet: `Fillet` = R=30, H=120, iki ucta 5 mm yuvarlatma; hacim 337.344,73 mm3; yuzey alani
+27.443,1 mm2. Alet yerel orijini `tool_origin=(0,40,5)` ve `pth.at(0)` noktasi aletin ORTASINA
+(w_local=60) denk gelir.
+
+Yol cercevesi `P,M = pth.at(s)`: `M[:,0]=t` (teget), `M[:,1]=b=(-1,0,0)` SABIT, `M[:,2]=n`
+(duzlem ici normal = axis='z' montajda aletin devir ekseni). `det(M)=+1`. Rijit yerlestirme:
+`rot = M`, `off = P - M @ tool_origin`, `App.Matrix(...)` + `transformShape`.
+DIKKAT: daha once `column_stack([M1,M0,M2])` kullanilmisti; bu determinanti -1 yapan bir
+YANSIMA uretir, kullanilmamalidir.
+
+Profil yaricapi (w = yol noktasindan alet ekseni boyunca olcum, w_local = w+60):
+
+    w_local in [0,5]     -> 25 + sqrt(25 - (5-w_local)^2)
+    w_local in [5,115]   -> 30
+    w_local in [115,120] -> 25 + sqrt(25 - (w_local-115)^2)
+    w_local = 0 veya 120 -> duz kapak diski, r = 0..25
+
+Donmeyen alet icin grazing kosulu `normal . v = cos(theta) * [(1 - w*kappa) - R*R'*kappa]`
+seklinde carpanlara ayrilir; `cos(theta)` carpani yuzunden karakteristik HER ZAMAN
+theta = 90 ve 270 derecede. Yani zarf = iki "yanak" yuzeyi
+`(s,w) -> P(s) + w*n(s) +/- R(w)*b` artiuc parcalari.
+
+Uretilen nesne: **`Matematiksel_Zarf_KapaksIz`** — 4 yuzlu dikilmis kabuk (fP: X=-R, fM: X=+R,
+ve w=+/-60'taki iki ruled yuz), alan 158.208 mm2, bbox X=+/-30,04, y=39,5..448,5, z=-55..194,2.
+Yanak noktalarinin alet yuzeyine uzakligi olculdu: 0,0000 mm.
+
+Referans hacimler (ayni sahne): kesin y-slab integrali **3.568.231 mm3** (61 dilim,
+`np.trapezoid`, 137 s); uretim `pb.run` 3.545.023 mm3 (-%0,65, 107,8 s, gecerli, 5 yuz).
+
+Kapak denemelerinde cozulemeyen sorun: yarim-alet kapaklarla Boolean fuse hacimleri
+3.538.791 .. 3.558.962 arasinda cikti ama HEPSI `isValid()=False` ("Self-intersecting wire",
+"Unorientable shape"), cunku yarim-aletin kesim duzlemi yanak cizgilerine TEGET. Duz
+kapak koyulursa gecerli ama hacim 3.212.928 (-%9,96, iki yarim alet eksik).
+
+### 14) Noktasal (point-wise) yontem — prizma ve cekic icin CALISTI
+
+`b` sabit oldugu ve yol duzlemsel oldugu icin, dikdortgen kesitli aletlerde problem
+2B'ye iner: YZ duzlemindeki 2B supurme bolgesi hesaplanir, sonra X boyunca otelenir.
+Shapely ile ardisik duruslarin convex hull'lari birlestirilerek bolge bulunur.
+
+Onemli hata ve duzeltmesi: sinir noktalarini "kose izi" ile siniflamak YANLIS (duz
+kisimlarda kenar ic noktalari da sinirda, ~%46 kacak). Dogru test: nokta, BASKA hicbir
+durusun ICINDE degilse sinirdadir (STRtree + buffer -0,03).
+
+Sonuclar (gecerli kati, `isValid()=True`):
+- **`Prizma_Alet`** (x +/-20, y 25..55, z -55..65, vol 144.000) -> **`Prizma_Zarf_Noktasal`**,
+  6 yuz, vol 1.765.963 mm3, bagimsiz 2B referans 1.766.958 -> **-%0,06**.
+  Ilk denemede -%0,84 hata vardi: baslangic/bitis dikey kenarlari 3 mm icerideydi; duzeltme
+  gercek uc-durus kenarlarini (`pth.at(0)` ile x=-20, `pth.at(L)` ile x=+20) kullanmak.
+- **`Civi_Alet`** (cekic: sap x +/-10, y 30..50, z -55..65 + kafa x +/-40, y 28..52, z 35..65;
+  vol 93.600, 11 yuz) -> **`Civi_Zarf_Noktasal`**, 337 yuz, vol 1.249.856,5 mm3,
+  bagimsiz referans (20*A_birlesim + 4*A_kafa) 1.249.934,5 -> **-%0,006**.
+  Sap ve kafa AYRI 2B bolge olarak supuruldu, X'te farkli kalinlikta (sap +/-10, kafa +/-12)
+  otelenip fuse edildi. Kapaklar ayrica yapilmadi, bolgenin ucunda kendiliginden olusuyor.
+  Eksik: sinir ~3000 noktali cokgen, NURBS degil, kenar noktalari korunmuyor.
+
+Prizmada yasanan sapmanin ACIKLAMASI (makalelerden sonra anlasildi): ust/alt yuz icin
+grazing kosulu `x*kappa = 0`, yani yuz uzerinde yalnizca x=0 cizgisi temas eder, koseler
+etmez. x=0 izi ile kose izi arasindaki fark ~x^2*kappa/2 (~1 mm) ve olculen 0,6-1 mm
+sapmayla uyusuyor.
+
+### 15) Yuklenen makaleler — bizim yontemle iliskisi
+
+`/mnt/user-data/uploads/` icinde:
+- `051fcda5-CAD_122_2015_181-191.pdf` — Adsul, Machchhar, Sohoni, "A Computational Framework
+  for Boundary Representation of Solid Sweeps", CAD&A 12(2) 2015, 181-191. EN ILGILI OLAN.
+- `11dd140a-267734.267819.pdf` — Leu, Wang, Blackmore, SEDE (sweep-envelope differential eq.).
+- `a141b268-sm03.pdf` — Kim, Varadhan, Lin, Manocha, "Fast Swept Volume Approximation"
+  (ruled/developable primitive + distance field; bizim analitik cozumun yaninda kaba kalir).
+
+Adsul'dan alinan ve DOGRUDAN kullandigimiz sonuclar:
+- Zarf `E = Lcap ∪ C ∪ Rcap`: baslangic kapagi + temas kumesi + bitis kapagi. Kullanicinin
+  istedigi yapi tam olarak budur.
+- `g(x,t) = <A(t) N(x), v_x(t)>`; `Lcap = {g <= 0}` (t0'da), `Rcap = {g >= 0}` (t1'de),
+  `C(t) = {g = 0}` (temas/karakteristik egri).
+- Kapaklar TAM ALET DEGIL, aletin yarisidir — hangi yarisi oldugunu `g` isareti belirler.
+- Alet B-rep'inin her YUZU/KENARI/KOSESI zarfta kendi karsiligini uretir (dogal eslesme `pi`),
+  ve `pi` yerel olarak yapiyi korur ("local similarity") ama GLOBAL yapi cok farkli olabilir:
+  tek bir yuz birden fazla zarf yuzu uretebilir.
+- `pi` yonelimi koruyabilir de ters cevirebilir de ("swiveling" noktalari = aletin yuzey
+  normalinin yol noktasindan gectigi "stationary" noktalar). Bizim hesapta bu noktalar
+  `K = w'*w + r'*r = 0` kosuluyla ortaya cikti (tor_lo'da psi=24,44 derece).
+- "Simple sweep" olmayan durumda temas kumesinin bir kismi cismin ICINDE kalir ve
+  KIRPILMASI (trimming) gerekir. Bizim donen-alet senaryomuz tam olarak bu durumda.
+- Zarf genelde kapali formda/NURBS degildir; makale yuzeyi Newton cozuculu "procedural"
+  yuzey olarak saklar.
+
+### 16) DONEN alet (twist) — grazing kosulunun KAPALI FORM cozumu  [BU OTURUMUN ANA SONUCU]
+
+Yeni istek: `Fillet` aleti yol boyunca ilerlerken yol tegeti etrafinda 0 -> 90 derece
+(saat yonunde) donuyor: `phi(s) = (pi/2) * s / L`.
+Onizleme nesnesi: **`Fillet_YolBoyuDondur_90`** (40 durus, sadece Compound; fuse YAPILMADI).
+
+Alet ekseni: `a(s) = cos(phi) * n + sin(phi) * (t x n)`.
+`e1, e2` = `a`'ya dik, sag el cerceve. Yuzey noktasi `Q = P + w*a + r*e_r(theta)`.
+
+Profil 5 parcaya ayrilir, her biri `u in [0,1]` ile `(w, r, w', r')` dondurur:
+
+    disc_lo : w=-60,                      r=25u,              w'=0,            r'=25
+    tor_lo  : w=-55-5cos(psi),            r=25+5sin(psi),     w'=5sin(psi),    r'=5cos(psi)
+    cyl     : w=-55+110u,                 r=30,               w'=110,          r'=0
+    tor_hi  : w=55+5sin(psi),             r=25+5cos(psi),     w'=5cos(psi),    r'=-5sin(psi)
+    disc_hi : w=+60,                      r=25(1-u),          w'=0,            r'=-25
+    (psi = u*pi/2)
+
+Dis normal: `N ~ w'*e_r - r'*a`  (bu form w'=0 ve r'=0 noktalarinda da PATLAMAZ; dogrudan
+`dR/dw` kullanmak torus-disk gecisinde sonsuza gider — kullanmayin).
+
+Aci hizi `omega(s)` sonlu farkla `R(s)` cercevesinden alinir, `Pv = dP/ds`.
+
+**Kapali form**: `g(theta) = A*cos(theta) + B*sin(theta) + C` ile
+
+    aw = a x omega
+    K  = w'*w + r'*r
+    A  = w'*(e1 . Pv) - K*(e1 . aw)
+    B  = w'*(e2 . Pv) - K*(e2 . aw)
+    C  = -r'*(a . Pv)
+
+ve **`a . Pv = 0` TAM OLARAK sifirdir** (cunku `a` her zaman `t`'ye dik ve `Pv = t`), yani
+**C = 0**. Sonuc:
+
+    theta_grazing = atan2(B,A) +/- pi/2     -> iki temas noktasi HER ZAMAN tam 180 derece karsilikli
+
+Dogrulama: kapali formun verdigi koklerde sayisal `|g|` en fazla **2,8e-14**. Donmeyen alette
+bu formul theta=90/270'e indirgenir (ozel hal), yani §13 ile tutarli.
+
+Uyarilar:
+- Newton/iz-surme ile kok bulmayin; `atan2` dogrudan verir. Iz-surmede Newton koklerin
+  arasinda ziplayip 90-180 derecelik sahte siçramalar uretiyor (bu oturumda saatler kaybettirdi).
+- `p0 = atan2(B,A)` surekliligi icin SADECE 2*pi katlari eklenmeli; pi eklemek `g` isaretini
+  ters cevirir.
+- `r = 0` olan disk merkezlerinde (`disc_lo u=0`, `disc_hi u=1`) `A=B=0`, tanimsiz; komsudan
+  doldurun.
+
+Temas egrileri uretildi: **`Temas_Egrileri`** (61 adet kapali periyodik BSpline, s=0..L).
+
+### 17) Donen alet icin KAPAKLAR — kullanicinin "draft analizi" yontemiyle COZULDU
+
+Kullanicinin tarifi (dogru ve birebir uygulandi): cekme yonu = HAREKET yonu;
+`g > 0` kirmizi (kesilecek), `g < 0` yesil (kalacak), `g = 0` sari (sinir, kalir).
+
+`C = 0` oldugu icin her kesitte sari sinir TAM BIR CAPTIR. Butun bu caplarin birlesimi,
+alet EKSENINDEN gecen BURKULMUS bir yuzeydir. Uygulama:
+
+1. `sheet_at(s)`: her profil parametresinde `theta = p0 + pi/2` yonunde, eksenden +/-45 mm
+   uzanan DOGRU PARCALARI; bunlar `Part.makeLoft(wires, False, True, False)` ile ruled
+   loft edilerek burkulmus kesme kabugu yapilir (alan 19.115 mm2, gecerli).
+2. Alet `place_tool(s)` ile yerlestirilir (rijit + teget etrafinda `phi(s)` donusu;
+   Rodrigues: `R = I + sin(phi)K + (1-cos(phi))K^2`, `K` = `t`'nin skew matrisi; `Mt = R @ M`).
+3. `BOPTools.SplitAPI.slice(tool, [sheet], 'Split')` -> iki kati (168.672,5 + 168.671,1
+   = 337.343,6 ~ 337.344,7 TAM aletin hacmi).
+4. Her yuz `g = N . v` ile siniflanir; `v = Pv + omega x (Q - P)`.
+
+TUZAK: yuzun `CenterOfMass`'i egri yuzlerde yuzeyin UZERINDE DEGILDIR. Yuz uzerinde bir
+nokta icin `f.distToShape(Part.Vertex(f.CenterOfMass))[1][0][0]` kullanin. (Bu yuzden once
+tum kapak sadece 2 duz disk parcasina dusmustu.)
+
+Sonuc: **`Kapaklar`** nesnesi (s=0 icin `g<=0` yarisi, s=L icin `g>=0` yarisi).
+- Alanlar: 13.721,5 ve 13.721,0 mm2; toplam 27.442,6 ~ aletin tam alani 27.443,1 mm2.
+  Yani aleti tam ikiye boluyor, kayip yok.
+- Ortalama `g`: -0,536 (baslangic) ve +0,756 (bitis) — isaretler dogru.
+- Kapak yuzleri aletin KENDI silindir/torus/duzlem yuzeylerinin parcalari; yaklasiklama yok.
+
+### 18) ACIK KALAN TEK PROBLEM ve sonraki adim
+
+Kapali, gecerli KATI henuz uretilemedi. Sebep olculdu (uydurma degil):
+
+Donen alet icin "simple sweep" DEGIL — kirpma (trimming) gerekiyor. Uyelik testi
+(`depth(q) = max over poses of (R(w) - radius)`, 600 durus, tol 0,05) ile 2150 aday zarf
+noktasi tarandi, **688'i baska bir durusun ICINDE** cikti. Dagilim:
+- `cyl` (silindir yanak): **0 hata** — tamamen sinirda, kirpmasiz kullanilabilir.
+- `tor_lo` / `tor_hi`: ~%9 kirpiliyor.
+- `disc_lo` / `disc_hi` (duz uc diskler): **~%63-70 kirpiliyor** — alet dondugu icin disklerin
+  ic bolgesi yolun ortasinda kendi supurme hacminin icine giriyor; yalnizca cember kenari
+  (r=25) sinirda kaliyor. Donmeyen alette bu diskler GECERLIYDI (§13'teki w=+/-60 ruled yuzler).
+
+Dolayisiyla sonraki oturumun isi:
+1. `(s,u)` parametre uzayinda her iki dal icin GECERLILIK haritasini cikar (Adsul'un "funnel"i),
+   kirpma egrilerini `depth(q) = 0` kokunden bul.
+2. `cyl` + `tor_lo` + `tor_hi` yanaklarini (kirpilmis) NURBS yuzey olarak kur; disk yanaklarini
+   yalnizca gecerli olduklari s araliklarinda kullan.
+3. `Kapaklar` ile dik; `sewShape` + `Part.Solid`; `isValid()` ve hacmi BAGIMSIZ bir referansla
+   karsilastir (Monte Carlo veya dilim integrali — uretim hattini ASLA referans alma,
+   kullanici acikca "sen bizim eski sistemi baz alma, onda daha fazla hata vardi" dedi).
+4. Kapali egri durumunda kapak YAPILMAZ (kullanici tarifi).
+
+Hatirlatmalar:
+- Agir Boolean islemlerinden kacin: 250 durusluk tek seferlik `multiFuse` daha once
+  kullanicinin bilgisayarini kilitlemisti. Once kucuk N ile test et.
+- `np.trapz` yok, `np.trapezoid` kullan.
+- FreeCAD oturumunda tanimli kalan yardimcilar: `pth`, `axes`, `omega`, `dat`, `ABC`,
+  `roots2`, `Q_of`, `SEG`, `phiT`, `place_tool`, `sheet_at`, `cap_faces3`, `depth`, `gval`.
+  Oturum yeniden baslarsa bunlarin tekrar tanimlanmasi gerekir.
+
+Belgede (`bodysweep-test.FCStd`) bu oturumda kaydedilen nesneler:
+`Matematiksel_Zarf_KapaksIz`, `Prizma_Alet`, `Civi_Alet`, `Prizma_Zarf_Noktasal`,
+`Civi_Zarf_Noktasal`, `Fillet_YolBoyuDondur_90`, `Temas_Egrileri`, `Kapaklar`.
