@@ -666,3 +666,15 @@ Tüm yazar adları, başlıklar ve sayfa aralıkları, kullanıcının attığı
   of Parametric Solid Sweeps."* arXiv:1305.7351, 2013. ([AMS15]'in kendi kendine
   kesişme/trimming konusunda yönlendirdiği önceki çalışma - bu notlarda henüz okunmadı,
   sadece [AMS15] üzerinden ikinci elden anılıyor; gerekirse ayrıca temin edilip okunabilir.)
+
+### 10) NURBS B-rep denemesi: `bodysweep-test` (yuvarlak kenarli silindir) ve montaj geometrisinin getirdigi bir engel
+
+**Istek**: "brep üretelim nurbs eğriler kullanalım özelikle kenar noktaları dikkate alarak" — `bodysweep-test.FCStd`'deki 5mm kose yuvarlatmali silindir alet (R=30, H=120, iki ucta kuartlık fillet) icin, gercek egrisel BSpline yol uzerinde, w=0/5/115/120 kenar noktalarini koruyan bir NURBS B-rep.
+
+**Montaj yonunu dogrulama**: `AnalyticRevolveTool.grazing_thetas` ile axis='t','y','z' denendi. axis='z' (aletin devir ekseni = path cercevesinin M sutun-2'si) icin grazing SABIT theta=90/270 derecede cikiyor (world normal ~tam world X yakin), ve path'in (0.0)'daki M matrisinin 2. sutununun world Z ekseniyle neredeyse tam ortusmesi (`M0c.T @ [0,0,1] = [0.00022, 0, 0.99999]`) bunu dogruluyor: **axis='z' montaj konvansiyonu dogru**.
+
+**Engel — "halka-loft" yontemi bu montaj icin GECERSIZ**: Dogal fikir, her s istasyonunda R(w) yaricapli bir daire (M'nin 0,1 sutunlariyla cercevelenmis, ekseni M'nin 2. sutunu) olusturup bunlari `Part.makeLoft`/`Part.makeRuledSurface` ile art arda baglamakti. Bu BEKLENMEDIK sekilde sistematik olarak sifira yakin/negatif hacimler verdi (orn. 180 istasyonla vol=-3, 720 istasyonla vol=-1; 2 istasyonluk basit test bile beklenenin (~1.21M mm3) ucte birinden az, 365k mm3 cikti), ve ornekleme sikligini arttirmak (90→720 istasyon) sonucu DUZELTMEDI — yakinsamiyor.
+
+**Kok neden bulundu**: axis='z' montajda aletin devir ekseni (M sutun-2) path'in TESETINE (M sutun-0) DIKtir — yani alet kendi ekseni boyunca ilerlemiyor, path boyunca kendi duzleminin (M sutun-0/1 duzlemi) ICINDE "yana kayarak" ilerliyor. Komsu iki istasyonun daireleri bu yuzden NEREDEYSE AYNI DUZLEMDE kaliyor (birbirine `RuledSurface` ile baglandiginda, iki yakin/es-duzlemli daire arasi yuzey TUP degil, YASSI/katlanmis bir seklin sinirini veriyor) — standart "halkalari path boyunca loft'la" yontemi, YALNIZCA aletin ekseni path tesetine YAKIN oldugu (klasik "kafa kafaya tup sweep") montajlarda gecerli; axis='z' + duzlemsel yol (bu projede tekrar tekrar karsilasilan, path tesetinin alet eksenine DIK durdugu montaj tipi) icin GECERSIZ.
+
+**Durum**: Doğru B-rep bu nedenle nokta-tabanli bir yontem gerektiriyor (ör. her w-katmaninda, ardisik istasyonlar arasi konveks-govde birlesimi — Aşama 7-8'de artı-alet icin basariyla kullanilan yontemin ayni) veya aletin kendi katı govdesinin rijit kopyalarinin dogrudan kaynastirilmasi (pahali, 250-istasyonluk bir multiFuse daha once sistemi kilitlemisti — bkz. onceki uyari). Bu NURBS B-rep iso surecinde daha fazla, dikkatli calisma gerektiriyor; "halka-loft" kisayolu bu montaj tipi icin terk edildi.
