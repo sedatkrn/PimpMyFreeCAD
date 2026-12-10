@@ -901,3 +901,50 @@ Hatirlatmalar:
 Belgede (`bodysweep-test.FCStd`) bu oturumda kaydedilen nesneler:
 `Matematiksel_Zarf_KapaksIz`, `Prizma_Alet`, `Civi_Alet`, `Prizma_Zarf_Noktasal`,
 `Civi_Zarf_Noktasal`, `Fillet_YolBoyuDondur_90`, `Temas_Egrileri`, `Kapaklar`.
+
+## 19) Kum saati (donen_kumsaati) + 3B eğri: devir yüzeyli aletin kapalı formla süpürülmesi (10 Aralık 2026)
+
+Kod: `prototypes/analytic/pda_bodysweep_revolve.py`, doğrulama: `tests/validate_hourglass_sweep.py`.
+Sahne: kum saati (profil (w,r): (0,110)-(60,74)-(120,110), z ekseni), yol = 3B BSpline (L=3297 mm,
+en küçük eğrilik yarıçapı 567 mm > alet yarıçapı 110 mm, yani katlanma yok). Yol başlangıcı aletin
+taban merkezinde; alet çizildiği gibi (eksen = dünya Z) başlıyor, sonra RMF ile taşınıyor (ek burulma yok).
+Yolla alet ekseni arasındaki açı 103,3° (a·T = -0,2305 sabit, RMF bunu korur).
+
+Bulgular:
+- Grazing koşulu `A cosθ + B sinθ + C = 0` (§16), `C = -r'(a·Pv)` artık sıfır DEĞİL (eksen yola dik
+  olmadığı için). Kökler `θ = atan2(B,A) ± acos(-C/√(A²+B²))`; her (s,u) için iki kök. `n·v` kontrolü 1e-16.
+- Düz disklerde (`w'=0`) hiç kök yok: g işareti sabit. Üst disk (g<0) yalnızca BAŞLANGIÇ kapağında,
+  alt disk (g>0) yalnızca BİTİŞ kapağında. Disk ile koni arasındaki halka kenarı, işaretler zıt olduğu yerde
+  temas eder: üst halkanın ön yayı ve alt halkanın arka yayı birer süpürme yüzeyi üretir (kenar teması).
+- Her konveks kesik koni için temas kümesi KAPALI bir halka: 2 yanak yüzeyi + 2 kenar-yayı yüzeyi,
+  kapaklar = koninin g<=0 / g>=0 yarıları + uç diskler. Toplam 8 yüz, `sewShape(0.01)` ile kapalı ve geçerli kati.
+- Konveks olmayan alet, konveks kesik konilere bölünür; boyun (konkav köşe) tarafında her parça biraz
+  uzatılır (uzantı komşunun gövdesinin içinde kalır, birleşim değişmez) ve `fuse` edilir. Böylece
+  çakışık yüz yok, boyun kırpması OCCT'ye bırakılıyor. Sonuç: 12 yüzlü, geçerli, tek parça.
+- Elle yapılan "derinlik" kırpma testi (başka duruşların içinde mi?): yan yüzeyler yalnızca boyun
+  çevresinde kırpılıyor (alt konide u>~0,955, üst konide u<~0,045); kapaklarda yalnızca yanak köşelerinde
+  küçük bir üçgen. Diğer her yer temiz.
+
+Doğrulama (bağımsız Monte Carlo, B-rep kullanmaz):
+- Eğik alette ayrık duruşların birleşimi üst/alt yüzde testere dişi bırakır ve hacmi EKSİK sayar:
+  eksik ≈ 0,5·ds·|a·T|·(üst+alt yüz alanı). Duruş aralığı 6/3/1 örnek için MC: 101,31 / 101,93 / 101,74 milyon mm³
+  (hata ±0,1). stride=1 için düzeltme ≈ +0,09 → ≈101,83.
+- Kapalı form katı: 101,68 – 102,25 milyon mm³ (aşağıdaki sorun yüzünden dağılıyor), MC ile %0,3 içinde.
+
+AÇIK SORUN (dürüst not): birleşim hacmi bindirme miktarına ve örnekleme sayısına göre ±%0,25 oynuyor
+(ör. overlap=10: 101,68 / 102,01 / 102,25 ve overlap=20: 101,95 / 101,77 / 101,99 milyon mm³; n_s=301/451/601/801).
+Tek tek kesik koni hacimleri ise %0,01 içinde kararlı ve `A+B-common = fuse` tutarlı; yani hata
+BOOLEAN'ın yanak yüzeylerini boyun çevresinde kırpma yerinden geliyor. Birleşik katının yanak yüz alanları
+overlap'a göre %2-8 değişiyor (yaklaşık 4 mm'lik kırpma çizgisi kayması). Yani "fuse ile kırp" kısayolu
+hassas iş için yeterince sağlam değil.
+
+Sıradaki adım (kırpmayı OCCT'ye bırakmadan): kırpma çizgisini kendimiz hesapla.
+1. Yanak yüzeylerinde her s için u*(s) = derinlik testinin sıfırı (bisection, `depth(q)=max_j min(R(w)-ρ, w, H-w)`),
+   yüzeyi ū = u/u*(s) ile dikdörtgen yeniden parametrele; alt/üst koninin kırpma eğrileri aynı uzay eğrisi olmalı
+   (ölçüldü: iki kırpma eğrisi 0,1 mm içinde örtüşüyor; derinlik toleransı 0,05 mm, duruş aralığı 3,3 mm).
+2. Kapaklarda yanak köşelerindeki küçük kırpılmış üçgeni aynı derinlik sıfırıyla kes.
+3. Parçaları `sewShape` ile dik, hacmi MC ile karşılaştır; hedef: parametre bağımsız hacim.
+Ek bilgi: uç noktalarda (s≈0 ve s≈L, son ~10 mm) `np.gradient` kenar farkı ω'yı bozuyor, yanak yüzeyi 1-2 mm sapıyor;
+kenarlarda 2. dereceden fark ya da analitik ω kullanılmalı.
+
+Kapsam: yalnızca konkav iç köşeli, tek değerli r(w) profilli devir yüzeyleri; konveks köşe `ValueError` verir.
