@@ -901,3 +901,155 @@ Hatirlatmalar:
 Belgede (`bodysweep-test.FCStd`) bu oturumda kaydedilen nesneler:
 `Matematiksel_Zarf_KapaksIz`, `Prizma_Alet`, `Civi_Alet`, `Prizma_Zarf_Noktasal`,
 `Civi_Zarf_Noktasal`, `Fillet_YolBoyuDondur_90`, `Temas_Egrileri`, `Kapaklar`.
+
+
+## OTURUM 11 ARALIK 2026 — TAM (exact) ANALITIK SUPURME CALISIYOR
+
+Kullanici dort "en cok kullanilacak" sekil hazirladi: `ters_t.FCStd`, `haç_cross_bar.FCStd`
+(cokyuzlu prizma), `ters-vida _ basi.FCStd`, `kola -kutusu-23.FCStd` (donel). Dordu de
+analitik yuzey sinifinda, hic BSpline yuzey yok.
+
+### 19) Cokyuzlu alet + duzlemsel YAY yol: MAKINE HASSASIYETINDE TAM
+
+Teori (ispatli):  V = U_th R_th P  icin her q'da th_min = min{th : R_-th q in P} vardir;
+th_min=0 ise q in R_0 P, degilse minimallikten R_-th_min q in dP. Dolayisiyla
+
+    V  =  R_0 P   U   ( U_th R_th dP )
+
+dP sonlu sayida dogru parcasi. Her kenari EKSENE DIK AYAGINDA bolersek alt parcada
+yaricap MONOTON olur => her yaricapa tek nokta duser => alt parcanin supurdugu bolge
+BASIT ve tam 4 analitik parcayla sinirli:
+    [alt parca @0]  [yay r_son 0->Th]  [alt parca @Th]  [yay r_ilk Th->0]
+Boylece 1+(kenar+dik ayak) adet TAM yuzun SONLU boolean birlesimi. Loft/mesh/kesit/
+rijit-kopya YOK. Uretilen yuzeyler sadece Plane + Cylinder.
+
+DUZELTILEN YANLIS VARSAYIM: "konveks profilde grazing noktasi 2'dir" YANLIS. Eksenin
+altindaki dikdortgende UST kenarin dik ayagi da yerel yaricap minimumu -> 4 nokta.
+Cember konveks bir egriyi 2'den fazla noktada kesebilir.
+
+Olculenler (Theta = 0.60 rad):
+| test | ters T | hac |
+|---|---|---|
+| grazing artigi \|v.n\| (kapali form) | 5.551e-17 | - |
+| toplanabilirlik V(0->T) vs V(0->T/2)uV(T/2->T) | 2.0e-13 % | 2.6e-13 % |
+| ayni, uc parcali | 9.3e-14 % | 1.6e-13 % |
+| tam donme (2pi) kapali form pi(rmax^2-rmin^2)L | 5.6e-14 % | TAM 0 |
+| tasma (alet her duruşta supurmenin icinde) | 0.000e+00 | 0.000e+00 |
+| kirpma hizi | 380k test / 0.04 s | - |
+
+ters T: V=157013.695557 mm3, 13 yuz, gecerli tek kati, 0.54 s
+hac   : V=143736.191309 mm3, 18 yuz, gecerli tek kati, 0.77 s
+
+ISIN IZLEMELI YONTEMLE KARSILASTIRMA (ayni hareket, onlarin konvansiyonuna uyularak:
+alet yol baslangicinin arkasinda, path-local x<=0):
+  ters T : isin izlemeli -> OCCError Standard_ConstructionError (COKUYOR)
+  hac    : isin izlemeli -> -1.37 %, uyari "fusing the end pieces failed (0 solids);
+           returning cage + pieces as a compound", 5.9 s
+  analitik: ikisinde de TAM, gecerli tek kati, 7.4-7.7x hizli
+AYRI BULGU: konvansiyon ihlal edilirse (alet baslangici asarsa) isin izlemeli yontem
+-5.08 % veriyor ve HIC UYARI VERMIYOR.
+
+REFERANS HAKKINDA UYARI: aci-olcusu integrali referansi (A(r)+[0,Theta] Minkowski)
+yaricap uclarinda KAREKOK TEKILLIGI tasir; trapez h^0.72 ile yakinsar, duz
+Richardson(p=2) YANLIS. Ilk olculen +0.077 % sapmanin TAMAMI referansin integrasyon
+hatasiydi. Dis referans yerine toplanabilirlik + kapali form testleri kullanildi.
+
+Dosya: `prototypes/analytic/exact_prism_sweep.py` (giris: `sweep_prism_arc`).
+
+### 20) theta invaryanti — ISARET KONVANSIYONU DUZELTMESI
+
+Kullanicinin verdigi iki makale (Adsul-Machchhar-Sohoni):
+  * "Local and Global Analysis of Parametric Solid Sweeps"
+  * arXiv:1204.0908 "A procedural framework and mathematical analysis for solid sweeps"
+
+theta(p) = n*f_u + m*f_v - f_t ,  sigma_t = n*sigma_u + m*sigma_v   (Tanim 33 / Esitlik 5)
+Teorem 34: her yerde theta>0 -> AYRISTIRILABILIR ; bir yerde theta<0 -> ayristirilamaz.
+Lemma 38 : theta=0 <=> temas kumesinde cusp-tekilligi.
+Teorem 40: theta = lambda_ddot = <-sigma_dd + 2*A_dot*V, N> + kappa*v^2.
+
+DIKKAT: "Local and Global" makalesinin 5.3 bolumundeki ornekte theta = 2cos v - 1
+yaziyor; ayni ornegi yeniden turettigimizde theta = 1 - 2cos v cikiyor. Teorem 40 ve
+fizik bizim isaretimizi dogruluyor (kure yaricapi 1 > yol yaricapi 1/2 oldugu icin
+yutulan bolge IC bolgedir, bizim isaretle orada theta<0 cikar; makalenin isaretiyle
+kutuplarda cikardi ki anlamsiz). arXiv:1204.0908 bunu ACIKCA soyluyor:
+"points with theta < 0 are type-1 local self-intersections".
+=> KONVANSIYON: theta < 0  <=>  o temas bolgesi yutuluyor, kirpma gerekli.
+
+SAF DONMEDE f, t'den BAGIMSIZDIR:  f(u,v) = <N, d x (S-c)>  (cunku R^T d = d), yani
+f_t = 0 ve theta = n*f_u + m*f_v. Hesap ucuzdur.
+
+BULUNAN HATA: normalin disa bakip bakmadigini `Orientation` ile belirlemek YETMIYOR;
+kola kutusunun BUTUN yuzlerinde ters cikti ve theta'nin isaretini cevirdi. Normal
+yonu artik katiya sorularak belirleniyor (`outward_sign`: noktadan +/-eps*N git,
+`solid.isInside` ile test et). Dogrulama: silindirin paralel eksen etrafinda
+theta degerleri analitik olarak R(R-rho)/rho ve R(R+rho)/rho; olculen buyukluklerle
+birebir tutuyor (241.8 / 387.7).
+
+theta taramasi (duzeltilmis):
+| sekil | DIK montaj | PARALEL montaj |
+|---|---|---|
+| ters vida basi | 27/228 negatif | 0/3046 -> AYRISTIRILABILIR |
+| kola kutusu | 27/228 negatif | 0/3104 -> AYRISTIRILABILIR |
+| ters T | 29/196 negatif | - |
+| hac | 29/196 negatif | - |
+
+Dosya: `prototypes/analytic/sweep_theory.py` (`theta_on_face`, `split_face_grazing`,
+`g_grid`, `marching`).
+
+### 21) Donel alet + PARALEL eksen: calisan yontem
+
+Once denenen ve BASARISIZ olan: genel ayrisim V = B u (U_F revolve(F)). Yuzler grazing
+egrisinde bolununce her parcanin revolve'u gecerli kati veriyor (kola kutusu: 2/2,3/3,
+3/3,3/3,2/2), ama 7 parcali birlesim OCC'de HICBIR stratejiyle yapilamiyor:
+multiFuse tol=1e-4/1e-5/1e-6/0, kademeli fuse, dengeli ikili agac -> hepsi ValueError.
+Sebep: her parca aletin kendi yuzleriyle BIREBIR CAKISAN yuzler paylasiyor.
+(82 alt yuzun 76'sinin sifir hacim vermesi hata DEGIL: eksene dik duz uc yuzleri
+dondurulunce kendi duzleminde kalir. arXiv:1204.0908 dipnot 2 bu durumu zaten disliyor.)
+
+CALISAN INDIRGEME: supurme ekseni aletin devir eksenine paralelse her yukseklikteki
+kesit bir DAIREDIR, dolayisiyla supurme hacminin meridyeni
+    R - rho(z) <= r <= R + rho(z)
+poligonudur ve
+    V = revolve(meridyen poligonu, Theta)  U  B(0)  U  B(Theta)        (UC parca)
+Prizma yonteminin birebir donel karsiligi.
+
+Olculen (Theta = 0.60 rad):
+| | kola kutusu | ters vida basi |
+|---|---|---|
+| V | 106900.991448 | 301774.416450 |
+| sure | 0.18 s | 0.19 s |
+| kati | gecerli, tek parca, 16 yuz | gecerli, tek parca, 16 yuz |
+| tasma | 0.000000 mm3 | 0.000000 mm3 |
+| Monte Carlo | 106767.9+-126.3 -> +0.125 % | 301396.0+-479.6 -> +0.126 % |
+| toplanabilirlik | +2.9e-3 % | +2.5e-4 % |
+Iki sekilde de MC sapmasi ayni yonde/buyuklukte: MC'nin aci izgarasindan gelen bilinen
+ALTTAN tahmini. Tasmanin TAM sifir olmasi asil kanit.
+
+SINIR: prizmadaki gibi makine hassasiyetinde DEGIL (toplanabilirlik 1e-13 yerine
+1e-3 % mertebesinde); sonucta 5 yuz BSplineSurface cikiyor, yani boolean bazi yuzleri
+yeniden yaklasikliyor. Bandi ve kapaklari fuse'a sokmadan dogrudan dikmek duzeltir.
+
+Dosya: `prototypes/analytic/revolved_parallel_sweep.py`.
+
+### 22) Makalelerin KAPSAMADIGI yer
+
+arXiv:1204.0908: keskin kenarlar (G0) ele alinmiyor, 6. bolum G1-duzgun yuzler
+varsayiyor; cokyuzlu/kenarli katilar kapsam disi ve GELECEK IS olarak listeleniyor.
+Dipnot 2 ayrica ekseni boyunca supurulen silindiri ve normaline dik supurulen duzlemsel
+yuzu disliyor (= bizim theta ~ 0 cikan dejenere yuzlerimiz).
+=> (19)'daki prizma yontemi makalelerin kapsamadigi sinifi kapsiyor.
+
+### 23) ACIK KALAN
+
+1. DIK montaj (supurme ekseni aletin devir eksenine dik): duz uc yuzunde theta<0.
+   {theta<=0} bolgesinin cikarilmasi gerekiyor (arXiv:1204.0908 Teorem 4.1).
+2. Donel-paralel sonucu makine hassasiyetine cikarmak: band + kapaklari fuse yerine
+   dogrudan dikmek.
+3. Genel egrisel yol: her s'de donme merkezi egrilik merkezidir; kose yorungeleri ve
+   kenar zarflari cember yerine genel egri olur, toleransa oturtulmus BSpline ile
+   ayni iskelet calisir.
+4. Panel politikasi: theta'yi ONCEDEN tara (ucuz) -> pozitifse analitik yontemi sur,
+   negatif bolge varsa uyar ve eski yonteme dus.
+
+Test dosyalarinda kayitli nesneler: `Analitik_Zarf_TAM` (ters T, hac),
+`Supurme_TAM` + `Yol` + `Alet_bitis` (kola kutusu, ters vida basi).
