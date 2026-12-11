@@ -1053,3 +1053,58 @@ yuzu disliyor (= bizim theta ~ 0 cikan dejenere yuzlerimiz).
 
 Test dosyalarinda kayitli nesneler: `Analitik_Zarf_TAM` (ters T, hac),
 `Supurme_TAM` + `Yol` + `Alet_bitis` (kola kutusu, ters vida basi).
+
+
+### 24) Kabuk-bolme motoru — genel cisim, sabit eksen (11 Aralik 2026, aksam)
+
+Yuz yuz supurup birlestirme (madde 21) coktugu icin parca sayisini dusuren yol:
+aletin KABUGUNU grazing egrisinde ikiye bol, her yarimi tek seferde supur.
+
+    V_adim = B  u  revolve(Shell(g<0))  u  revolve(Shell(g>0))        (UC parca)
+
+Dogrulama:
+| vaka | sonuc |
+|---|---|
+| kutu, Z ekseni 30 deg, kapali-form referans | +6.7e-14 % (0.12 s) |
+| ters T, `exact_prism_sweep` referansi | +2.8e-13 % (0.91 s) |
+| kola kutusu DIK montaj | 107857.22 ; bagimsiz multiFuse yolu 107857.09 -> 1e-4 % |
+
+Son satir onemli: DIK montaj yuz-yuz yontemiyle hic birlesmiyordu, kabuk-bolme
+cozuyor. Yani bu motor hem prizma hem donel aletlerde, hem paralel hem dik
+montajda calisiyor.
+
+Hiz: `has_sign_change` on elemesi (kaba 12x8 izgara, isaret degismiyorsa ince
+izgarayi hic kurma) tek basina 3.7x; adim suresi 6-8 s'den 0.9 s'ye indi.
+
+Siniflandirmada TUZAK (notlardan): egri yuzde `CenterOfMass` yuzeyin UZERINDE
+degildir; `f.distToShape(Part.Vertex(f.CenterOfMass))[1][0][0]` kullanilmali.
+Bu yapilmayinca 82 alt yuzun 78'i yanlislikla g~0 siniflaniyordu.
+
+### 25) Yol katmani — biarc olcumu ve CALISMAYAN durum
+
+Biarc fizibilitesi (karmasik-spline-test.FCStd, alet ters T):
+| yol | N=4 | N=8 | N=16 |
+|---|---|---|---|
+| BSpline (L=243) adim basi eksenel artik | 0.0063 mm | 0.0008 | 0.0002 |
+| BSpline001 (L=265) | 0.0147 mm | 0.0011 | 0.0002 |
+Yani duzgun spline'larda hareket pratikte saf donmeler dizisi; N=8-16 yetiyor.
+`Wire` (koseli polyline) farkli: butun donme tek noktada (84.45 deg, N'den
+bagimsiz), duz parcalarda hareket saf OTELEME -> ayri dal gerekiyor.
+
+Adim hareketinin yeniden kurulumu DOGRU: kose noktalari uzerinden olculdu,
+tam bagil hareket 1e-14, saf-donme yaklasimi 0.002-0.006 mm.
+
+CALISMAYANLAR (sweep_path):
+1. N=4 kati uretiyor ama dogrulanmadi; N>=8 "FuseEdges : Fusion failed".
+   Butun adim parcalarini tek multiFuse'a vermek coktugu icin adim adim
+   birlestirmeye gecildi, yine de yetmedi.
+2. Oteleme dali yanlis: Wire'da hacim +29.9 % sonra -30.7 % zipliyor, 3 ayri kati.
+   `split_face` oteleme icin eğri yuzleri bolmuyor.
+3. Yayli profilli alet (`Pad`: 3 dogru + 1 yay) tek adimda bile isValid()=False.
+4. OLCUM TUZAGI: `tool.cut(V).Volume` ile tasma olcumu bu katilarda guvenilmez --
+   boolean basarisiz olunca aleti oldugu gibi donduruyor, tasma tam aletin hacmi
+   cikiyor. Nokta ornekli `isInside` dogrusu ama yavas; GUI thread'inde
+   CALISTIRMAYIN, FreeCAD kilitlenir (bu oturumda kilitledi).
+
+SIRADAKI: (a) oteleme dalinda eğri yuz bolme, (b) adim katilarini birlestirmede
+FuseEdges sorununu asmak, (c) yayli profil, (d) hizli kapsama testi.
