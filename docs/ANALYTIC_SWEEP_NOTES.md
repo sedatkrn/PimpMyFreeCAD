@@ -1178,3 +1178,7 @@ tekrar kullanilabilir haldedir — bir sonraki oturum bunlari oldugu gibi koda d
 - Kapalı B-rep: OCC `makeLoft(solid=True)` kapaksız kabuk veriyor; geçerli katı için kabuk + `Part.Face` kapaklar + `Part.Shell` + `Part.Solid` gerekli.
 - **Sınırlama:** yöntem yalnızca (neredeyse) düzlemsel 2B yollarda sağlıklı sonuç verdi (BSpline001, yaklaşık düzlemsel). Kullanıcı gözlemi: analitik sweep şu an sadece 2B yolda düzgün çalışıyor; gerçek 3B yollarda (BSpline) doğrulanmadı.
 - Açık: BSpline (3B) kesitlerinde 4 mm emisyon adımı yüzünden 21 kesitin 6'sı boş/bozuk (IoU≈0); `--step 1 --delta 0.6` ile yeniden koşulacaktı, yarıda kaldı. Wire_1'de alan −%3,8 (≈0,15 mm içe kayma). Wire_2 koşulmadı. Burial testi hâlâ sayısal (θ-tipi analitik kriter yok).
+
+## §22 Dönel alet + yay yol, iki yön (12 Aralık 2026)
+
+`prototypes/analytic/revolved_arc_sweep.py` (`add_arc_sweep`): ters-vida başı, R=140, L=77 mm, +Y'de başlayan yay; side=+1 (−X'e) V=340187.775, side=−1 (+X'e) V=340131.560 (−%0.017), ikisi geçerli/16 yüz/taşma 0. Ayna yönde dönme ekseni −Z verilirse hacim yanlış (451650); eksen +Z, açı negatif verilmeli (neden −Z'de bozulduğu araştırılmadı). Yol yalnız düzlemsel yay; alet dönel, eksen paralel montaj.
