@@ -1108,3 +1108,73 @@ CALISMAYANLAR (sweep_path):
 
 SIRADAKI: (a) oteleme dalinda eğri yuz bolme, (b) adim katilarini birlestirmede
 FuseEdges sorununu asmak, (c) yayli profil, (d) hizli kapsama testi.
+
+---
+
+## OTURUM DEVIR NOTU (2026-12-12) — bug fix ve onemli bir gozlem
+
+Yeni oturum, yardimcilari (`pth`→`axes/edge`, `omega_of`, `phiT`, `SEG`, `Q_of`, `place_axes`,
+`ABC`, `roots2`) notlardaki formullerden sifirdan yeniden kurdu (FreeCAD surecinde onceki
+oturumun degiskenleri kalmamisti — belge kapaliydi). Yeniden kurulumun KENDISI bir hata buldu
+ve asagidaki iki sonucu dogrudan degistiriyor.
+
+### 19) BUG: §16'daki `B` katsayisi formulunde eksik terim (`-K*phi'`)
+
+§16'daki `B = w'*(e2.Pv) - K*(e2.aw)` formulu EKSIKTI. Dogru turetme (govdenin TAM acisal
+hizi `Omega_tot = omega + phi'*t` kullanilarak, cunku `e1=t` oldugu icin `A` etkilenmiyor ama
+`e2` govdenin KENDI burulmasiyla da donuyor):
+
+    B_dogru = w'*(e2.Pv) - K*(e2.aw) - K*phi'      (A ve C degismiyor, C=0 kaldi)
+
+Dogrulama: `cyl` kesiminde (rastgele secilen `u=0.5` noktasinda `K=w'*w+r'*r=0` oldugu icin,
+`B` hatali formulde de 0 cikiyordu — bu YUZDEN §16'nin kendi dogrulamasi (`cyl` uzerinde, `|g|`
+tautolojik testiyle) hatayi YAKALAYAMADI) bu bug fark edilmemisti. `tor_lo`/`tor_hi`/`disc_lo`/
+`disc_hi` dallarinda ise `K≠0` oldugundan hata buyuktu: brute-force (theta'yi 720 noktada
+tarayip isaret degisimini bisection ile bulma) ile karsilastirildiginda eski formul 6-180
+DERECE yanlis kok veriyordu (`disc_lo/hi` icin ozellikle ~100-170 derece sapma). Duzeltilmis
+formulle BUTUN 5 dalda (disc_lo, tor_lo, cyl, tor_hi, disc_hi), coklu `s` ve `u` degerinde,
+BAGIMSIZ `n.v` sonlu-fark testi `1e-8 .. 1e-13` araliginda sifira oturdu (brute-force kokleriyle
+de 1e-9 mm dogrulukta ortusuyor). §16-17'deki TUM sayisal sonuclar (Kapaklar alani, `g` degerleri
+vs.) bu nedenle supheli: `B` her yerde kullanilan bir buyukluk, ozellikle Kapaklar'in `g=N.v`
+siniflandirmasinda (§17) dogrudan etkili olmus olabilir — Kapaklar nesnesinin GECERLILIGI
+(alan toplami = alet alani) tekrar kontrol edilmeli, bu oturumda henuz yapilmadi.
+
+### 20) ONEMLI GOZLEM: eksen-simetrik (devir yuzeyli) alette "donme/twist" zarfi DEGISTIRMEZ
+
+Duzeltilmis formulle, (s,u) grid'inde (50×4, 5 dal, 2 kok = 2000 aday nokta) `depth(q)` uyelik
+testi (600 poz, disli-govde payi 65 mm, tol 0,05 mm) calistirildi: **TOPLAM 0/2000 nokta baska
+bir pozun icinde cikti (%0 kirpilma, her dalda).** Bu, §18'deki eski (hatali formulden
+turetilen) "disk yuzlerinde %63-70 kirpiliyor" sonucunun byk olcude FORMUL HATASININ
+ARTEFAKTI oldugunu gosteriyor (yanlis theta -> yanlis nokta -> yanlis "ic/dis" sonucu).
+
+Daha derin sebep: `Fillet` aleti (silindir + iki uc fileto) bir **devir yuzeyi (eksenel
+simetrik)** govde. Boyle bir govdeyi KENDI EKSENI etrafinda herhangi bir acida dondurmek,
+govdeyi KENDI UZERINE donusturur (govde, o eksen etrafindaki HER donuse karsi simetrik) —
+yani govdenin isgal ettigi 3B bolge, donus acisindan tamamen BAGIMSIZDIR. Dolayisiyla
+yol boyunca "twist" uygulamak (aletin govdesini kendi ekseni etrafinda dondurup yol boyunca
+tasimak), zarfi (swept volume'u) HICBIR SEKILDE degistirmez — tam olarak §13'teki (donmeyen)
+zarfla AYNI katidir. Bu yuzden §13-18'de ayni referans hacim (3.568.231 mm3) butun bolumlerde
+tekrar kullanilabilmisti: zaten AYNI geometriyi olcuyorlardi.
+
+**Sonuc:** §16-18'in "donen alet" calismasi matematiksel olarak degerli (genel `n.v=0` kapali
+formunun turetilmesi + dogrulanmasi, "draft analizi" kapak yontemi, uyelik/kirpma testi altyapisi
+— hepsi dogru ve tekrar kullanilabilir), AMA bu ozel alet (eksenel simetrik Fillet) icin "twist"
+parametresinin kendisi hic bir zaman gercek bir zarf degisikligi uretmiyor; yani test edilen
+ornekte kirpma problemi zaten yoktu, bulunacak bir sey yoktu. Twist'in gercekten bir fark
+yarattigi (ve kirpmanin gercekten devreye girebilecegi) durum, govde eksenel simetrik OLMAYAN
+bir alet olmali — ör. §2'deki `AnalyticFlatFace` (koseli/cikintili alet) + twist birlikte, ya da
+bir hac/artı kesitli alet + twist. Sıradaki oturumun net sorusu: twist + eksenel-simetrik-OLMAYAN
+alet icin ayni kapali-form + uyelik-testi altyapisini calistirmak.
+
+Hatirlatma: bu oturumda da yardimcilar FreeCAD surecinin kendi Python ad alaninda tanimlandi
+(dosyaya kaydedilmedi); oturum kapanirsa yine sifirdan kurulmasi gerekecek. Bu notlardaki
+formuller (axes/omega/phiT/SEG/ABC_fixed/roots2_fixed/depth_of/R_profile) artik DOGRU ve
+tekrar kullanilabilir haldedir — bir sonraki oturum bunlari oldugu gibi koda dokebilir.
+
+## §21 Ters-T aleti: emisyon + gömülme + kesit/loft prototipi (durum, 2026-12-12)
+
+- Kod: `prototypes/analytic/sweep_cloud_invT.py` (analitik g=0 emisyonu, düz yüz çizgileri + dışbükey kenarlar + uç kapaklar, ardından gömülme/burial testi) ve `sweep_sections_invT.py` (nokta bulutundan yola dik kesitler, kapalı eğri, ruled loft).
+- Bağımsız referansa (poz birleşimi vokselleri) göre: sınır kapsaması en çok ~0,7 mm (BSpline001; α=0/45/100°; twist 360°). Kesit alan farkı −%0,5…−0,7 (IoU ≈0,992); ruled loft hacmi referans dilime göre −%1,1.
+- Kapalı B-rep: OCC `makeLoft(solid=True)` kapaksız kabuk veriyor; geçerli katı için kabuk + `Part.Face` kapaklar + `Part.Shell` + `Part.Solid` gerekli.
+- **Sınırlama:** yöntem yalnızca (neredeyse) düzlemsel 2B yollarda sağlıklı sonuç verdi (BSpline001, yaklaşık düzlemsel). Kullanıcı gözlemi: analitik sweep şu an sadece 2B yolda düzgün çalışıyor; gerçek 3B yollarda (BSpline) doğrulanmadı.
+- Açık: BSpline (3B) kesitlerinde 4 mm emisyon adımı yüzünden 21 kesitin 6'sı boş/bozuk (IoU≈0); `--step 1 --delta 0.6` ile yeniden koşulacaktı, yarıda kaldı. Wire_1'de alan −%3,8 (≈0,15 mm içe kayma). Wire_2 koşulmadı. Burial testi hâlâ sayısal (θ-tipi analitik kriter yok).
