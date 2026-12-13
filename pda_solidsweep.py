@@ -446,63 +446,93 @@ def _ring_order(patches, tol=1e-9, min_common=5):
     return rings
 
 
+def _pose_matrix(Rp, Qp, i):
+    Q, R = Qp[i], Rp[i]
+    return App.Matrix(Q[0][0], Q[0][1], Q[0][2], R[0],
+                      Q[1][0], Q[1][1], Q[1][2], R[1],
+                      Q[2][0], Q[2][1], Q[2][2], R[2], 0, 0, 0, 1)
+
+
+def cap_faces(tool_shape, Rp, Qp, t, w, i, i0, loops, trailing):
+    """Uc kapagi: aletin KENDI yuzeyi, siluet egrileriyle bolunup isaret testiyle secilir.
+
+    trailing=True  -> n.(t + w x p) < 0  olan parca (baslangic kapagi)
+    trailing=False -> > 0 olan parca      (bitis kapagi)
+
+    Dolgu yuzeyle (makeFilledFace) kapatmak YANLIS: siluet halkasi duzlemsel olmadigi
+    icin dolgu yuzeyi balon gibi sisiyor ve uclarda tuhaf cikintilar olusuyor."""
+    import BOPTools.SplitAPI as SA
+    wires = []
+    for L in loops:
+        pl = [App.Vector(*p) for p in L] + [App.Vector(*L[0])]
+        wires.append(Part.makePolygon(pl))
+    mat = _pose_matrix(Rp, Qp, i).multiply(_pose_matrix(Rp, Qp, i0).inverse())
+    sh = tool_shape.transformGeometry(mat)
+    keep = []
+    for f in SA.slice(sh, wires, "Split").Faces:
+        c = f.CenterOfMass
+        par = f.Surface.parameter(c)
+        nrm = np.array(list(f.normalAt(*par))) * (1.0 if f.Orientation == "Forward" else -1.0)
+        pb = (np.array([c.x, c.y, c.z]) - Rp[i]) @ Qp[i]
+        nb = nrm @ Qp[i]
+        if (float(nb @ (t[i] + np.cross(w[i], pb))) < 0) == trailing:
+            keep.append(f)
+    return keep
+
+
 def solid(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=60, ncol=10,
-          fuse=True, name="Analitik_Kati"):
-    """Zarftan BRep kati uret.
+          name="Analitik_Kati"):
+    """Zarftan BRep: yamalar -> halkalar -> ruled loft yan kabuk + aletin kendi uc kapaklari.
 
-    Yamalar -> halkalar -> her halka icin ruled loft kabugu -> uclar doldurulmus yuzle
-    kapatilir -> kati. Birden fazla halka varsa sonunda fuse edilir.
-
-    SINIRLAR (bkz. docs/ANALYTIC_SWEEP.md):
-      * uc kapaklar simdilik dolgu yuzey; gercek kapak aletin KENDI arka/on yuzeyidir
-      * birden fazla halkanin fuse'u her zaman gecerli cikmiyor
+    DURUM (bkz. docs/ANALYTIC_SWEEP.md):
+      * yan kabuk ve uc kapaklar dogru cikiyor
+      * kabuk HENUZ KAPANMIYOR: FreeCAD ayri kabuklari dikmiyor, ayrica birden fazla
+        halka varsa yan yuzeyler birbirini kesiyor ve kesisme egrisinden kirpilip tek
+        kabuga indirilmeleri gerekiyor
     """
     body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
     plist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(1, len(Rp) - 1)]
     pa = M.build_patches(body, plist, ncol=ncol)
     rings = _ring_order(pa)
-    App.Console.PrintMessage("  %d yama -> %d halka %s\n" % (len(pa), len(rings), rings))
-    solids = []
-    for ring in rings:
-        common = set(pa[ring[0]]["index"])
-        for k in ring[1:]:
-            common &= set(pa[k]["index"])
-        common = sorted(common)
-        if len(common) < 3:
-            continue
-        wires = []
-        for i in common:
-            pts = []
-            for k in ring:
-                pts.extend(pa[k]["rows"][pa[k]["index"].index(i)][:-1])   # son nokta = sonrakinin ilki
-            wires.append(Part.makePolygon([App.Vector(*p) for p in pts] + [App.Vector(*pts[0])]))
-        shell = Part.makeLoft(wires, False, True)                          # ruled kabuk
-        caps = []
-        for endw in (wires[0], wires[-1]):
-            try:
-                caps.append(Part.makeFilledFace(endw.Edges))
-            except Exception as e:
-                App.Console.PrintWarning("  kapak uretilemedi: %s\n" % e)
-        sh = Part.Shell(shell.Faces + caps)
-        if not sh.isClosed():
-            App.Console.PrintWarning("  halka kabugu kapanmadi, atlandi\n")
-            continue
-        s = Part.Solid(sh)
-        App.Console.PrintMessage("  halka: %d poz, %d sutun -> kati gecerli=%s hacim=%.1f\n"
-                                 % (len(wires), len(wires[0].Vertexes) - 1, s.isValid(), s.Volume))
-        solids.append(s)
-    if not solids:
-        raise ValueError("kati uretilemedi")
-    res = solids[0] if (len(solids) == 1 or not fuse) else solids[0].multiFuse(solids[1:])
+    if not rings:
+        raise ValueError("halka kurulamadi")
+    common = sorted(set.intersection(*[set(pa[k]["index"]) for r in rings for k in r]))
+    if len(common) < 3:
+        raise ValueError("halkalarin ortak poz araligi cok kisa")
+
+    def loop_pts(ring, i):
+        pts = []
+        for k in ring:
+            pts.extend(pa[k]["rows"][pa[k]["index"].index(i)][:-1])   # son nokta sonrakinin ilki
+        return pts
+
+    lateral = []
+    for r in rings:
+        wires = [Part.makePolygon([App.Vector(*p) for p in loop_pts(r, i)]
+                                  + [App.Vector(*loop_pts(r, i)[0])]) for i in common]
+        lateral.append(Part.makeLoft(wires, False, True))
+    i0, i1 = common[0], common[-1]
+    c0 = cap_faces(tool_shape, Rp, Qp, t, w, i0, 0, [loop_pts(r, i0) for r in rings], True)
+    c1 = cap_faces(tool_shape, Rp, Qp, t, w, i1, 0, [loop_pts(r, i1) for r in rings], False)
+    allf = [f for s in lateral for f in s.Faces] + c0 + c1
+    sh = Part.Shell(allf)
+    free = [e for e in sh.Edges if len(sh.ancestorsOfType(e, Part.Face)) < 2]
+    App.Console.PrintMessage(
+        "  %d yama -> %d halka, yan yuz %s, kapak %d+%d, kabuk yuz %d, kapali=%s, serbest kenar %d\n"
+        % (len(pa), len(rings), [len(s.Faces) for s in lateral], len(c0), len(c1),
+           len(sh.Faces), sh.isClosed(), len(free)))
     if doc.getObject(name):
         doc.removeObject(name)
     o = doc.addObject("Part::Feature", name)
-    o.Shape = res if len(solids) == 1 or fuse else Part.Compound(solids)
+    if sh.isClosed():
+        s = Part.Solid(sh)
+        o.Shape = s
+        App.Console.PrintMessage("  KATI gecerli=%s hacim=%.1f\n" % (s.isValid(), s.Volume))
+    else:
+        o.Shape = Part.Compound(allf)
+        App.Console.PrintWarning("  kabuk kapanmadi, sonuc yuz kumesi olarak konuldu\n")
     o.ViewObject.ShapeColor = (0.45, 0.65, 0.85)
     doc.recompute()
-    App.Console.PrintMessage("  sonuc: gecerli=%s hacim=%.1f yuz=%d kati=%d\n"
-                             % (o.Shape.isValid(), o.Shape.Volume, len(o.Shape.Faces),
-                                len(o.Shape.Solids)))
     return o
 
 

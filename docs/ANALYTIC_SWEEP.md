@@ -163,10 +163,19 @@ Eksik / siradaki:
       ustelik sonuc hacmi (1.217.785) iki katinin toplamindan (1.135.260) BUYUK cikiyor,
       ki birlesim icin imkansiz - yani sonuc bozuk. Once her halkanin kendi icinde
       kesisip kesismedigine bakmak gerek (yol kavisliyken loft kendini kesebiliyor).
-   b) **Uc kapaklar.** Su an dolgu yuzey; dogrusu aletin KENDI yuzeyinin
-      `n.(t + w x p) < 0` olan parcasi (baslangic) ve `> 0` olan parcasi (bitis).
-      Bunun icin alet yuzlerini poz 0 / poz L siluet egrisiyle bolmek gerekiyor
-      (BOPTools.SplitAPI.slice), sonra isaret testiyle hangi parcanin kalacagini secmek.
+   b) **Uc kapaklar - COZULDU.** Dolgu yuzey (makeFilledFace) yanlisti: siluet halkasi
+      duzlemsel olmadigi icin dolgu balon gibi sisiyor, uclarda tuhaf cikintilar
+      olusuyordu. Artik kapak, aletin KENDI yuzeyinin
+      `n.(t + w x p) < 0` olan parcasi (baslangic) ve `> 0` olan parcasi (bitis):
+      alet, poz 0 / poz L siluet egrileriyle `BOPTools.SplitAPI.slice` ile bolunuyor ve
+      parcalar isaret testiyle seciliyor. Olculen: alet 15 parcaya bolundu, baslangicta
+      3 yuz (alan 3487), bitiste 12 yuz (alan 11374) secildi; uclardaki balonlar gitti.
+
+   c) **Kabuk henuz kapanmiyor** (3039 yuz, 95 serbest kenar). Iki sebep:
+      - FreeCAD yan kabuklari ve kapaklari DIKMIYOR (yukaridaki sewShape notu);
+      - halka sayisi birden fazlaysa yan yuzeyler BIRBIRINI KESIYOR. Dogrusu bu
+        kesisme egrisini bulup her iki sayfayi orada kirpmak ve tek kabuga indirmek -
+        iki ayri katiyi fuse etmek degil (fuse 25 s suruyor ve bozuk sonuc veriyor).
    Not: FreeCAD'in dikis API'si (sewShape / Part.Shell / makeShell / ShapeFix) ayri
    BSpline yuzlerini BIRLESTIRMEDI - 7 yuz 28 kenar olarak kaldi, tolerans 0.1'e
    cikarilsa bile. Yamalarin sinir sutunlari birbirine TAM oturdugu halde (olculen fark
