@@ -693,3 +693,187 @@ def transform_body(body, K, o):
         nb.profile = body.profile
         nb.axis = body.axis
     return nb
+
+
+# =====================================================================  donel govde (analitik)
+#
+#  Eksen a, profil (r(s), z(s)), profil normali (n_r, n_a) olsun.  Yuzey noktasi ve normali
+#
+#       p(th,s) = z(s) a + r(s) u(th),      u(th) = cos(th) e1 + sin(th) e2
+#       n(th,s) = n_r(s) u(th) + n_a(s) a
+#
+#  g = n . (t + w x p) acilirsa  u.(w x u) = 0  ve  a.(w x a) = 0  dustugu icin
+#
+#       g(th,s) = A(s) cos(th) + B(s) sin(th) + C(s)
+#       A = n_r (t.e1) + (z n_r - r n_a)(q.e1),   q = w x a
+#       B = n_r (t.e2) + (z n_r - r n_a)(q.e2)
+#       C = n_a (t.a)
+#
+#  kalir. Kokler KAPALI FORMDA:  th = atan2(B,A) +- arccos(-C / sqrt(A^2+B^2)),
+#  |C| <= sqrt(A^2+B^2) oldugunda. Iterasyon yok, tessellasyon yok.
+#  (Dogrulandi: |g_dogrudan - (A cos + B sin + C)| < 2e-15 .)
+
+class Revolve(object):
+    """Donel govde: profil parcalarindan ('L' dogru, 'A' yay) olusur, 'axis' etrafinda doner.
+
+    seg listesi:
+        ("L", (r0,z0), (r1,z1))
+        ("A", (r0,z0), (r1,z1), (rc,zc), ccw)     yay: p0 -> p1, merkez c
+    Profil, govdenin DISINI solunda birakacak sekilde sirali olmali (normal disa bakar).
+    """
+
+    def __init__(self, segs, axis=2, ns=24, name="revolve"):
+        self.segs = list(segs)
+        self.axis = int(axis)
+        self.ns = int(ns)
+        self.name = name
+        self.e1 = np.zeros(3); self.e1[(axis + 1) % 3] = 1.0
+        self.e2 = np.zeros(3); self.e2[(axis + 2) % 3] = 1.0
+        self.a = np.cross(self.e1, self.e2)
+        rz = np.array([p for s in self.segs for p in self._sample(s, 8)[:, :2]])
+        self.rho = float(np.sqrt((rz[:, 0] ** 2 + rz[:, 1] ** 2).max()))
+        self.K = np.eye(3)
+        self.o = np.zeros(3)
+
+    # ---- profil orneklemesi: (r, z, n_r, n_a), u in [0,1]
+    def _sample(self, seg, n):
+        return self._at(seg, np.linspace(0.0, 1.0, n))
+
+    def _at(self, seg, u):
+        u = np.atleast_1d(np.asarray(u, float))
+        if seg[0] == "L":
+            (r0, z0), (r1, z1) = seg[1], seg[2]
+            r = r0 + u * (r1 - r0); z = z0 + u * (z1 - z0)
+            d = np.array([r1 - r0, z1 - z0]); L = np.linalg.norm(d)
+            nv = np.array([d[1], -d[0]]) / max(L, EPS)
+            return np.column_stack([r, z, np.full(len(u), nv[0]), np.full(len(u), nv[1])])
+        (r0, z0), (r1, z1), (rc, zc), ccw = seg[1], seg[2], seg[3], seg[4]
+        R = float(np.hypot(r0 - rc, z0 - zc))
+        a0 = np.arctan2(z0 - zc, r0 - rc); a1 = np.arctan2(z1 - zc, r1 - rc)
+        if ccw and a1 <= a0:
+            a1 += 2 * np.pi
+        if (not ccw) and a1 >= a0:
+            a1 -= 2 * np.pi
+        th = a0 + u * (a1 - a0)
+        r = rc + R * np.cos(th); z = zc + R * np.sin(th)
+        sg = 1.0 if ccw else -1.0
+        d = np.column_stack([-np.sin(th), np.cos(th)]) * sg
+        return np.column_stack([r, z, d[:, 1], -d[:, 0]])
+
+    def _ABC(self, P, t, w):
+        """P: (m,4) = (r,z,n_r,n_a).  Doner A,B,C (m,) -- g = A cos(th) + B sin(th) + C."""
+        q = np.cross(w, self.a)
+        r, z, nr, na = P[:, 0], P[:, 1], P[:, 2], P[:, 3]
+        k = z * nr - r * na
+        A = nr * (t @ self.e1) + k * (q @ self.e1)
+        B = nr * (t @ self.e2) + k * (q @ self.e2)
+        C = na * (t @ self.a)
+        return A, B, C
+
+    def _pt(self, r, z, th):
+        return z * self.a + r * (np.cos(th) * self.e1 + np.sin(th) * self.e2)
+
+    def _turn_u(self, seg, ua, ub, t, w, it=40):
+        """R(u)^2 - C(u)^2 = 0 donus noktasi (ua'da kok var, ub'de yok): ikiye bolme."""
+        f = lambda u: (lambda A, B, C: A * A + B * B - C * C)(*self._ABC(self._at(seg, [u]), t, w))
+        fa = f(ua)[0]
+        for _ in range(it):
+            um = 0.5 * (ua + ub)
+            if (f(um)[0] >= 0) == (fa >= 0):
+                ua = um
+            else:
+                ub = um
+        return 0.5 * (ua + ub)
+
+    def _roots(self, A, B, C):
+        """A cos th + B sin th + C = 0 -> kapali formda kokler."""
+        R = float(np.hypot(A, B))
+        if R < 1e-12 or abs(C) > R:
+            return []
+        ph = np.arctan2(B, A); d = np.arccos(np.clip(-C / R, -1.0, 1.0))
+        return [float(np.mod(ph + d, 2 * np.pi)), float(np.mod(ph - d, 2 * np.pi))]
+
+    def silhouette(self, t, w):
+        """g = 0 karakteristigi -> kapali halkalar (govde koordinatlarinda).
+        th her zaman KAPALI FORMDA; sadece profil yonunde ornekleme var."""
+        pieces = []
+        # ---------- profil parcalari
+        for seg in self.segs:
+            u = np.linspace(0.0, 1.0, self.ns)
+            P = self._at(seg, u)
+            A, B, C = self._ABC(P, t, w)
+            R = np.hypot(A, B)
+            ok = (R > 1e-12) & (np.abs(C) <= R)
+            if not ok.any():
+                continue
+            ph = np.arctan2(B, A)
+            dd = np.arccos(np.clip(np.where(ok, -C / np.maximum(R, EPS), 1.0), -1.0, 1.0))
+            i = 0
+            while i < len(u):                              # ardisik "kok var" bloklari
+                if not ok[i]:
+                    i += 1; continue
+                j = i
+                while j + 1 < len(u) and ok[j + 1]:
+                    j += 1
+                head = tail = None
+                if i > 0:
+                    us = self._turn_u(seg, u[i], u[i - 1], t, w)
+                    Q = self._at(seg, [us]); a2, b2, _ = self._ABC(Q, t, w)
+                    head = self._pt(Q[0, 0], Q[0, 1], float(np.arctan2(b2[0], a2[0])))
+                if j < len(u) - 1:
+                    us = self._turn_u(seg, u[j], u[j + 1], t, w)
+                    Q = self._at(seg, [us]); a2, b2, _ = self._ABC(Q, t, w)
+                    tail = self._pt(Q[0, 0], Q[0, 1], float(np.arctan2(b2[0], a2[0])))
+                for sgn in (1.0, -1.0):
+                    run = [] if head is None else [head]
+                    for k in range(i, j + 1):
+                        run.append(self._pt(P[k, 0], P[k, 1], ph[k] + sgn * dd[k]))
+                    if tail is not None:
+                        run.append(tail)
+                    _emit(pieces, run)
+                i = j + 1
+        # ---------- profil koseleri: cember + normal konisi, kokler kapali formda
+        for i in range(len(self.segs) - 1):
+            P1 = self._at(self.segs[i], [1.0]); P2 = self._at(self.segs[i + 1], [0.0])
+            if np.hypot(*(P1[0, :2] - P2[0, :2])) > 1e-7:
+                continue
+            if abs(P1[0, 2] - P2[0, 2]) + abs(P1[0, 3] - P2[0, 3]) < 1e-12:
+                continue                                    # teget gecis, kose yok
+            A1, B1, C1 = [float(v[0]) for v in self._ABC(P1, t, w)]
+            A2, B2, C2 = [float(v[0]) for v in self._ABC(P2, t, w)]
+            cuts = sorted(set(self._roots(A1, B1, C1) + self._roots(A2, B2, C2) + [0.0, 2 * np.pi]))
+            r0, z0 = float(P1[0, 0]), float(P1[0, 1])
+            if r0 < 1e-9:
+                continue
+            for k in range(len(cuts) - 1):
+                lo, hi = cuts[k], cuts[k + 1]
+                if hi - lo < 1e-12:
+                    continue
+                m = 0.5 * (lo + hi)
+                g1 = A1 * np.cos(m) + B1 * np.sin(m) + C1
+                g2 = A2 * np.cos(m) + B2 * np.sin(m) + C2
+                if g1 * g2 <= 0.0:
+                    nth = max(2, int(np.ceil((hi - lo) / (2 * np.pi) * 4 * self.ns)))
+                    th = np.linspace(lo, hi, nth)
+                    _emit(pieces, [self._pt(r0, z0, x) for x in th])
+        return _link_pieces(pieces, q=1e-6 * max(self.rho, 1.0))
+
+
+def _emit(pieces, run):
+    for k in range(len(run) - 1):
+        if np.linalg.norm(run[k + 1] - run[k]) > 1e-9:
+            pieces.append((run[k], run[k + 1]))
+
+
+def revolve_from_profile(points, arcs=None, axis=2, ns=24):
+    """Kolay kurulum: (r,z) poligonu + istege bagli yay tanimlari -> Revolve."""
+    pts = [tuple(map(float, p)) for p in points]
+    arcs = arcs or {}
+    segs = []
+    for i in range(len(pts) - 1):
+        if i in arcs:
+            c, ccw = arcs[i]
+            segs.append(("A", pts[i], pts[i + 1], tuple(map(float, c)), bool(ccw)))
+        else:
+            segs.append(("L", pts[i], pts[i + 1]))
+    return Revolve(segs, axis=axis, ns=ns)

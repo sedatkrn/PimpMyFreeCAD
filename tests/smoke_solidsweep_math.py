@@ -97,6 +97,53 @@ def main():
         assert cg["rows"].shape[0] > 5, "%s: cage satiri uretilemedi" % nm
         assert len(F) > 100, "%s: onizleme mesh'i bos" % nm
 
+    # 5b) donel govde: kapali formda karakteristik
+    pts = [(0.0, 0.0), (30.0, 0.0), (30.0, 20.0), (21.0, 20.0),
+           (15.0, 26.0), (15.0, 80.0), (0.0, 80.0)]
+    rev = M.revolve_from_profile(pts, {3: ((21.0, 26.0), False)}, axis=2, ns=28)
+    rng = np.random.RandomState(3)
+    mxf = mxc = 0.0
+    nf = nc = nloop = closed = 0
+    corners = []
+    for i in range(len(rev.segs) - 1):
+        a = rev._at(rev.segs[i], [1.0])[0]
+        b = rev._at(rev.segs[i + 1], [0.0])[0]
+        if np.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7 and abs(a[2] - b[2]) + abs(a[3] - b[3]) > 1e-12:
+            corners.append((a, b))
+    for _ in range(40):
+        t = rng.randn(3); w = 0.05 * rng.randn(3)
+        for L in rev.silhouette(t, w):
+            nloop += 1
+            closed += int(np.linalg.norm(L[0] - L[-1]) < 1e-6 * rev.rho)
+            for p in L[::4]:
+                r, z = np.hypot(p[0], p[1]), p[2]
+                hit = [k for k, (a, b) in enumerate(corners)
+                       if np.hypot(a[0] - r, a[1] - z) < 1e-7]
+                th = np.arctan2(p @ rev.e2, p @ rev.e1)
+                if hit:                                   # kose: normal konisi esitsizligi
+                    a, b = corners[hit[0]]
+                    gg = []
+                    for P in (a, b):
+                        A, B, C = rev._ABC(P.reshape(1, 4), t, w)
+                        gg.append(float(A[0] * np.cos(th) + B[0] * np.sin(th) + C[0]))
+                    mxc = max(mxc, gg[0] * gg[1]); nc += 1
+                    continue
+                for seg in rev.segs:                      # yuz: g = 0
+                    S = rev._at(seg, np.linspace(0, 1, 600))
+                    k = int(np.argmin(np.hypot(S[:, 0] - r, S[:, 1] - z)))
+                    if np.hypot(S[k, 0] - r, S[k, 1] - z) < 1e-6:
+                        u = np.array([p[0], p[1], 0.0])
+                        nu = np.linalg.norm(u)
+                        u = u / nu if nu > 1e-9 else np.array([1.0, 0, 0])
+                        n = S[k, 2] * u + S[k, 3] * np.array([0, 0, 1.0])
+                        mxf = max(mxf, abs(n @ (t + np.cross(w, p)))); nf += 1
+                        break
+    print("donel govde: %d halka, kapali %d, yuz n=%d max|g|=%.1e, kose n=%d max g1*g2=%.1e"
+          % (nloop, closed, nf, mxf, nc, mxc))
+    assert closed == nloop, "donel govde: kapanmayan halka var"
+    assert mxf < 1e-9, "donel govde: yuz karakteristigi g=0 saglamiyor"
+    assert mxc < 1e-9, "donel govde: kose normal konisi kosulu saglanmiyor"
+
     # 6) SDF tutarliligi: govde yuzeyindeki noktalarda f ~ 0
     for b in (box, can, tee):
         d = b.sdf(b.V)
