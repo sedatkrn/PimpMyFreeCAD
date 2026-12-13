@@ -722,8 +722,10 @@ class Revolve(object):
     Profil, govdenin DISINI solunda birakacak sekilde sirali olmali (normal disa bakar).
     """
 
-    def __init__(self, segs, axis=2, ns=24, name="revolve"):
+    def __init__(self, segs, axis=2, ns=24, name="revolve", corner_tol=1e-4, min_loop=1e-4):
         self.segs = list(segs)
+        self.corner_tol = float(corner_tol)      # kose sayilmasi icin en kucuk normal acisi (rad)
+        self.min_loop = float(min_loop)          # rho'nun kati: bundan kisa halkalar atilir
         self.axis = int(axis)
         self.ns = int(ns)
         self.name = name
@@ -837,8 +839,11 @@ class Revolve(object):
             P1 = self._at(self.segs[i], [1.0]); P2 = self._at(self.segs[i + 1], [0.0])
             if np.hypot(*(P1[0, :2] - P2[0, :2])) > 1e-7:
                 continue
-            if abs(P1[0, 2] - P2[0, 2]) + abs(P1[0, 3] - P2[0, 3]) < 1e-12:
-                continue                                    # teget gecis, kose yok
+            if _normal_angle(P1[0], P2[0]) < self.corner_tol:
+                continue      # TEGET gecis (pahin iki ucu gibi): kose yok.
+                # Mutlak esik kullanilamaz: profil koordinatlari CAD cekirdeginden ~1e-9
+                # gurultuyle gelir, teget birlesim "kose" sanilip oraya sahte bir cember
+                # konur ve zarfta minik kopuk halkalar / nokta firlamalari olusur.
             A1, B1, C1 = [float(v[0]) for v in self._ABC(P1, t, w)]
             A2, B2, C2 = [float(v[0]) for v in self._ABC(P2, t, w)]
             cuts = sorted(set(self._roots(A1, B1, C1) + self._roots(A2, B2, C2) + [0.0, 2 * np.pi]))
@@ -856,7 +861,10 @@ class Revolve(object):
                     nth = max(2, int(np.ceil((hi - lo) / (2 * np.pi) * 4 * self.ns)))
                     th = np.linspace(lo, hi, nth)
                     _emit(pieces, [self._pt(r0, z0, x) for x in th])
-        return _link_pieces(pieces, q=1e-6 * max(self.rho, 1.0))
+        loops = _link_pieces(pieces, q=1e-6 * max(self.rho, 1.0))
+        lim = self.min_loop * max(self.rho, 1.0)
+        return [L for L in loops
+                if np.linalg.norm(np.diff(np.vstack([L, L[:1]]), axis=0), axis=1).sum() > lim]
 
 
 def _emit(pieces, run):
@@ -865,7 +873,16 @@ def _emit(pieces, run):
             pieces.append((run[k], run[k + 1]))
 
 
-def revolve_from_profile(points, arcs=None, axis=2, ns=24):
+def _normal_angle(P1, P2):
+    """Iki profil normali arasindaki aci (rad). Teget birlesimde ~0."""
+    a = np.array([P1[2], P1[3]]); b = np.array([P2[2], P2[3]])
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na < EPS or nb < EPS:
+        return 0.0
+    return float(np.arccos(np.clip((a @ b) / (na * nb), -1.0, 1.0)))
+
+
+def revolve_from_profile(points, arcs=None, axis=2, ns=24, **kw):
     """Kolay kurulum: (r,z) poligonu + istege bagli yay tanimlari -> Revolve."""
     pts = [tuple(map(float, p)) for p in points]
     arcs = arcs or {}
@@ -876,4 +893,4 @@ def revolve_from_profile(points, arcs=None, axis=2, ns=24):
             segs.append(("A", pts[i], pts[i + 1], tuple(map(float, c)), bool(ccw)))
         else:
             segs.append(("L", pts[i], pts[i + 1]))
-    return Revolve(segs, axis=axis, ns=ns)
+    return Revolve(segs, axis=axis, ns=ns, **kw)
