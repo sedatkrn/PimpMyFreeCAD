@@ -1009,3 +1009,103 @@ def build_corner_tracks(body, poses, max_jump=None, labels_fn=None):
             out.append({"key": tr["key"], "index": tr["index"], "pts": np.array(tr["pts"])})
     out.sort(key=lambda d: -len(d["index"]))
     return out
+
+
+def loop_arcs(P, L):
+    """Etiketli halkayi KOSE NOKTALARINDAN yaylara bol.
+
+    Doner: [(anahtar, noktalar)] ; anahtar = (onceki ozellik, bu ozellik, sonraki ozellik).
+    Yayin iki ucu kose noktasidir, yani komsu yamalar o noktayi PAYLASIR -> dikis kapanir."""
+    n = len(P)
+    m = len(L)
+    if m < 1 or n < 2:
+        return []
+    closed = np.linalg.norm(P[0] - P[-1]) < 1e-12 or m == n
+    cuts = [k for k in range(1, m) if L[k] != L[k - 1]]
+    out = []
+    if not cuts:
+        return [((None, L[0], None), P)]
+    if closed:
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + m]):
+            idx = [(k % m) for k in range(a, b)]
+            pts = np.array([P[k] for k in idx] + [P[(b) % m]])
+            key = (L[(a - 1) % m], L[a % m], L[b % m])
+            out.append((key, pts))
+    else:
+        bounds = [0] + cuts + [m]
+        for j in range(len(bounds) - 1):
+            a, b = bounds[j], bounds[j + 1]
+            pts = P[a:b + 1]
+            if len(pts) < 2:
+                continue
+            key = (L[a - 1] if a > 0 else None, L[a], L[b] if b < m else None)
+            out.append((key, pts))
+    return out
+
+
+def resample_arc(P, ncol):
+    """Acik yayi ncol noktaya ornekle; ILK ve SON nokta aynen korunur (kose noktalari)."""
+    P = np.asarray(P, float)
+    d = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    s = np.concatenate([[0.0], np.cumsum(d)])
+    if s[-1] < EPS:
+        return np.repeat(P[:1], ncol, axis=0)
+    tgt = np.linspace(0.0, s[-1], ncol)
+    return np.column_stack([np.interp(tgt, s, P[:, q]) for q in range(3)])
+
+
+def build_patches(body, poses, ncol=12, max_jump=None, min_rows=3):
+    """Zarfi YAMALARA ayir: her yama tek bir govde ozelliginin urettigi yuzey parcasi.
+
+    poses : [(i, Rp, Qp, t, w)]
+    Doner : [{"key":..., "index":[poz...], "rows":(nr,ncol,3)}]
+
+    Satirlar yollardaki pozlar, sutunlar yayin uzerindeki noktalar. Yayin ilk/son
+    sutunu kose izlerinin uzerinde oldugu icin sutunlar kaymaz ve komsu yamalar
+    sinirlarini paylasir. Ozellik siluetten cikinca yama biter, yenisi baslar -
+    topoloji degisimi kafesi kirmaz."""
+    open_p = {}
+    done = []
+    for (i, Rp, Qp, t, w) in poses:
+        found = {}
+        for item in body.silhouette(t, w, labels=True):
+            P, L = item
+            W = Rp + P @ Qp.T
+            for key, pts in loop_arcs(W, L):
+                found.setdefault(key, []).append(resample_arc(pts, ncol))
+        step = max_jump if max_jump is not None else 0.6 * body.rho
+        for key, rows in found.items():
+            trs = open_p.setdefault(key, [])
+            free = list(rows)
+            for pt in trs:
+                if not free:
+                    pt["miss"] = pt.get("miss", 0) + 1
+                    continue
+                dd = [float(np.linalg.norm(r - pt["rows"][-1], axis=1).mean()) for r in free]
+                j = int(np.argmin(dd))
+                if dd[j] > step:
+                    pt["miss"] = pt.get("miss", 0) + 1
+                    continue
+                pt["rows"].append(free.pop(j)); pt["index"].append(i); pt["miss"] = 0
+            for r in free:
+                trs.append({"key": key, "index": [i], "rows": [r], "miss": 0})
+        for key in list(open_p):
+            keep = []
+            for pt in open_p[key]:
+                (done if pt.get("miss", 0) > 1 else keep).append(pt)
+            open_p[key] = keep
+    for key in open_p:
+        done.extend(open_p[key])
+    out = []
+    for p in done:
+        R = np.array(p["rows"])
+        if len(R) < 2:
+            continue
+        step = np.linalg.norm(np.diff(R, axis=0), axis=2).max(axis=1)   # satir basina en buyuk sutun adimi
+        med = float(np.median(step)) if len(step) else 0.0
+        cut = [0] + [k + 1 for k in range(len(step)) if med > 0 and step[k] > 4.0 * med] + [len(R)]
+        for a, b in zip(cut, cut[1:]):
+            if b - a >= min_rows:
+                out.append(dict(key=p["key"], index=p["index"][a:b], rows=R[a:b]))
+    out.sort(key=lambda d: -len(d["index"]))
+    return out
