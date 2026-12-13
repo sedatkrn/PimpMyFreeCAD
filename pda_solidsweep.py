@@ -175,11 +175,14 @@ def _selection():
 
 # =====================================================================  cikti
 def preview(doc, tool_shape, guide_edges, twist=0.0, mode="follow",
-            ncol=48, poses=160, name="AnalyticSweepPreview"):
-    """Hafif mesh onizleme uretir (Mesh::Feature). Su sizdirmaz kati DEGILDIR."""
+            ncol=48, poses=160, trim=False, name="AnalyticSweepPreview"):
+    """Hafif mesh onizleme uretir (Mesh::Feature). Su sizdirmaz kati DEGILDIR.
+
+    trim=False (varsayilan): kirpilan noktalar katinin icinde kaldigi icin disaridan
+    gorunmez; kirpmak halkayi acik birakip onizleme yuzeyini taraklar."""
     import Mesh
     motion, body = setup(tool_shape, guide_edges, twist, mode, poses=poses)
-    tracks, stat = M.build_tracks(motion, body, ncol=ncol)
+    tracks, stat = M.build_tracks(motion, body, ncol=ncol, trim=trim)
     if not tracks:
         raise ValueError("siluet halkasi uretilemedi")
     tris = []
@@ -203,10 +206,10 @@ def preview(doc, tool_shape, guide_edges, twist=0.0, mode="follow",
 
 
 def cage(doc, tool_shape, guide_edges, twist=0.0, mode="follow",
-         ncol=48, poses=120, name="AnalyticSweepCage"):
+         ncol=48, poses=120, trim=False, name="AnalyticSweepCage"):
     """Sadece cage satirlarini tel olarak koyar - hizli gorsel kontrol icin."""
     motion, body = setup(tool_shape, guide_edges, twist, mode, poses=poses)
-    tracks, stat = M.build_tracks(motion, body, ncol=ncol)
+    tracks, stat = M.build_tracks(motion, body, ncol=ncol, trim=trim)
     wires = []
     for tr in tracks:
         for row in tr["rows"]:

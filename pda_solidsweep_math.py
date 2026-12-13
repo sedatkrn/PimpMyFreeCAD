@@ -357,6 +357,39 @@ def _link_pieces(pieces, q=1e-7):
     return loops
 
 
+def order_loop(P, axis):
+    """Halkayi SABIT bir referansa gore sirala: 'axis' etrafinda CCW, baslangic noktasi
+    +u1 yari duzleminin kesisimi. Ardisik pozlarda sutunlar boylece kaymaz (dikis sabit)."""
+    P = np.asarray(P, float)
+    a = np.asarray(axis, float)
+    a = a / max(np.linalg.norm(a), EPS)
+    ref = np.array([0.0, 0.0, 1.0])
+    if abs(a @ ref) > 0.9:
+        ref = np.array([1.0, 0.0, 0.0])
+    u1 = ref - a * (a @ ref)
+    u1 /= max(np.linalg.norm(u1), EPS)
+    u2 = np.cross(a, u1)
+    c = P.mean(0)
+    y = (P - c) @ u1
+    z = (P - c) @ u2
+    if 0.5 * float(np.dot(y, np.roll(z, -1)) - np.dot(z, np.roll(y, -1))) < 0:
+        P, y, z = P[::-1], y[::-1], z[::-1]
+    n = len(P)
+    start = None
+    for i in range(n):
+        j = (i + 1) % n
+        if z[i] < 0.0 <= z[j]:
+            t = z[i] / (z[i] - z[j]) if abs(z[j] - z[i]) > EPS else 0.0
+            if y[i] + t * (y[j] - y[i]) > 0.0:
+                start = (i, t)
+                break
+    if start is None:
+        return P
+    i, t = start
+    p0 = P[i] + t * (P[(i + 1) % n] - P[i])
+    return np.vstack([p0, np.roll(P, -(i + 1), axis=0)])
+
+
 def resample_loop(P, ncol, closed=True):
     """Halkayi yay uzunluguna gore ncol noktaya esit araliklarla orneklendir."""
     P = np.asarray(P, float)
@@ -393,12 +426,18 @@ def trim_mask(X, motion, body, skip=None, tol=1e-6):
 
 
 # =====================================================================  cage / mesh
-def build_tracks(motion, body, ncol=48, rows=None, trim=True):
+def build_tracks(motion, body, ncol=48, rows=None, trim=False):
     """Her poz icin siluet halkalarini cikar, kirp ve ardisik pozlar arasinda eslestir.
 
     Icbukey govdelerde (ters-T, hac) bir pozda birden fazla halka olabilir ve sayisi
     yol boyunca degisebilir. Halkalar agirlik merkezlerine gore eslestirilir; sayi
     degisince o noktada iz (track) kesilir ve yenisi baslar.
+
+    trim=False (onizleme icin varsayilan): kirpma yapilmaz. Kirpilacak noktalar zaten
+    supurulen katinin ICINDE kalir, dolayisiyla disaridan gorunmezler; buna karsilik
+    kirpma halkayi acik birakip sahte bir kiris uretir ve onizleme yuzeyi taraklanir.
+    Su sizdirmaz kati uretiminde trim=True gerekir (o zaman acik uclarin komsu
+    yuzeylerle dikilmesi de gerekir - bkz. docs/ANALYTIC_SWEEP.md, acik maddeler).
 
     Doner: liste of dict(rows=(nr,ncol,3), index=[...]) + istatistik dict'i."""
     idx = list(range(motion.n)) if rows is None else list(rows)
@@ -410,6 +449,7 @@ def build_tracks(motion, body, ncol=48, rows=None, trim=True):
         loops = silhouette_loops(body, motion.t[i], motion.w[i])
         cur = []
         for L in loops:
+            L = order_loop(L, motion.t[i])          # sabit dikis: sutunlar kaymaz
             W = motion.to_world(i, L)
             if trim:
                 bad = trim_mask(W, motion, body)
@@ -433,7 +473,7 @@ def build_tracks(motion, body, ncol=48, rows=None, trim=True):
                 taken.add(k)
                 order.append(k)
             for tr, k in zip(tracks, order):
-                row = _align_seam(cur[k], tr["rows"][-1])
+                row = cur[k] if not trim else _align_seam(cur[k], tr["rows"][-1])
                 tr["rows"].append(row)
                 tr["index"].append(i)
                 tr["c"] = cents[k]
@@ -461,7 +501,7 @@ def _align_seam(row, prev):
     return row
 
 
-def build_cage(motion, body, ncol=48, rows=None, trim=True):
+def build_cage(motion, body, ncol=48, rows=None, trim=False):
     """En uzun izi tek bir cage olarak dondurur (disbukey govdelerde tek iz olur).
 
     Doner: dict(rows=(nr,ncol,3), index=[...], skipped=[...], trimmed=..., ntracks=...)"""
