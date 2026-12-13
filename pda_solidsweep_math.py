@@ -92,8 +92,28 @@ class Motion:
     mode   : "follow" (RMF, govde x = teget)  ya da  "zup" (sabit dunya ekseni)
     """
 
-    def __init__(self, pts, twist=0.0, mode="follow", up0=None):
-        self.pts = np.asarray(pts, float)
+    def __init__(self, pts, twist=0.0, mode="follow", up0=None, end_pad=2):
+        """end_pad: yolun iki ucuna eklenen SANAL poz sayisi (ikinci derece disdegerleme).
+
+        Uclarda turev tek yanli alinirsa alet sanki orada henuz hareket etmiyormus gibi
+        cikar. Sabit egrilikli bir yayda olculdu (gercek |w| = kappa):
+
+            sanal poz 0 -> poz0 %50, poz1 %75 ; 1 -> %75, %100 ; 2 -> %100, %100
+
+        Yani iki sanal poz uclari da tam dogru yapiyor. Noktayi AYNALAMAK (2R0 - R1)
+        ise ucteki uc noktayi dogrusal yapar, egriligi sifirlar ve isi BOZAR (%25)."""
+        pts = np.asarray(pts, float)
+        k = int(end_pad) if len(pts) >= 3 else 0
+        self.end_pad = k
+        if k:
+            pre, post = [], []
+            for j in range(1, k + 1):
+                d0 = pts[0] - pts[1]; c0 = d0 - (pts[1] - pts[2])
+                d1 = pts[-1] - pts[-2]; c1 = d1 - (pts[-2] - pts[-3])
+                pre.insert(0, pts[0] + j * d0 + 0.5 * j * (j + 1) * c0)
+                post.append(pts[-1] + j * d1 + 0.5 * j * (j + 1) * c1)
+            pts = np.vstack(pre + [pts] + post)
+        self.pts = pts
         self.n = len(self.pts)
         self.mode = mode
         seg = np.linalg.norm(np.diff(self.pts, axis=0), axis=1)
@@ -104,10 +124,20 @@ class Motion:
             self.Q = np.tile(np.eye(3), (self.n, 1, 1))
         else:
             T, M1, M2 = rmf_frames(self.pts, up0)
-            tau = np.radians(twist) * (self.s / max(self.length, EPS))
+            # burulma GERCEK yol boyunca dagitilir; sanal pozlar hesaba katilirsa
+            # yolun basinda tau 0 yerine ~4 derece, sonunda 90 yerine ~86 cikiyor
+            s0 = self.s[k] if k else 0.0
+            sL = (self.s[-1 - k] if k else self.s[-1]) - s0
+            tau = np.radians(twist) * ((self.s - s0) / max(sL, EPS))
             ct, st = np.cos(tau)[:, None], np.sin(tau)[:, None]
             self.Q = np.stack([T, ct * M1 + st * M2, -st * M1 + ct * M2], axis=2)
         self.t, self.w = self._motion_vectors()
+        if k:                                      # sanal pozlari at
+            for a in ("pts", "R", "Q", "t", "w", "s"):
+                setattr(self, a, getattr(self, a)[k:-k])
+            self.n = len(self.pts)
+            self.s = self.s - self.s[0]
+            self.length = float(self.s[-1])
 
     def _motion_vectors(self):
         """t = Q^T r' ,  w = Q^T omega  (omega: Q' Q^T 'nin vektoru). s'ye gore turev."""
