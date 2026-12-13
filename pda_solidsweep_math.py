@@ -1139,3 +1139,70 @@ def build_patches(body, poses, ncol=12, max_jump=None, min_rows=3):
                 out.append(dict(key=p["key"], index=p["index"][a:b], rows=R[a:b]))
     out.sort(key=lambda d: -len(d["index"]))
     return out
+
+
+# =====================================================================  icindelik (kesin)
+def _profile_polygon(rev, n=96):
+    """Donel govdenin profilini (r,z) poligonu olarak ver; eksen ustunde kapatilir."""
+    pts = []
+    for seg in rev.segs:
+        S = rev._at(seg, np.linspace(0.0, 1.0, n))
+        pts.extend(S[:, :2])
+    P = np.array(pts)
+    keep = [P[0]]
+    for p in P[1:]:
+        if np.hypot(*(p - keep[-1])) > 1e-9:
+            keep.append(p)
+    P = np.array(keep)
+    if abs(P[0, 0]) > 1e-9 or abs(P[-1, 0]) > 1e-9:      # eksen uzerinde kapat
+        P = np.vstack([[0.0, P[0, 1]], P, [0.0, P[-1, 1]]])
+    return P
+
+
+def revolve_inside(rev, Pb, poly=None, tol=0.0):
+    """Govde cercevesindeki (m,3) noktalar govdenin ICINDE mi? Kesin, grid yok:
+    nokta (r, z)'ye indirgenir ve profil poligonuna gore cift-tek testi yapilir."""
+    Pb = np.atleast_2d(np.asarray(Pb, float))
+    if poly is None:
+        poly = _profile_polygon(rev)
+    r = np.hypot(Pb @ rev.e1, Pb @ rev.e2)
+    z = Pb @ rev.a
+    if tol:
+        r = r - tol
+    inside = np.zeros(len(Pb), bool)
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        cond = ((a[1] > z) != (b[1] > z))
+        if not cond.any():
+            continue
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xint = a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+        inside ^= cond & (r < xint)
+    return inside
+
+
+def interior_mask(X, Rp, Qp, rev, rho=None, margin=1e-6, skip=None):
+    """Dunya noktalari (m,3): HERHANGI bir pozda aletin icinde kaliyorsa True.
+
+    Supurulen katinin sinirinda olmayan, yani zarfin kendi kendini kestigi yerlerde
+    ICERDE kalan parcalari bulur - tunel yuzeyleri ve kapaktaki fazlaliklar bunlar.
+    SDF yok: her poz icin nokta govde cercevesine goturulup profil poligonuna gore
+    kesin cift-tek testi yapilir."""
+    X = np.atleast_2d(np.asarray(X, float))
+    poly = _profile_polygon(rev)
+    rho = rho if rho is not None else rev.rho
+    bad = np.zeros(len(X), bool)
+    r2 = rho * rho
+    for i in range(len(Rp)):
+        if skip is not None and skip(i):
+            continue
+        d = X - Rp[i]
+        near = (d * d).sum(1) <= r2
+        if not near.any():
+            continue
+        pb = d[near] @ Qp[i]
+        ins = revolve_inside(rev, pb, poly, tol=margin)
+        idx = np.where(near)[0][ins]
+        bad[idx] = True
+    return bad
