@@ -233,3 +233,184 @@ def preview_selection(**kw):
 def cage_selection(**kw):
     tool, edges, doc = _selection()
     return cage(doc, tool, edges, **kw)
+
+
+# =====================================================================  donel govde
+def revolve_from_shape(shape, ns=26):
+    """Donel (torna) govdeyi tani ve profilini KESIN olarak cikar.
+
+    Govde, ekseni iceren bir duzlemle dilimlenir; r >= 0 tarafindaki Line / Circle
+    kenarlari profil parcalarina ('L' / 'A') cevrilir ve bir zincire dizilir.
+    Doner: (Revolve, Rt, ct)  --  Rt sutunlari (e1, e2, eksen), ct eksen noktasi."""
+    sol = shape.Solids[0] if shape.Solids else shape
+    ax = apt = None
+    for f in sol.Faces:
+        S = f.Surface
+        if S.__class__.__name__ in ("Cylinder", "Toroid"):
+            ax = V3(S.Axis); apt = np.array([S.Center.x, S.Center.y, S.Center.z])
+            break
+    if ax is None:
+        raise ValueError("donel yuzey bulunamadi (silindir/torus yok)")
+    ax = ax / np.linalg.norm(ax)
+    if ax[2] < 0 or (abs(ax[2]) < 1e-9 and ax[0] < 0):
+        ax = -ax
+    for f in sol.Faces:                                  # butun donel yuzeyler es eksenli mi
+        S = f.Surface
+        if S.__class__.__name__ in ("Cylinder", "Toroid"):
+            if abs(abs(V3(S.Axis) @ ax) - 1.0) > 1e-6:
+                raise ValueError("donel yuzeyler ayni eksende degil")
+    e1 = _perp(ax); e2 = np.cross(ax, e1)
+    rz = lambda P: np.array([float((np.array([P.x, P.y, P.z]) - apt) @ e1),
+                             float((np.array([P.x, P.y, P.z]) - apt) @ ax)])
+    raw = []
+    for w in sol.slice(App.Vector(*e2), float(apt @ e2)):
+        for e in w.Edges:
+            a, b = rz(e.Vertexes[0].Point), rz(e.Vertexes[-1].Point)
+            k = e.Curve.__class__.__name__
+            if k == "Line":
+                if a[0] < -TOL and b[0] < -TOL:
+                    continue
+                if a[0] < 0 or b[0] < 0:                 # ekseni gecen kenari r=0'da kirp
+                    tpar = a[0] / (a[0] - b[0]); m = a + tpar * (b - a); m[0] = 0.0
+                    a, b = (m, b) if a[0] < 0 else (a, m)
+                raw.append(("L", tuple(a), tuple(b)))
+            elif k == "Circle":
+                if a[0] < -TOL or b[0] < -TOL:
+                    continue
+                c = rz(App.Vector(e.Curve.Center)); mid = rz(e.discretize(3)[1])
+                a0 = np.arctan2(a[1]-c[1], a[0]-c[0]); a1 = np.arctan2(b[1]-c[1], b[0]-c[0])
+                am = np.arctan2(mid[1]-c[1], mid[0]-c[0])
+                ccw = ((am - a0) % (2*np.pi)) < ((a1 - a0) % (2*np.pi))
+                raw.append(("A", tuple(a), tuple(b), tuple(c), bool(ccw)))
+            else:
+                raise ValueError("profilde desteklenmeyen kenar: %s" % k)
+    if not raw:
+        raise ValueError("profil cikarilamadi")
+    ends = lambda s: (np.array(s[1]), np.array(s[2]))
+    flip = lambda s: ("L", s[2], s[1]) if s[0] == "L" else ("A", s[2], s[1], s[3], not s[4])
+    start = None                                          # r=0'daki en kucuk z'den basla
+    for i, sg in enumerate(raw):
+        for j, P in enumerate(ends(sg)):
+            if abs(P[0]) < TOL and (start is None or P[1] < ends(raw[start[0]])[start[1]][1]):
+                start = (i, j)
+    if start is None:
+        start = (0, 0)
+    chain = [raw[start[0]] if start[1] == 0 else flip(raw[start[0]])]
+    used = {start[0]}
+    while len(used) < len(raw):
+        cur = ends(chain[-1])[1]; nxt = None
+        for i, sg in enumerate(raw):
+            if i in used:
+                continue
+            A, B = ends(sg)
+            if np.linalg.norm(A - cur) < 1e-6: nxt = (i, sg); break
+            if np.linalg.norm(B - cur) < 1e-6: nxt = (i, flip(sg)); break
+        if nxt is None:
+            break
+        used.add(nxt[0]); chain.append(nxt[1])
+    rev = M.Revolve(chain, axis=2, ns=ns)
+    P = rev._at(chain[len(chain) // 2], [0.5])[0]         # normal disa mi bakiyor
+    pw = apt + P[1] * ax + P[0] * e1
+    if sol.isInside(App.Vector(*(pw + 1e-3 * rev.rho * (P[2] * e1 + P[3] * ax))), 1e-7, True):
+        raise ValueError("profil normalleri ice bakiyor (zincir yonu ters)")
+    return rev, np.column_stack([e1, e2, ax]), apt
+
+
+def setup_any(tool_shape, guide_edges, twist=0.0, mode="follow", step=0.4, poses=None):
+    """Alet + yol -> (body, Rp, Qp, t, w).  Govde silindir/prizma ya da DONEL olabilir.
+    Poz 0'da alet su anki yerindedir."""
+    try:
+        body, Rt, ct, kind = recognize(tool_shape)
+    except ValueError:
+        body, Rt, ct = revolve_from_shape(tool_shape)
+        kind = "revolve (%d profil parcasi)" % len(body.segs)
+    pts, _ = guide_points(list(guide_edges), ct, step=step)
+    if poses:
+        k = max(1, len(pts) // int(poses)); pts = np.vstack([pts[::k], pts[-1:]])
+    mo = M.Motion(pts, twist=twist, mode=mode)
+    K = mo.Q[0].T @ Rt
+    o = mo.Q[0].T @ (ct - mo.R[0])
+    Rp = mo.R + np.einsum('kij,j->ki', mo.Q, o)
+    Qp = np.einsum('kij,jl->kil', mo.Q, K)
+    s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(Rp, axis=0), axis=1))])
+    dR = np.gradient(Rp, s, axis=0); dQ = np.gradient(Qp, s, axis=0)
+    OM = np.einsum('kij,klj->kil', dQ, Qp)
+    om = np.stack([OM[:, 2, 1], OM[:, 0, 2], OM[:, 1, 0]], axis=1)
+    t = np.einsum('kji,kj->ki', Qp, dR); w = np.einsum('kji,kj->ki', Qp, om)
+    App.Console.PrintMessage("Analytic Solid Sweep: %s, %d poz, cevrel yaricap %.2f\n"
+                             % (kind, len(Rp), body.rho))
+    return body, Rp, Qp, t, w
+
+
+def _loops(body, t, w, labels=False):
+    try:
+        return body.silhouette(t, w, labels=labels)
+    except TypeError:
+        return M.silhouette_loops(body, t, w)
+
+
+def curves(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=120,
+           base="Analitik_Kesit"):
+    """Her poz icin siluet egrilerini koyar: kapali olanlar ve ACIK olanlar ayri ayri.
+    Acik egriler zorla kapatilmaz - kapatmak zarfi boydan boya kesen sahte bir kiris
+    birakir (dejenere yuzlerde siluet gercekten acik yaylardan olusur)."""
+    body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
+    cl, op = [], []
+    for i in range(1, len(Rp) - 1):
+        for L in _loops(body, t[i], w[i]):
+            W = Rp[i] + L @ Qp[i].T
+            if len(W) < 3:
+                continue
+            pl = [App.Vector(*p) for p in W]
+            (cl if M.loop_is_closed(W, 1e-6 * body.rho) else op).append(Part.makePolygon(pl))
+    out = []
+    for nm, shp, col in ((base + "_Kapali", cl, (0.10, 0.95, 0.35)),
+                         (base + "_Acik", op, (1.0, 0.55, 0.0))):
+        if doc.getObject(nm):
+            doc.removeObject(nm)
+        if not shp:
+            continue
+        o = doc.addObject("Part::Feature", nm); o.Shape = Part.Compound(shp)
+        o.ViewObject.LineColor = col; o.ViewObject.LineWidth = 2
+        out.append(o)
+    doc.recompute()
+    App.Console.PrintMessage("  kapali %d, acik %d egri\n" % (len(cl), len(op)))
+    return out
+
+
+def corner_tracks(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=120,
+                  base="Analitik_KoseIzi"):
+    """Kose izleri: yamalarin boyuna sinirlari. Her iz ayri renkte konur."""
+    body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
+    poselist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(1, len(Rp) - 1)]
+    trk = M.build_corner_tracks(body, poselist)
+    pal = [(1.0,0.25,0.25),(0.25,0.95,0.4),(0.3,0.6,1.0),(1.0,0.8,0.1),(0.9,0.3,0.9),
+           (0.1,0.9,0.9),(1.0,0.55,0.1),(0.6,1.0,0.3),(0.7,0.5,1.0),(0.95,0.95,0.95)]
+    for o in list(doc.Objects):
+        if o.Name.startswith(base):
+            doc.removeObject(o.Name)
+    grp = {}
+    for j, tr in enumerate(trk):
+        grp.setdefault(j % len(pal), []).append(
+            Part.makePolygon([App.Vector(*p) for p in tr["pts"]]))
+    objs = []
+    for ci, wires in grp.items():
+        o = doc.addObject("Part::Feature", "%s_%d" % (base, ci))
+        o.Shape = Part.Compound(wires)
+        o.ViewObject.LineColor = pal[ci]; o.ViewObject.LineWidth = 3
+        objs.append(o)
+    doc.recompute()
+    uz = [len(d["index"]) for d in trk]
+    App.Console.PrintMessage("  %d kose izi, uzunluk medyan %d / en uzun %d poz\n"
+                             % (len(trk), int(np.median(uz)) if uz else 0, max(uz) if uz else 0))
+    return objs, trk
+
+
+def curves_selection(**kw):
+    tool, edges, doc = _selection()
+    return curves(doc, tool, edges, **kw)
+
+
+def tracks_selection(**kw):
+    tool, edges, doc = _selection()
+    return corner_tracks(doc, tool, edges, **kw)
