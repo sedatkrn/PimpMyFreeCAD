@@ -1,0 +1,157 @@
+# Analitik Solid Sweep — matematik ve dogrulama
+
+`pda_solidsweep_math.py` (cekirdek, FreeCAD'siz) ve `pda_solidsweep.py` (FreeCAD baglantisi)
+icin turetilis, gecerlilik kosullari ve olculmus sonuclar.
+
+Bu yaklasim, mevcut **Ray-traced** ve **Exact** yontemlerinin yerine gecmek uzere degil,
+**bilinen govdeler** (silindir, ekstrude prizma: kutu, ters-T, hac, I, L) icin tam analitik
+ve cok daha hizli bir ucuncu yol olarak dusunulmustur.
+
+## 1. Temel denklem
+
+Govde `B`, sinirinda `p`, dis normali `n(p)`. Hareket
+
+    x(p,u) = r(u) + Q(u) p
+
+`Q(u) ∈ SO(3)` cerceve (RMF + burulma). Aci hizi `Ω = Q' Qᵀ`, vektoru `ω(u)`.
+Govde cercevesine indirgendiginde geriye **iki vektor** kalir:
+
+    t(u) = Q(u)ᵀ r'(u)        yol hizi
+    w(u) = Q(u)ᵀ ω(u)         aci hizi
+
+Degme (grazing) kosulu `n_dunya · v = 0`, govde cercevesinde:
+
+> **g(p, u) = n(p) · [ t(u) + w(u) × p ] = 0**
+
+Her `u` icin bu, `∂B` uzerinde bir **karakteristik egri** `Γ(u)` keser (siluet). Zarf:
+
+    E = { r(u) + Q(u) p : u ∈ [0,L], p ∈ Γ(u) }
+
+Kapaklar saf isaret testiyle gelir (ray atmaya gerek yok):
+
+| | kosul |
+|---|---|
+| baslangic kapagi | `{ p ∈ ∂B : n·(t + w×p) < 0 }` at `u = 0` |
+| bitis kapagi | `{ p ∈ ∂B : n·(t + w×p) > 0 }` at `u = L` |
+| kapali yol | kapak yok |
+
+## 2. Kesin (global) bicim ve kirpma
+
+`f` govdenin kendi cercevesindeki isaretli uzaklik fonksiyonu ise
+
+    Φ(x) = min_u  f( Q(u)ᵀ (x − r(u)) )
+
+Supurulen kati `{Φ ≤ 0}`, zarf `{Φ = 0}`. Bu ifadenin `u`'ya gore duraganlik kosulu
+**tam olarak `g = 0`** verir (zincir kurali: `d/du = −g`). Yani `g = 0` yerel, `Φ` global
+yuzudur ayni denklemin — ve `min` iceride kalan parcalari kendiliginden kirpar.
+
+**Onemli:** `g = 0` sinirin bir **ust kumesini** verir. Olculen dort sahnede de hicbir
+karakteristik nokta katinin disina dusmedi, ama bir kismi icerde kaldi ve atilmasi gerekti.
+
+## 3. Ozel haller
+
+| mod | `Q` | `g` |
+|---|---|---|
+| Follow-path, yay uzunlugu | ilk sutun `T` | `n · [e₁ + w×p]`, burulmasiz `w = (0, −k₂, k₁)` (Bishop) |
+| Z-up (sabit eksen) | `I` | `n · r'(u)` — saf siluet |
+
+Z-up + silindir halinde `g = 0` dogrudan klasik iki kolu verir:
+`(x,y) = (x(u), y(u)) ± R·n_yatay`, `n_yatay = (−y', x')/√(x'²+y'²)`.
+(Dikkat: normalizasyon **yatay izdusumun** hiziyla yapilir; `s` yay uzunluguysa bu
+`√(1 − z'²)`'dir, 1 degil.)
+
+## 4. Cokyuzlu govdede
+
+`g` her duz yuzde **affine**: `g_f(p) = n_f·t + p·(n_f × w)`. Dolayisiyla
+
+* **yuz** → sifir kumesi bir **dogru parcasi** (kesin, iterasyonsuz; icbukey yuzde cift-tek kurali)
+* **kenar** → `(n₁·ṽ)(n₂·ṽ) ≤ 0` — **esitsizlik**, esitlik degil
+* **kose** → komsu yuzlerin `n_i·ṽ` degerleri `0`'i sariyorsa siluette
+
+Parcalar uclarindan birbirine tam oturur (bir yuz parcasinin ucu, o kenardaki kok noktasidir),
+bu yuzden uc-uca baglama ile **kapali halkalar** elde edilir — bunlar dogrudan quad cage satirlaridir.
+
+## 5. Gecerlilik kosullari
+
+1. **Katlanma:** `g = 0` **ve** `∂g/∂u = 0` ayni anda → swallowtail. Pratik yeterli kosul:
+   `κ_max · ρ < 1` (ρ = govdenin cevrel yaricapi).
+2. **Global:** `reach(r) > ρ`. Yerel egrilik kosulu yetmez; yol kendine yaklasirsa da katlanir.
+3. `r ∈ C²`, `Q ∈ C¹`, `∂B` parca parca `C¹`.
+4. Frenet degil **RMF** (Bishop): `κ = 0` bukulme noktalarinda Frenet'in `N`'i tanimsizdir.
+
+## 6. Olculmus dogrulama
+
+Her sahnede karakteristik noktalar bagimsiz olarak `Φ` ile test edildi
+(`tests/smoke_solidsweep_math.py`, sadece numpy):
+
+| sahne | `max Φ` | sinirda | kirpilan | disarida |
+|---|---|---|---|---|
+| kutu 0.6×1.4×0.9, S egrisi + 90° burulma | `+1.0e-15` | %73.7 | %26.3 | **0** |
+| silindir dik (sabit eksen), konik sarmal | `+2.8e-16` | %97.1 | %2.9 | **0** |
+| silindir, S egrisi + 90° burulma | `+7.8e-16` | %82.3 | %17.7 | **0** |
+| ters-T prizma, 3B yol, RMF | `+1.0e-15` | %56.8 | %43.2 | **0** |
+
+Ayrica dogrulanan noktalar:
+
+* **Konik sarmalda** `ρ_yatay < R` olan bolgede ic kolun **%92**'si kirpildi,
+  `ρ_yatay ≥ R` olan bolgede sadece **%2.6** — yani klasik `a > R` kosulu, genel haliyle
+  `ρ_yatay(u) > R`, dogrudan olculdu.
+* **Burulma, dejenere kapagi bozar.** Ekseni tegete dik bir silindirde `n_kapak · t ≡ 0`
+  oldugundan burulmasiz halde `g` tum kapakta ozdes sifirdir (dejenere). Burulma ile
+  `g = 0` kapakta tek bir **dogru** olur ve ust yuzey bir **acilabilir (developable)**
+  zarfa doner.
+* **Kosesi olan govdede sinirin cogu kenarlardan gelir.** Ters-T'de orneklerin %39'u,
+  dikdortgen kutuda %92'si kenar katkisidir. Kutunun **8 kosesi hicbir zaman kirpilmadi**
+  (%0) — kose, siluete girdigi anda gercekten en dis noktadir, dolayisiyla cage'in en
+  guvenilir omurgasidir.
+
+## 7. Olculmus hiz
+
+2 cekirdekli bir makinede, C referans uygulamasiyla; ayni sahne (kutu, S + 90°, 800 poz):
+
+| yol | sure |
+|---|---|
+| analitik B-rep (6 yuz + 12 kenar + 8 kose) | 0.9 ms siluet + 63 ms kirpma = **64 ms** |
+| mesh, 43.200 yuz | 188 ms siluet + 63 ms kirpma = **251 ms** |
+| mesh, 235.200 yuz | 1.54 s + 64 ms = **1.6 s** |
+| referans: brute-force SDF grid + marching cubes | 4.54 s + 0.14 s = **4.7 s** |
+
+Olcekleme: siluet `O(F × NU)` (poz basina ~180 M yuz-degerlendirme/s/cekirdek, pozlar
+bagimsiz → thread sayisiyla dogrusal). Kirpma `O(N_siluet × W)`; `W` = `2ρ` yaricapi
+icindeki poz sayisi, ucuz kure reddi testlerin ~%85'ini eler.
+
+## 8. Simdiki durum ve siradaki adimlar
+
+Calisan:
+
+* RMF + burulma cercevesi, `t`/`w` hesabi
+* silindir ve ekstrude prizma (kutu, ters-T, hac, I, L ...) tanima
+* kesin siluet halkalari, kirpma, dikis hizalamali quad cage
+* hafif mesh onizleme (`pda_solidsweep.preview_selection`)
+
+Eksik / siradaki:
+
+1. **Icbukey govdede halka topolojisi.** Ters-T'de poz basina ortalama 1.84 halka cikiyor
+   ve sayi yol boyunca degisiyor. Su an izler (`build_tracks`) ayri ayri oruluyor; halkalarin
+   birlesip ayrildigi yerlerde dogru baglanti kurulmasi gerekiyor.
+2. **Kati uretimi.** Onizleme mesh'i su sizdirmaz degil; uclar govdenin kendi kabugu ile
+   kapatiliyor. BRep lofta gecis (mevcut `pda_bodysweep_brep` altyapisi kullanilabilir).
+3. **Uyarlamali poz sayisi:** egrilik ve `τ'` yuksekken sik, duz kisimda seyrek.
+4. **Katlanma tespiti:** `κ·ρ ≥ 1` bolgelerini isaretleyip kullaniciya uyarmak
+   (Fusion da cozmuyor, sadece bildiriyor).
+5. Panel entegrasyonu: `Method` listesine "Analytic (deneysel)" eklemek.
+
+## Hizli deneme
+
+```python
+# FreeCAD Python konsolu: once ALETI (kati), sonra YOLU sec
+import pda_solidsweep as ss
+ss.cage_selection(twist=90)        # once tel kafes - hizli kontrol
+ss.preview_selection(twist=90)     # hafif mesh onizleme
+```
+
+FreeCAD'siz cekirdek testi:
+
+```bash
+python3 tests/smoke_solidsweep_math.py
+```
