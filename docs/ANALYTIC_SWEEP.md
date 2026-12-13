@@ -127,19 +127,38 @@ Calisan:
 * RMF + burulma cercevesi, `t`/`w` hesabi
 * silindir ve ekstrude prizma (kutu, ters-T, hac, I, L ...) tanima
 * kesin siluet halkalari, kirpma, dikis hizalamali quad cage
-* hafif mesh onizleme (`pda_solidsweep.preview_selection`)
+* hafif mesh onizleme (`pda_solidsweep.preview_selection`) - FreeCAD'de denendi:
+  kutu 17.496 ucgen / 2.3 s, silindir 19.096 ucgen / 1.6 s (160 poz, 48 sutun)
 
 Eksik / siradaki:
 
-1. **Icbukey govdede halka topolojisi.** Ters-T'de poz basina ortalama 1.84 halka cikiyor
+1. **Koseye sabitlenmis sutun ornekleme (en oncelikli).** Sutunlar su an halka boyunca
+   YAY UZUNLUGUNA gore esit araliklarla ornekleniyor; dikis `order_loop` ile sabit bir
+   yari duzleme, faz ise `resample_phase` ile bir onceki satira en yakin olacak sekilde
+   SUREKLI secilyor. Silindirde bu yetiyor (olculen: 129 satir, sutun atlamasi ort 0.75 /
+   max 1.22, buyuk atlama **0**). Kosesi olan govdede yetmiyor: kutuda 199 satirin
+   icinde ~42 sutun (quad'larin %0.4'u) buyuk atlama yapiyor, max 9.6 — onizlemede ince
+   catlak olarak gorunuyor.
+   **Teshis:** faz secimi suclu DEGIL. Olcum: faz kriterini toplam uzaklik / maksimum
+   uzaklik / karisik yaptim, sonuc degismedi (42 / 43 / 43). Sebep, siluetin hangi
+   kenarlardan gectiginin bazi pozlarda topolojik olarak degismesi; yay uzunluguna gore
+   esit ornekleme o anda koseleri farkli sutunlara dusuruyor.
+   **Cozum:** `loop_corners` ile halkanin kose noktalarini bul, ncol sutunu kose
+   araliklarina yay uzunluguna gore dagit ve bu dagitimi iz boyunca SABIT tut; boylece
+   kose k her satirda ayni sutunda kalir. Bir denemesi yapildi ama kose sayisi pozdan
+   poza degisince dagitim tutmadigi icin geri alindi - dogru yol, kose sayisi degisince
+   eski dagitimi tasiyacak bir eslestirme yazmak.
+
+2. **Icbukey govdede halka topolojisi.** Ters-T'de poz basina ortalama 1.84 halka cikiyor
    ve sayi yol boyunca degisiyor. Su an izler (`build_tracks`) ayri ayri oruluyor; halkalarin
-   birlesip ayrildigi yerlerde dogru baglanti kurulmasi gerekiyor.
-2. **Kati uretimi.** Onizleme mesh'i su sizdirmaz degil; uclar govdenin kendi kabugu ile
+   birlesip ayrildigi yerlerde dogru baglanti kurulmasi gerekiyor. Tek tuk dejenere poz
+   (yuzun hizla tam paralel oldugu an) artik izi kirmiyor, atlaniyor (`miss < 2`).
+3. **Kati uretimi.** Onizleme mesh'i su sizdirmaz degil; uclar govdenin kendi kabugu ile
    kapatiliyor. BRep lofta gecis (mevcut `pda_bodysweep_brep` altyapisi kullanilabilir).
-3. **Uyarlamali poz sayisi:** egrilik ve `τ'` yuksekken sik, duz kisimda seyrek.
-4. **Katlanma tespiti:** `κ·ρ ≥ 1` bolgelerini isaretleyip kullaniciya uyarmak
+4. **Uyarlamali poz sayisi:** egrilik ve `τ'` yuksekken sik, duz kisimda seyrek.
+5. **Katlanma tespiti:** `κ·ρ ≥ 1` bolgelerini isaretleyip kullaniciya uyarmak
    (Fusion da cozmuyor, sadece bildiriyor).
-5. Panel entegrasyonu: `Method` listesine "Analytic (deneysel)" eklemek.
+6. Panel entegrasyonu: `Method` listesine "Analytic (deneysel)" eklemek.
 
 ## Hizli deneme
 

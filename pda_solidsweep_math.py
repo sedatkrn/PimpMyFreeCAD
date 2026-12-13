@@ -265,6 +265,8 @@ def silhouette_loops(body, t, w, tol=1e-9):
         g = G[fi, f]
         if g.min() > lim or g.max() < -lim:
             continue
+        if np.abs(g).max() <= lim:
+            continue            # dejenere yuz (hiz yuzeye tamamen paralel): kenarlar halleder
         P = V[f]
         hits = []
         for k in range(len(f)):
@@ -277,11 +279,10 @@ def silhouette_loops(body, t, w, tol=1e-9):
         if len(hits) < 2:
             continue
         H = np.array(hits)
-        d = A[fi] - N[fi] * (N[fi] @ A[fi])     # dogrunun yonu, yuz duzleminde
-        d = np.cross(N[fi], A[fi])
+        d = np.cross(N[fi], A[fi])              # g=0 dogrusunun yuz duzlemindeki yonu
         nd = np.linalg.norm(d)
-        if nd < EPS:
-            continue
+        if nd <= 1e-9 * max(np.linalg.norm(A[fi]), EPS):
+            continue                            # dejenere: dogru tanimsiz
         d /= nd
         order = np.argsort(H @ d)
         H = _dedup(H[order])
@@ -375,14 +376,14 @@ def order_loop(P, axis):
     if 0.5 * float(np.dot(y, np.roll(z, -1)) - np.dot(z, np.roll(y, -1))) < 0:
         P, y, z = P[::-1], y[::-1], z[::-1]
     n = len(P)
-    start = None
-    for i in range(n):
+    start, best = None, -np.inf
+    for i in range(n):                                  # +u1 yari duzlemini kesen yerler
         j = (i + 1) % n
         if z[i] < 0.0 <= z[j]:
             t = z[i] / (z[i] - z[j]) if abs(z[j] - z[i]) > EPS else 0.0
-            if y[i] + t * (y[j] - y[i]) > 0.0:
-                start = (i, t)
-                break
+            yc = y[i] + t * (y[j] - y[i])
+            if yc > 0.0 and yc > best:                  # en distaki kesisim: kararli secim
+                start, best = (i, t), yc
     if start is None:
         return P
     i, t = start
@@ -406,6 +407,34 @@ def resample_loop(P, ncol, closed=True):
 
 
 # =====================================================================  kirpma
+def resample_phase(P, ncol, prev=None, nphase=6):
+    """Kapali halkayi ncol noktaya ornekler. prev verilirse ornekleme FAZI (ve yonu)
+    onceki satira toplam uzakligi en kucuk yapacak sekilde SUREKLI secilir - tam
+    sutunluk kaydirmanin aksine, sutunlarin yay boyunca kaymasini da giderir."""
+    P = np.asarray(P, float)
+    Q = np.vstack([P, P[:1]])
+    d = np.linalg.norm(np.diff(Q, axis=0), axis=1)
+    sarc = np.concatenate([[0.0], np.cumsum(d)])
+    L = sarc[-1]
+    if L < EPS:
+        return np.repeat(P[:1], ncol, axis=0)
+    base = np.linspace(0.0, L, ncol, endpoint=False)
+
+    def at(phase, rev):
+        t = np.mod((L - base - phase) if rev else (base + phase), L)
+        return np.column_stack([np.interp(t, sarc, Q[:, q]) for q in range(3)])
+    if prev is None or len(prev) != ncol:
+        return at(0.0, False)
+    bestv, bestr = np.inf, None
+    for rev in (False, True):
+        for ph in np.linspace(0.0, L, nphase * ncol, endpoint=False):
+            R = at(ph, rev)
+            v = float(np.linalg.norm(R - prev, axis=1).sum())
+            if v < bestv:
+                bestv, bestr = v, R
+    return bestr
+
+
 def trim_mask(X, motion, body, skip=None, tol=1e-6):
     """X (m,3) dunya noktalari icin  Phi(x) = min_u f(Q^T(x-r))  < -tol  olanlari isaretle.
     Yerel poz penceresi + ucuz kure reddi ile O(m * W).  True = ICERDE, atilmali."""
@@ -445,11 +474,15 @@ def build_tracks(motion, body, ncol=48, rows=None, trim=False):
     done = []
     ntrim = ntot = 0
     nloops = []
+    miss = 0
+    minper = 1e-3 * body.rho
     for i in idx:
-        loops = silhouette_loops(body, motion.t[i], motion.w[i])
+        loops = [L for L in silhouette_loops(body, motion.t[i], motion.w[i])
+                 if np.linalg.norm(np.diff(np.vstack([L, L[:1]]), axis=0), axis=1).sum() > minper]
         cur = []
+        prevrow = (tracks[0]["rows"][-1] if (len(tracks) == 1 and tracks[0]["rows"]) else None)
         for L in loops:
-            L = order_loop(L, motion.t[i])          # sabit dikis: sutunlar kaymaz
+            L = order_loop(L, motion.t[i])          # sabit dikis referansi
             W = motion.to_world(i, L)
             if trim:
                 bad = trim_mask(W, motion, body)
@@ -458,7 +491,7 @@ def build_tracks(motion, body, ncol=48, rows=None, trim=False):
                 if bad.any():
                     W = W[~bad]
             if len(W) >= 4:
-                cur.append(resample_loop(W, ncol))
+                cur.append(resample_phase(W, ncol, prevrow if len(loops) == 1 else None))
         nloops.append(len(cur))
         if not cur:
             done.extend(tracks)
@@ -472,11 +505,15 @@ def build_tracks(motion, body, ncol=48, rows=None, trim=False):
                 k = min(d)[1]
                 taken.add(k)
                 order.append(k)
+            miss = 0
             for tr, k in zip(tracks, order):
-                row = cur[k] if not trim else _align_seam(cur[k], tr["rows"][-1])
+                row = cur[k] if len(cur) == 1 else _align_seam(cur[k], tr["rows"][-1])
                 tr["rows"].append(row)
                 tr["index"].append(i)
                 tr["c"] = cents[k]
+        elif tracks and miss < 2:
+            miss += 1          # tek tuk dejenere poz: izi kirma, o pozu atla
+            continue
         else:                                             # topoloji degisti: izleri yenile
             done.extend(tracks)
             tracks = [{"rows": [r], "index": [i], "c": c} for r, c in zip(cur, cents)]
