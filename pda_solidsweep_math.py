@@ -322,7 +322,7 @@ def silhouette_loops(body, t, w, tol=1e-9):
     return _link_pieces(pieces)
 
 
-def _link_pieces(pieces, q=1e-7):
+def _link_pieces(pieces, q=1e-7, with_labels=False):
     """Parcalari uclarindan baglayip halkalara cevir.
 
     Uclar tam ayni sayi olmayabilir (CAD cekirdeginden gelen ~1e-9 gurultu, ayri
@@ -334,9 +334,9 @@ def _link_pieces(pieces, q=1e-7):
         return []
     cell = lambda p: (int(np.floor(p[0] / q)), int(np.floor(p[1] / q)), int(np.floor(p[2] / q)))
     inc = {}
-    for idx, (a, b) in enumerate(pieces):
-        inc.setdefault(cell(a), []).append((idx, 0))
-        inc.setdefault(cell(b), []).append((idx, 1))
+    for idx, pc in enumerate(pieces):
+        inc.setdefault(cell(pc[0]), []).append((idx, 0))
+        inc.setdefault(cell(pc[1]), []).append((idx, 1))
     NB = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
     tol2 = (2.0 * q) ** 2
 
@@ -354,11 +354,13 @@ def _link_pieces(pieces, q=1e-7):
 
     used = [False] * len(pieces)
     loops = []
+    lab = lambda i: (pieces[i][2] if len(pieces[i]) > 2 else None)
     for start in range(len(pieces)):
         if used[start]:
             continue
         used[start] = True
         pts = [pieces[start][0], pieces[start][1]]
+        labs = [lab(start)]
         for _ in range(2):
             while True:
                 nxt = find(pts[-1], used)
@@ -367,10 +369,11 @@ def _link_pieces(pieces, q=1e-7):
                 idx, end = nxt
                 used[idx] = True
                 pts.append(pieces[idx][1 - end])
-            pts = pts[::-1]
-        P = _dedup(np.array(pts))
+                labs.append(lab(idx))
+            pts = pts[::-1]; labs = labs[::-1]
+        P, L = _dedup_lab(np.array(pts), labs)
         if len(P) >= 3:
-            loops.append(P)
+            loops.append((P, L) if with_labels else P)
     return loops
 
 
@@ -606,6 +609,15 @@ def cage_to_mesh(cage, motion=None, body=None, caps=True):
 
 
 # =====================================================================  yardimcilar
+def _dedup_lab(P, labs, tol=1e-9):
+    """_dedup gibi, ama her segmentin etiketini de tasir (len(labs) == len(P)-1)."""
+    out = [P[0]]; ol = []
+    for k, p in enumerate(P[1:]):
+        if np.linalg.norm(p - out[-1]) > tol:
+            out.append(p); ol.append(labs[k] if k < len(labs) else None)
+    return np.array(out), ol
+
+
 def _dedup(P, tol=1e-9):
     out = [P[0]]
     for p in P[1:]:
@@ -816,9 +828,14 @@ class Revolve(object):
         ph = np.arctan2(B, A); d = np.arccos(np.clip(-C / R, -1.0, 1.0))
         return [float(np.mod(ph + d, 2 * np.pi)), float(np.mod(ph - d, 2 * np.pi))]
 
-    def silhouette(self, t, w):
+    def silhouette(self, t, w, labels=False):
         """g = 0 karakteristigi -> kapali halkalar (govde koordinatlarinda).
-        th her zaman KAPALI FORMDA; sadece profil yonunde ornekleme var."""
+        th her zaman KAPALI FORMDA; sadece profil yonunde ornekleme var.
+
+        labels=True ise her halka (noktalar, etiketler) ciftidir; etiket, o segmenti
+        UReTEN govde ozelligidir: ("S", profil_parcasi, dal) ya da ("C", kose).
+        Etiketin degistigi yer bir KOSE NOKTASIdir ve ardisik pozlarda ayni ozellik
+        cifti ile eslesir -> kose izi. Yamalarin siniri bu izlerdir."""
         pieces = []
         # ---------- profil parcalari
         for seg in self.segs:
@@ -847,13 +864,14 @@ class Revolve(object):
                     us = self._turn_u(seg, u[j], u[j + 1], t, w)
                     Q = self._at(seg, [us]); a2, b2, _ = self._ABC(Q, t, w)
                     tail = self._pt(Q[0, 0], Q[0, 1], float(np.arctan2(b2[0], a2[0])))
+                si = self.segs.index(seg)
                 for sgn in (1.0, -1.0):
                     run = [] if head is None else [head]
                     for k in range(i, j + 1):
                         run.append(self._pt(P[k, 0], P[k, 1], ph[k] + sgn * dd[k]))
                     if tail is not None:
                         run.append(tail)
-                    _emit(pieces, run)
+                    _emit(pieces, run, ("S", si, int(sgn)))
                 i = j + 1
         # ---------- profil koseleri: cember + normal konisi, kokler kapali formda
         for i in range(len(self.segs) - 1):
@@ -881,17 +899,21 @@ class Revolve(object):
                 if g1 * g2 <= 0.0:
                     nth = max(2, int(np.ceil((hi - lo) / (2 * np.pi) * 4 * self.ns)))
                     th = np.linspace(lo, hi, nth)
-                    _emit(pieces, [self._pt(r0, z0, x) for x in th])
-        loops = _link_pieces(pieces, q=1e-6 * max(self.rho, 1.0))
+                    _emit(pieces, [self._pt(r0, z0, x) for x in th], ("C", i))
+        loops = _link_pieces(pieces, q=1e-6 * max(self.rho, 1.0), with_labels=labels)
         lim = self.min_loop * max(self.rho, 1.0)
-        return [L for L in loops
-                if np.linalg.norm(np.diff(np.vstack([L, L[:1]]), axis=0), axis=1).sum() > lim]
+        out = []
+        for it in loops:
+            P = it[0] if labels else it
+            if np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1).sum() > lim:
+                out.append(it)
+        return out
 
 
-def _emit(pieces, run):
+def _emit(pieces, run, label=None):
     for k in range(len(run) - 1):
         if np.linalg.norm(run[k + 1] - run[k]) > 1e-9:
-            pieces.append((run[k], run[k + 1]))
+            pieces.append((run[k], run[k + 1], label))
 
 
 def _normal_angle(P1, P2):
@@ -915,3 +937,75 @@ def revolve_from_profile(points, arcs=None, axis=2, ns=24, **kw):
         else:
             segs.append(("L", pts[i], pts[i + 1]))
     return Revolve(segs, axis=axis, ns=ns, **kw)
+
+
+# =====================================================================  kose izleri / yamalar
+def loop_transitions(P, L):
+    """Etiketli halka -> gecis noktalari.  Doner: [(anahtar, indis, nokta)]
+
+    Anahtar = (onceki ozellik, sonraki ozellik) sirali cifti. Bu AYRIK bir kimliktir:
+    ardisik pozlarda ayni cift ayni kose izini verir, mesafeye bakmaya gerek kalmaz."""
+    out = []
+    n = len(P)
+    m = len(L)
+    if m < 2:
+        return out
+    for k in range(1, m):
+        if L[k] != L[k - 1]:
+            out.append(((L[k - 1], L[k]), k, P[k]))
+    if L[0] != L[-1] and n > m:
+        out.append(((L[-1], L[0]), n - 1, P[-1]))
+    return out
+
+
+def build_corner_tracks(body, poses, max_jump=None, labels_fn=None):
+    """Kose izleri: her gecis, bir sonraki pozda AYNI ozellik cifti ile eslesir.
+
+    poses : [(i, Rp, Qp, t, w)] -- dunya donusumu x = Rp + Qp p
+    Doner : [{"key":..., "index":[poz...], "pts":(m,3)}]
+
+    Ayni cift bir pozda birden fazla kez cikarsa (govde bunu yapabilir), aralarindan
+    izin son noktasina EN YAKIN olani secilir: yol yonunde kisa adim kurali.
+    """
+    open_tr = {}          # key -> list of track dicts (hala devam edenler)
+    done = []
+    sil = labels_fn or (lambda b, t, w: b.silhouette(t, w, labels=True))
+    for (i, Rp, Qp, t, w) in poses:
+        found = {}
+        for item in sil(body, t, w):
+            P, L = item
+            W = Rp + P @ Qp.T
+            for key, k, _ in loop_transitions(P, L):
+                found.setdefault(key, []).append(W[k])
+        step = max_jump if max_jump is not None else 0.5 * body.rho
+        for key, pts in found.items():
+            trs = open_tr.setdefault(key, [])
+            free = list(pts)
+            for tr in trs:
+                if not free:
+                    tr["miss"] = tr.get("miss", 0) + 1
+                    continue
+                d = [float(np.linalg.norm(p - tr["pts"][-1])) for p in free]
+                j = int(np.argmin(d))
+                if d[j] > step:
+                    tr["miss"] = tr.get("miss", 0) + 1
+                    continue
+                tr["pts"].append(free.pop(j)); tr["index"].append(i); tr["miss"] = 0
+            for p in free:                                  # yeni iz basliyor
+                trs.append({"key": key, "index": [i], "pts": [p], "miss": 0})
+        for key in list(open_tr):                           # kaybolan izleri kapat
+            keep = []
+            for tr in open_tr[key]:
+                if tr.get("miss", 0) > 1:
+                    done.append(tr)
+                else:
+                    keep.append(tr)
+            open_tr[key] = keep
+    for key in open_tr:
+        done.extend(open_tr[key])
+    out = []
+    for tr in done:
+        if len(tr["pts"]) >= 2:
+            out.append({"key": tr["key"], "index": tr["index"], "pts": np.array(tr["pts"])})
+    out.sort(key=lambda d: -len(d["index"]))
+    return out
