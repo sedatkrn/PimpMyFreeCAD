@@ -356,7 +356,7 @@ def curves(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=120,
     birakir (dejenere yuzlerde siluet gercekten acik yaylardan olusur)."""
     body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
     cl, op = [], []
-    for i in range(1, len(Rp) - 1):
+    for i in range(len(Rp)):
         for L in _loops(body, t[i], w[i]):
             W = Rp[i] + L @ Qp[i].T
             if len(W) < 3:
@@ -382,7 +382,7 @@ def corner_tracks(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=
                   base="Analitik_KoseIzi"):
     """Kose izleri: yamalarin boyuna sinirlari. Her iz ayri renkte konur."""
     body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
-    poselist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(1, len(Rp) - 1)]
+    poselist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(len(Rp))]
     trk = M.build_corner_tracks(body, poselist)
     pal = [(1.0,0.25,0.25),(0.25,0.95,0.4),(0.3,0.6,1.0),(1.0,0.8,0.1),(0.9,0.3,0.9),
            (0.1,0.9,0.9),(1.0,0.55,0.1),(0.6,1.0,0.3),(0.7,0.5,1.0),(0.95,0.95,0.95)]
@@ -468,12 +468,18 @@ def cap_faces(tool_shape, Rp, Qp, t, w, i, i0, loops, trailing):
         wires.append(Part.makePolygon(pl))
     mat = _pose_matrix(Rp, Qp, i).multiply(_pose_matrix(Rp, Qp, i0).inverse())
     sh = tool_shape.transformGeometry(mat)
+    eps = 1e-3 * max(sh.BoundBox.DiagonalLength, 1.0)
     keep = []
     for f in SA.slice(sh, wires, "Split").Faces:
         c = f.CenterOfMass
-        par = f.Surface.parameter(c)
-        nrm = np.array(list(f.normalAt(*par))) * (1.0 if f.Orientation == "Forward" else -1.0)
-        pb = (np.array([c.x, c.y, c.z]) - Rp[i]) @ Qp[i]
+        cv = np.array([c.x, c.y, c.z])
+        nrm = np.array(list(f.normalAt(*f.Surface.parameter(c))))
+        # DIS normali adim atarak belirle: f.Orientation bolunmus yuzlerde guvenilir
+        # degil ve isareti ters okununca iki uc kapagi AYNA olmuyor (olculen 3/12
+        # yerine dogrusu 5/10).
+        if sh.isInside(App.Vector(*(cv + eps * nrm)), 1e-7, True):
+            nrm = -nrm
+        pb = (cv - Rp[i]) @ Qp[i]
         nb = nrm @ Qp[i]
         if (float(nb @ (t[i] + np.cross(w[i], pb))) < 0) == trailing:
             keep.append(f)
@@ -491,7 +497,9 @@ def solid(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=60, ncol
         kabuga indirilmeleri gerekiyor
     """
     body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
-    plist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(1, len(Rp) - 1)]
+    # ILK ve SON pozu da hesaba kat: atlanirsa supurme yolun ucuna ulasmaz
+    # (olculen: baslangicta 11.9 mm, bitiste 1.7 mm eksik kaliyordu).
+    plist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(len(Rp))]
     pa = M.build_patches(body, plist, ncol=ncol)
     rings = _ring_order(pa)
     if not rings:
