@@ -120,6 +120,62 @@ Olcekleme: siluet `O(F × NU)` (poz basina ~180 M yuz-degerlendirme/s/cekirdek, 
 bagimsiz → thread sayisiyla dogrusal). Kirpma `O(N_siluet × W)`; `W` = `2ρ` yaricapi
 icindeki poz sayisi, ucuz kure reddi testlerin ~%85'ini eler.
 
+## 7b. Uc pozlardaki hesap hatasi (13 Ara 2026, cozuldu)
+
+Ilk ve son pozda `t` ve `w` tek yanli turevden geliyordu, yani alet orada sanki yavas
+hareket ediyormus gibi cikiyordu. Sabit egrilikli bir yayda olculdu (gercek `|w| = kappa`):
+
+| uca eklenen sanal poz | son pozda `|w|`/gercek | bir onceki |
+|---|---|---|
+| yok | **0.50** | 0.75 |
+| 1 | 0.75 | 1.00 |
+| **2** | **1.00** | **1.00** |
+| ayna (`2R0 - R1`) | **0.25** | 0.75 |
+
+Cozum: `Motion(end_pad=2)` - iki uca ikinci derece disdegerleme ile birer sanal poz
+cifti eklenir, `t`/`w` oradan hesaplanip sanal pozlar atilir. **Aynalama yanlistir:**
+`2R0 - R1` uctaki uc noktayi dogrusal yapar, egriligi sifirlar ve hatayi buyutur.
+Ayrica burulma gercek yol uzunluguna yayilmali; sanal pozlar dahil edilirse yolun
+basinda tau 0 yerine 4.19, sonunda 90 yerine 85.81 derece cikiyor.
+
+Ayrica: yolun ilk ve son pozu hic kullanilmiyordu (`range(1, n-1)`), supurme yolun
+ucuna varmiyordu - olculen eksik: baslangicta 11.9 mm, bitiste 1.7 mm.
+
+## 7c. Uc kapaktaki asil hata: `g ~ 0` dejenere yuzler (ACIK)
+
+Kapak, aletin yuzeyi siluet egrisiyle bolunup `n.(t + w x p)` isaretine gore seciliyor.
+Ama normali hiza NEREDEYSE DIK olan yuzlerde `g ~ 0`: bu yuzler ne onde ne arkadadir,
+**degme** halindedirler ve YANAL zarfa aittirler. Isaret testi orada anlamsiz, yuzu
+rastgele bir tarafa atiyor.
+
+Olculen (torna aleti, Sketch003, 50 poz; son poz 51). Bitis kapagina giren yuzler ve
+bu yuzlerin aletin HANGI pozlarinda icinde kaldigi:
+
+| kapak yuzu | alan | icinde kaldigi pozlar |
+|---|---|---|
+| 9 | **2828.3** (= pi*30^2, tabanin alt diski) | 46, 47, 48, 49, 50 |
+| 0 | 2546.3 | 47, 48, 49 |
+| 1 | 1020.1 | 48, 49, 50 |
+
+Yani tabanin alt diski kapaga karisiyor, oysa supurulen katinin icinde kaliyor. Sonuc:
+kapak eksik cikiyor ve iceride kalan yuzeyler duruyor (govde borusunun taban icinden
+gectigi "tunel").
+
+Yapilmasi gereken: kapaga yalnizca `g` BELIRGIN pozitif (bitis) / negatif (baslangic)
+olan yuzler girmeli, kalan her sey icindelik testinden gecmeli.
+
+## 7d. Icindelik testi (kesin, gridsiz)
+
+`revolve_inside` / `interior_mask`: dunya noktasi govde cercevesine goturulup `(r, z)`'ye
+indirgenir ve profil poligonuna gore cift-tek testi yapilir. SDF yok.
+
+Dogrulama: 10 bilinen nokta **10/10**; Monte Carlo hacmi 99.933, FreeCAD'in verdigi
+gercek alet hacmi 99.753 -> **%0.2** fark.
+
+Uygulandiginda 2976 yuzun **525'i** icerde cikti ve atildi, tunel gitti. Ama yuzler
+BUTUN olarak atiliyor, kesisme egrisinden kesilmiyor: sinir tirtikli kaliyor ve
+serbest kenar 223 -> 317 oluyor.
+
 ## 8. Simdiki durum ve siradaki adimlar
 
 Calisan:
