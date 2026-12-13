@@ -153,8 +153,25 @@ Eksik / siradaki:
    ve sayi yol boyunca degisiyor. Su an izler (`build_tracks`) ayri ayri oruluyor; halkalarin
    birlesip ayrildigi yerlerde dogru baglanti kurulmasi gerekiyor. Tek tuk dejenere poz
    (yuzun hizla tam paralel oldugu an) artik izi kirmiyor, atlaniyor (`miss < 2`).
-3. **Kati uretimi.** Onizleme mesh'i su sizdirmaz degil; uclar govdenin kendi kabugu ile
-   kapatiliyor. BRep lofta gecis (mevcut `pda_bodysweep_brep` altyapisi kullanilabilir).
+3. **Kati uretimi (kismen calisiyor: `pda_solidsweep.solid`).** Yamalar halkalara
+   zincirleniyor, her halka ruled loft ile kabuga ceviriliyor, uclar dolgu yuzeyle
+   kapatiliyor ve kati elde ediliyor. Olculen (torna aleti, Sketch003, 50 poz, 10 sutun):
+   7 yama -> 2 halka; halka0 1296 yuz, halka1 1764 yuz; **ikisi de gecerli ve kapali kati**
+   (hacim 984.670 ve 150.590), toplam ~1 s.
+   Kalan iki sorun:
+   a) **Halkalarin fuse'u.** `multiFuse` 25 s suruyor ve `isValid()=False` veriyor;
+      ustelik sonuc hacmi (1.217.785) iki katinin toplamindan (1.135.260) BUYUK cikiyor,
+      ki birlesim icin imkansiz - yani sonuc bozuk. Once her halkanin kendi icinde
+      kesisip kesismedigine bakmak gerek (yol kavisliyken loft kendini kesebiliyor).
+   b) **Uc kapaklar.** Su an dolgu yuzey; dogrusu aletin KENDI yuzeyinin
+      `n.(t + w x p) < 0` olan parcasi (baslangic) ve `> 0` olan parcasi (bitis).
+      Bunun icin alet yuzlerini poz 0 / poz L siluet egrisiyle bolmek gerekiyor
+      (BOPTools.SplitAPI.slice), sonra isaret testiyle hangi parcanin kalacagini secmek.
+   Not: FreeCAD'in dikis API'si (sewShape / Part.Shell / makeShell / ShapeFix) ayri
+   BSpline yuzlerini BIRLESTIRMEDI - 7 yuz 28 kenar olarak kaldi, tolerans 0.1'e
+   cikarilsa bile. Yamalarin sinir sutunlari birbirine TAM oturdugu halde (olculen fark
+   0.000e+00, yuzler arasi mesafe 0) sewShape ise yaramadi; bu yuzden loft yolu secildi,
+   cunku OCC loft'un urettigi yuzler zaten topolojik olarak kenar paylasiyor.
 4. **Uyarlamali poz sayisi:** egrilik ve `τ'` yuksekken sik, duz kisimda seyrek.
 5. **Katlanma tespiti:** `κ·ρ ≥ 1` bolgelerini isaretleyip kullaniciya uyarmak
    (Fusion da cozmuyor, sadece bildiriyor).

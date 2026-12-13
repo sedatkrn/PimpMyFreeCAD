@@ -414,3 +414,98 @@ def curves_selection(**kw):
 def tracks_selection(**kw):
     tool, edges, doc = _selection()
     return corner_tracks(doc, tool, edges, **kw)
+
+
+# =====================================================================  BRep
+def _ring_order(patches, tol=1e-9, min_common=5):
+    """Yamalari halkalara zincirle: bir yamanin SON sutunu = sonrakinin ILK sutunu."""
+    n = len(patches)
+    nxt = {}
+    for a in range(n):
+        ia = patches[a]["index"]; A = patches[a]["rows"][:, -1, :]
+        for b in range(n):
+            if b == a:
+                continue
+            ib = patches[b]["index"]
+            comm = sorted(set(ia) & set(ib))
+            if len(comm) < min_common:
+                continue
+            ja = [ia.index(x) for x in comm]; jb = [ib.index(x) for x in comm]
+            if float(np.linalg.norm(A[ja] - patches[b]["rows"][jb, 0, :], axis=1).max()) < tol:
+                nxt[a] = b
+                break
+    rings, seen = [], set()
+    for a in range(n):
+        if a in seen or a not in nxt:
+            continue
+        r = [a]; seen.add(a); c = nxt[a]
+        while c != a and c not in seen:
+            r.append(c); seen.add(c); c = nxt.get(c, a)
+        if c == a:
+            rings.append(r)
+    return rings
+
+
+def solid(doc, tool_shape, guide_edges, twist=0.0, mode="follow", poses=60, ncol=10,
+          fuse=True, name="Analitik_Kati"):
+    """Zarftan BRep kati uret.
+
+    Yamalar -> halkalar -> her halka icin ruled loft kabugu -> uclar doldurulmus yuzle
+    kapatilir -> kati. Birden fazla halka varsa sonunda fuse edilir.
+
+    SINIRLAR (bkz. docs/ANALYTIC_SWEEP.md):
+      * uc kapaklar simdilik dolgu yuzey; gercek kapak aletin KENDI arka/on yuzeyidir
+      * birden fazla halkanin fuse'u her zaman gecerli cikmiyor
+    """
+    body, Rp, Qp, t, w = setup_any(tool_shape, guide_edges, twist, mode, poses=poses)
+    plist = [(i, Rp[i], Qp[i], t[i], w[i]) for i in range(1, len(Rp) - 1)]
+    pa = M.build_patches(body, plist, ncol=ncol)
+    rings = _ring_order(pa)
+    App.Console.PrintMessage("  %d yama -> %d halka %s\n" % (len(pa), len(rings), rings))
+    solids = []
+    for ring in rings:
+        common = set(pa[ring[0]]["index"])
+        for k in ring[1:]:
+            common &= set(pa[k]["index"])
+        common = sorted(common)
+        if len(common) < 3:
+            continue
+        wires = []
+        for i in common:
+            pts = []
+            for k in ring:
+                pts.extend(pa[k]["rows"][pa[k]["index"].index(i)][:-1])   # son nokta = sonrakinin ilki
+            wires.append(Part.makePolygon([App.Vector(*p) for p in pts] + [App.Vector(*pts[0])]))
+        shell = Part.makeLoft(wires, False, True)                          # ruled kabuk
+        caps = []
+        for endw in (wires[0], wires[-1]):
+            try:
+                caps.append(Part.makeFilledFace(endw.Edges))
+            except Exception as e:
+                App.Console.PrintWarning("  kapak uretilemedi: %s\n" % e)
+        sh = Part.Shell(shell.Faces + caps)
+        if not sh.isClosed():
+            App.Console.PrintWarning("  halka kabugu kapanmadi, atlandi\n")
+            continue
+        s = Part.Solid(sh)
+        App.Console.PrintMessage("  halka: %d poz, %d sutun -> kati gecerli=%s hacim=%.1f\n"
+                                 % (len(wires), len(wires[0].Vertexes) - 1, s.isValid(), s.Volume))
+        solids.append(s)
+    if not solids:
+        raise ValueError("kati uretilemedi")
+    res = solids[0] if (len(solids) == 1 or not fuse) else solids[0].multiFuse(solids[1:])
+    if doc.getObject(name):
+        doc.removeObject(name)
+    o = doc.addObject("Part::Feature", name)
+    o.Shape = res if len(solids) == 1 or fuse else Part.Compound(solids)
+    o.ViewObject.ShapeColor = (0.45, 0.65, 0.85)
+    doc.recompute()
+    App.Console.PrintMessage("  sonuc: gecerli=%s hacim=%.1f yuz=%d kati=%d\n"
+                             % (o.Shape.isValid(), o.Shape.Volume, len(o.Shape.Faces),
+                                len(o.Shape.Solids)))
+    return o
+
+
+def solid_selection(**kw):
+    tool, edges, doc = _selection()
+    return solid(doc, tool, edges, **kw)
