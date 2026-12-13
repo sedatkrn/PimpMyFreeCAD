@@ -323,14 +323,35 @@ def silhouette_loops(body, t, w, tol=1e-9):
 
 
 def _link_pieces(pieces, q=1e-7):
-    """Parcalari uclarindan baglayip halkalara cevir."""
+    """Parcalari uclarindan baglayip halkalara cevir.
+
+    Uclar tam ayni sayi olmayabilir (CAD cekirdeginden gelen ~1e-9 gurultu, ayri
+    parcalarda hesaplanan ayni nokta), bu yuzden hucre aramasi KOMSU 26 hucreyi de
+    tarar. Sadece tam hucre eslemesi yapilirsa, 1e-9 farkli iki uc hucre sinirina
+    denk geldiginde baglanamaz; halka acik kalir ve kapatmak icin atilan kiris
+    zarfta uzun bir sicrama (nokta firlamasi) olarak gorunur."""
     if not pieces:
         return []
-    key = lambda p: (round(p[0] / q), round(p[1] / q), round(p[2] / q))
+    cell = lambda p: (int(np.floor(p[0] / q)), int(np.floor(p[1] / q)), int(np.floor(p[2] / q)))
     inc = {}
     for idx, (a, b) in enumerate(pieces):
-        inc.setdefault(key(a), []).append((idx, 0))
-        inc.setdefault(key(b), []).append((idx, 1))
+        inc.setdefault(cell(a), []).append((idx, 0))
+        inc.setdefault(cell(b), []).append((idx, 1))
+    NB = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
+    tol2 = (2.0 * q) ** 2
+
+    def find(pt, used):
+        c = cell(pt)
+        best = None
+        for off in NB:
+            for (idx, end) in inc.get((c[0] + off[0], c[1] + off[1], c[2] + off[2]), ()):
+                if used[idx]:
+                    continue
+                d2 = float(np.dot(pieces[idx][end] - pt, pieces[idx][end] - pt))
+                if d2 <= tol2 and (best is None or d2 < best[0]):
+                    best = (d2, idx, end)
+        return None if best is None else (best[1], best[2])
+
     used = [False] * len(pieces)
     loops = []
     for start in range(len(pieces)):
@@ -338,14 +359,9 @@ def _link_pieces(pieces, q=1e-7):
             continue
         used[start] = True
         pts = [pieces[start][0], pieces[start][1]]
-        for _ in range(2):                       # iki yone de yuru
+        for _ in range(2):
             while True:
-                k = key(pts[-1])
-                nxt = None
-                for (idx, end) in inc.get(k, []):
-                    if not used[idx]:
-                        nxt = (idx, end)
-                        break
+                nxt = find(pts[-1], used)
                 if nxt is None:
                     break
                 idx, end = nxt
@@ -358,9 +374,14 @@ def _link_pieces(pieces, q=1e-7):
     return loops
 
 
+def loop_is_closed(P, tol):
+    """Halka kendiliginden kapaniyor mu (zorla kiris atmadan)?"""
+    return float(np.linalg.norm(P[0] - P[-1])) <= tol
+
+
 def order_loop(P, axis):
     """Halkayi SABIT bir referansa gore sirala: 'axis' etrafinda CCW, baslangic noktasi
-    +u1 yari duzleminin kesisimi. Ardisik pozlarda sutunlar boylece kaymaz (dikis sabit)."""
+    +u1 yari duzleminin EN DISTAKI kesisimi. Ardisik pozlarda sutunlar boylece kaymaz."""
     P = np.asarray(P, float)
     a = np.asarray(axis, float)
     a = a / max(np.linalg.norm(a), EPS)
@@ -377,12 +398,12 @@ def order_loop(P, axis):
         P, y, z = P[::-1], y[::-1], z[::-1]
     n = len(P)
     start, best = None, -np.inf
-    for i in range(n):                                  # +u1 yari duzlemini kesen yerler
+    for i in range(n):
         j = (i + 1) % n
         if z[i] < 0.0 <= z[j]:
             t = z[i] / (z[i] - z[j]) if abs(z[j] - z[i]) > EPS else 0.0
             yc = y[i] + t * (y[j] - y[i])
-            if yc > 0.0 and yc > best:                  # en distaki kesisim: kararli secim
+            if yc > 0.0 and yc > best:
                 start, best = (i, t), yc
     if start is None:
         return P
