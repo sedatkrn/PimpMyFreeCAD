@@ -17,7 +17,8 @@ import pda_railpipe as rp
 from pda_i18n import T
 
 ORIENT = ["Follow path", "World Z"]
-METHODS = ["Raytraced", "Exact"]   # Raytraced: experimental (pda_bodysweep_raytraced), falls back to Exact
+METHODS = ["Raytraced", "Exact", "Analytic"]   # Raytraced: experimental (pda_bodysweep_raytraced), falls back to Exact;
+                                               # Analytic: arcs + exact revolve, 2D (planar) paths only (pda_bodysweep_arcs)
 LAST_NOTES = []                   # notes of the last compute (method used, fall-backs), shown in the panel
 TWIST_MAX = 360.0
 ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
@@ -38,6 +39,8 @@ def tool_shape(obj):
         return "Body Sweep: the tool must be one solid"
     sol = sh.Solids[0]
     off = float(getattr(obj, "Offset", 0.0))
+    if getattr(obj, "Method", "Exact") == "Analytic":
+        off = 0.0                        # Analytic: the sweep is offset afterwards (sweep(offset tool) = offset(sweep))
     if abs(off) > 1e-9:
         # bosluk: aletin ofseti supurulur. Supurmenin ofseti, ofsetin supurmesidir (alet her yonde off kadar buyur):
         # kanal aletten off kadar genis, kesin. Yuvarlak: kenar / koseler off yaricapla (gercek esit uzaklik);
@@ -74,6 +77,54 @@ def path_edges(obj):
     return edges
 
 
+def _path_points(edges):
+    import numpy as np
+    ch = Part.sortEdges(edges)
+    if len(ch) != 1:
+        return None
+    pts = []
+    for e in ch[0]:
+        q = [(v.x, v.y, v.z) for v in e.discretize(Number=60)]
+        if pts and np.linalg.norm(np.array(q[0]) - np.array(pts[-1])) > np.linalg.norm(np.array(q[-1]) - np.array(pts[-1])):
+            q.reverse()
+        pts += q
+    return np.array(pts)
+
+
+def analytic_fits(obj, edges):
+    """True when the path is 2D (planar) and the tool is a constant-section solid the Analytic method can sweep."""
+    try:
+        import pda_bodysweep_arcs as arcs
+        pts = _path_points(edges)
+        if pts is None:
+            return False
+        fr = arcs.path_frame(pts)
+        if isinstance(fr, str):
+            return False
+        tool = tool_shape(obj)
+        if isinstance(tool, str):
+            return True                                    # no tool yet: the path alone decides
+        tl = tool.copy()
+        tl.transformShape(arcs._matrix(*fr), True)
+        return not isinstance(arcs.tool_layers(tl), str)
+    except Exception:
+        return False
+
+
+def auto_method(obj):
+    """When a path (or tool) is chosen: a 2D path with a suitable tool selects the Analytic method; if it does not fit,
+    Analytic is taken off again. Returns the method."""
+    edges = path_edges(obj)
+    if isinstance(edges, str) or not hasattr(obj, "Method"):
+        return None
+    if analytic_fits(obj, edges):
+        if obj.Method != "Analytic":
+            obj.Method = "Analytic"
+    elif obj.Method == "Analytic":
+        obj.Method = "Raytraced"
+    return obj.Method
+
+
 def support_face(obj):
     if obj.SupportFace is None:
         return None
@@ -91,13 +142,18 @@ def method_prop(obj):
     if "Method" not in obj.PropertiesList:
         obj.addProperty("App::PropertyEnumeration", "Method", "Body Sweep",
                         "Raytraced (experimental): works for most solids, falls back to Exact. Exact: exact sections and "
-                        "corner tracks (convex tools, minutes)")
+                        "corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only, exact and fast (seconds)")
         obj.Method = METHODS
         obj.Method = "Exact"
     elif list(obj.getEnumerationsOfProperty("Method")) != METHODS:       # older file: Fast was removed
         cur = obj.Method
         obj.Method = METHODS
         obj.Method = cur if cur in METHODS else "Raytraced"
+    if "MergeWalls" not in obj.PropertiesList:
+        obj.addProperty("App::PropertyBool", "MergeWalls", "Body Sweep",
+                        "Analytic method: merge the narrow arc strips of every smooth wall into one B-spline face "
+                        "(within the Tolerance). Fewer faces, smoother look; the volume stays the same")
+        obj.MergeWalls = False
     if "Offset" not in obj.PropertiesList:
         obj.addProperty("App::PropertyDistance", "Offset", "Body Sweep",
                         "Clearance: the swept volume grows by this much on every side (e.g. a channel wider than the "
@@ -110,10 +166,16 @@ def method_prop(obj):
 
 def params(obj):
     m = getattr(obj, "Method", "Exact")
-    return dict(method="exact" if m == "Exact" else "raytraced",
-                orient="path" if obj.Orientation == ORIENT[0] else "z",
-                twist_deg=max(-TWIST_MAX, min(TWIST_MAX, float(obj.Twist))),
-                sec_tol=max(float(obj.Tolerance), 1e-3), fit_tol=max(float(obj.Tolerance), 1e-3))
+    d = dict(method={"Exact": "exact", "Analytic": "analytic"}.get(m, "raytraced"),
+             orient="path" if obj.Orientation == ORIENT[0] else "z",
+             twist_deg=max(-TWIST_MAX, min(TWIST_MAX, float(obj.Twist))),
+             sec_tol=max(float(obj.Tolerance), 1e-3), fit_tol=max(float(obj.Tolerance), 1e-3))
+    if m == "Analytic":                  # (the other methods' keys stay as they were: stored sweeps remain valid)
+        d["offset"] = float(getattr(obj, "Offset", 0.0))
+        d["join"] = getattr(obj, "OffsetJoin", "Round")
+        if getattr(obj, "MergeWalls", False):
+            d["merge"] = True
+    return d
 
 
 def _geo_key(sh):
@@ -149,6 +211,8 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
     p = dict(p)
     del LAST_NOTES[:]
     meth = p.pop("method", "exact")
+    if meth == "analytic":
+        return compute_analytic(tool, edges, sup, p, cancel=cancel, progress=progress)
     if meth == "raytraced":
         r = compute_raytraced(tool, edges, p, cancel=cancel, progress=progress)
         if not isinstance(r, str) or r == "cancelled" or (cancel is not None and cancel.is_set()):
@@ -166,6 +230,44 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
     if res is None or res.isNull() or not res.Solids:
         return "Body Sweep: the sweep gave no solid"
     return res.Solids[0] if len(res.Solids) == 1 else res
+
+
+def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
+    """Analytic arc method (2D / planar paths only): the path is split into circular arcs and every arc is swept by an
+    exact revolve (pda_bodysweep_arcs). Solid or error text; no fall-back, the panel shows why it does not apply."""
+    import numpy as np
+    import pda_bodysweep as bs
+    import pda_bodysweep_arcs as arcs
+    c = tool.CenterOfMass
+    total = sum(e.Length for e in edges)
+    try:
+        pts, _ = bs.guide_points(edges, np.array([c.x, c.y, c.z]), step=max(0.25, total / 4000))
+    except Exception:
+        return T("Body Sweep: the path could not be read")
+    q = dict(p)
+    q["has_support"] = sup is not None
+    off = float(q.pop("offset", 0.0))
+    q["offset"] = 0.0
+    if abs(off) > 1e-9:
+        if off < 0:
+            return T("Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method")
+        q["merge"] = False
+    r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
+    if not isinstance(r, str) and arcs.sweep.notes:
+        LAST_NOTES.append(arcs.sweep.notes)
+    if isinstance(r, str) or abs(off) <= 1e-9:
+        return r
+    # Minkowski sums are associative: sweep(tool offset by d) == (sweep of the tool) offset by d
+    join = 0 if p.get("join", "Round") == "Round" else 2
+    try:
+        o2 = r.makeOffsetShape(off, 1e-4 * max(r.BoundBox.DiagonalLength, 1.0), join=join, fill=False)
+        o2 = o2.Solids[0] if o2.Solids else Part.Solid(Part.Shell(o2.Faces))
+    except Exception:
+        o2 = None
+    if o2 is None or o2.isNull() or not o2.isValid() or o2.Volume <= 0:
+        return T("Body Sweep: the tool could not be offset by %.3f mm") % off
+    LAST_NOTES.append("offset %.3f" % off)
+    return o2
 
 
 def _freecadcmd():
@@ -495,6 +597,7 @@ def make(doc, tool=None, path=None, targets=None):
         obj.Tool = tool
     if path:
         obj.Path = path
+        auto_method(obj)
     if targets:
         obj.Targets = targets
     if App.GuiUp:

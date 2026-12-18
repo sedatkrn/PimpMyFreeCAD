@@ -45,6 +45,74 @@ def T(text):
 
 
 TR = {
+    "Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method":
+        "Body Sweep (Analitik): negatif ofset desteklenmez; pozitif ofset ya da başka bir yöntem kullanın",
+    "Preview (press OK to apply)":
+        "Önizleme (uygulamak için Tamam)",
+    "Merge wall strips (Analytic)":
+        "Duvar şeritlerini birleştir (Analitik)",
+    "Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): "
+    "fewer faces, same volume":
+        "Analitik yöntem: her düzgün duvarın dar yay şeritleri tek B-spline yüzey olur (Tolerans içinde): "
+        "daha az yüz, aynı hacim",
+    "Analytic method: merge the narrow arc strips of every smooth wall into one B-spline face (within the Tolerance). "
+    "Fewer faces, smoother look; the volume stays the same":
+        "Analitik yöntem: her düzgün duvarın dar yay şeritlerini tek B-spline yüzeyde birleştirir (Tolerans içinde). "
+        "Daha az yüz, daha düzgün görünüm; hacim aynı kalır",
+    "Analytic sweep: merging the wall strips...":
+        "Analitik süpürme: duvar şeritleri birleştiriliyor...",
+    ", wall merge skipped":
+        ", duvar birleştirme atlandı",
+    ", walls merged (%d -> %d faces)":
+        ", duvarlar birleştirildi (%d -> %d yüz)",
+    "Analytic (2D paths only)":
+        "Analitik (yalnız 2B yollar)",
+    "Analytic sweep... %d s":
+        "Analitik süpürme... %d sn",
+    "Analytic sweep: fitting arcs...":
+        "Analitik süpürme: yaylar uyduruluyor...",
+    "Analytic sweep: layer %d of %d...":
+        "Analitik süpürme: katman %d / %d...",
+    "Analytic sweep: joining the layers...":
+        "Analitik süpürme: katmanlar birleştiriliyor...",
+    "Analytic sweep: checking the volume...":
+        "Analitik süpürme: hacim denetleniyor...",
+    "Analytic: %d arcs, %d layers":
+        "Analitik: %d yay, %d katman",
+    ", volume check %+.2f %%":
+        ", hacim denetimi %+.2f %%",
+    "Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method":
+        "Gövde Süpürme (Analitik): bu yöntem yalnız 2B (düzlemsel) yollarla çalışır; bu yol 3B. Işın izleme ya da Kesin yöntemi kullanın",
+    "Body Sweep (Analytic): a support face is not supported; remove it or use another method":
+        "Gövde Süpürme (Analitik): destek yüzü desteklenmiyor; kaldırın ya da başka yöntem kullanın",
+    "Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)":
+        "Gövde Süpürme (Analitik): yönelimi 'Yolu takip et' yapın (alet yolla birlikte döner)",
+    "Body Sweep (Analytic): twist is not supported; set it to 0 or use another method":
+        "Gövde Süpürme (Analitik): burulma desteklenmiyor; 0 yapın ya da başka yöntem kullanın",
+    "Body Sweep (Analytic): offset is not supported; set it to 0 or use another method":
+        "Gövde Süpürme (Analitik): boşluk (ofset) desteklenmiyor; 0 yapın ya da başka yöntem kullanın",
+    "Body Sweep (Analytic): the path has a sharp corner (tangent jump %.1f deg); round the corner with a fillet or use another method":
+        "Gövde Süpürme (Analitik): yolda keskin köşe var (teğet sıçraması %.1f derece); köşeyi yuvarlayın ya da başka yöntem kullanın",
+    "Body Sweep (Analytic): an arc of the path is tighter than the round tool section":
+        "Gövde Süpürme (Analitik): yolun bir yayı yuvarlak alet kesitinden dar",
+    "Body Sweep (Analytic): the tool has a slanted face; it must be a stack of constant sections along the normal of the path plane":
+        "Gövde Süpürme (Analitik): aletin eğik bir yüzü var; yol düzleminin normali boyunca sabit kesitlerin üst üste dizilimi olmalı",
+    "Body Sweep (Analytic): the TOOL (not the path) has a face that is not parallel / perpendicular to the normal of the path plane (curved or slanted); not supported":
+        "Gövde Süpürme (Analitik): ALETİN (yolun değil), yol düzleminin normaline paralel / dik olmayan (eğri ya da eğik) bir yüzü var; desteklenmiyor",
+    "Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported":
+        "Gövde Süpürme (Analitik): aletin kesitinde delik ya da boşluk var; desteklenmiyor",
+    "Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)":
+        "Gövde Süpürme (Analitik): alet kesitinin eğri kenarları var (yalnız düz kenarlar ve tam daireler desteklenir)",
+    "Body Sweep (Analytic): the sweep failed (%s)":
+        "Gövde Süpürme (Analitik): süpürme başarısız (%s)",
+    "Body Sweep (Analytic): the result is not one valid solid; try another method":
+        "Gövde Süpürme (Analitik): sonuç tek geçerli katı değil; başka yöntem deneyin",
+    "Body Sweep (Analytic): the result is smaller than the tool; try another method":
+        "Gövde Süpürme (Analitik): sonuç aletten küçük; başka yöntem deneyin",
+    "Body Sweep (Analytic): the result is not closed; try another method":
+        "Gövde Süpürme (Analitik): sonuç kapalı değil; başka yöntem deneyin",
+    "Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method":
+        "Gövde Süpürme (Analitik): hacim denetimi başarısız (%%%.1f sapma); başka yöntem deneyin",
     "Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python":
         "Gövde Süpürme (deneysel): FreeCAD'in Python'unun yanında freecadcmd bulunamadı",
     "Ray-traced sweep (experimental)... %d s":

@@ -47,6 +47,8 @@ class Panel(object):
         self.finished = False
         self.job = None                                    # arka plan hesabi: dict(thread, cancel, msg, result, t0)
         self.after_ok = False
+        self._again = False
+        self._orig_style = None
         self.doc.openTransaction(T("Edit Body Sweep"))
         self.form = w = QtWidgets.QWidget()
         w.setWindowTitle(T("Body Sweep"))
@@ -101,8 +103,10 @@ class Panel(object):
         self.sup_lbl.setToolTip(T("Optional: the tool stays normal to this face (overrides Orientation)"))
         grid.addWidget(self.sup_lbl, 1, 1)
         row = QtWidgets.QHBoxLayout()
+        self.sup_btns = []
         for text, fn in ((T("From selection"), self.take_support), (T("Clear"), self.clear_support)):
             b = QtWidgets.QPushButton(text)
+            self.sup_btns.append(b)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             row.addWidget(b)
         grid.addLayout(row, 1, 2)
@@ -119,11 +123,14 @@ class Panel(object):
         grid.addWidget(QtWidgets.QLabel(T("Method")), 4, 0)
         bf.method_prop(obj)
         self.method = QtWidgets.QComboBox()
-        for v, text in zip(bf.METHODS, (T("Ray-traced (experimental)"), T("Exact"))):
+        for v, text in zip(bf.METHODS, (T("Ray-traced (experimental)"), T("Exact"), T("Analytic (2D paths only)"))):
             self.method.addItem(text, v)
         self.method.setToolTip(T("Ray-traced (experimental, default): works for most solids, tries a shadow-cap method "
                                  "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
-                                 "sections and corner tracks (convex tools, minutes)"))
+                                 "sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split "
+                                 "into circular arcs and swept exactly (seconds); needs Follow path, no twist, no "
+                                 "offset, a tool made of constant sections (extrusions, T / cross profiles, "
+                                 "cylinders)"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())
@@ -160,6 +167,12 @@ class Panel(object):
         self.tol.setValue(float(obj.Tolerance))
         self.tol.valueChanged.connect(lambda v: self.set_prop("Tolerance", float(v)))
         grid.addWidget(self.tol, 3, 1, 1, 2)
+        self.merge = QtWidgets.QCheckBox(T("Merge wall strips (Analytic)"))
+        self.merge.setToolTip(T("Analytic method: the narrow arc strips of every smooth wall become one B-spline face "
+                                "(within the Tolerance): fewer faces, same volume"))
+        self.merge.setChecked(bool(obj.MergeWalls))
+        self.merge.toggled.connect(lambda v: self.set_prop("MergeWalls", bool(v)))
+        grid.addWidget(self.merge, 6, 0, 1, 3)
         self._tol_state()
         lay.addWidget(g)
         # hesap
@@ -179,12 +192,18 @@ class Panel(object):
         self.timer.setInterval(250)
         self.timer.timeout.connect(self.poll)
         self.refresh()
+        self._schedule_preview()
 
     # --- durum ---
     def _tol_state(self):
-        """Tolerance only drives the Exact method; the ray-traced method does not use it."""
-        on = bf.METHODS[self.method.currentIndex()] == "Exact"
+        """Tolerance drives the Exact and the Analytic method (arc fit); the ray-traced method does not use it."""
+        on = bf.METHODS[self.method.currentIndex()] in ("Exact", "Analytic")
         self.tol.setEnabled(on)
+        an = bf.METHODS[self.method.currentIndex()] == "Analytic"
+        self.merge.setEnabled(an)
+        # the Analytic method sweeps with Follow path only, no twist / support face / clearance: those are off
+        for w in [self.orient, self.twist] + self.sup_btns:
+            w.setEnabled(not an)
 
     def refresh(self):
         o = self.obj
@@ -211,6 +230,7 @@ class Panel(object):
         if getattr(self.obj, name) != val:
             setattr(self.obj, name, val)
         self.refresh()
+        self._schedule_preview()
 
     # --- secim ---
     def take_tool(self):
@@ -221,7 +241,15 @@ class Panel(object):
         if tool in self.obj.Targets:
             self._set_targets([t for t in self.obj.Targets if t is not tool])
         self.obj.Tool = tool
+        self._auto_method()
         self.refresh()
+        self._schedule_preview()
+
+    def _auto_method(self):
+        """A 2D path with a suitable tool selects the Analytic method by itself (a later manual choice stays)."""
+        m = bf.auto_method(self.obj)
+        if m is not None and bf.METHODS.index(m) != self.method.currentIndex():
+            self.method.setCurrentIndex(bf.METHODS.index(m))          # (also updates the Tolerance / merge state)
 
     def take_path(self):
         _, path, _ = bf.classify(Gui.Selection.getSelectionEx())
@@ -229,7 +257,9 @@ class Panel(object):
             App.Console.PrintWarning(T("Body Sweep: select the path (edges or a sketch)\n"))
             return
         self.obj.Path = path
+        self._auto_method()
         self.refresh()
+        self._schedule_preview()
 
     def take_support(self):
         for so in Gui.Selection.getSelectionEx():
@@ -267,7 +297,36 @@ class Panel(object):
             self.refresh()
 
     # --- arka plan hesabi ---
-    def run(self):
+    # --- preview: the Analytic method is fast, so the shape shows (transparent) without pressing anything ---
+    def _schedule_preview(self):
+        if self.finished or bf.METHODS[self.method.currentIndex()] != "Analytic":
+            return
+        if self.job is not None:
+            self.job["cancel"].set()                       # inputs changed: the running preview is outdated
+            self._again = True
+            return
+        QtCore.QTimer.singleShot(400, self._preview_now)
+
+    def _preview_now(self):
+        if self.finished or self.job is not None or bf.METHODS[self.method.currentIndex()] != "Analytic":
+            return
+        if bf.is_stale(self.obj):
+            self.run(preview=True)
+
+    def _style(self, preview):
+        vo = self.obj.ViewObject
+        if vo is None:
+            return
+        if self._orig_style is None:
+            self._orig_style = (vo.ShapeColor, vo.Transparency, vo.Visibility)
+        if preview:
+            vo.ShapeColor = (1.0, 0.55, 0.1)               # orange, see-through
+            vo.Transparency = 60
+            vo.Visibility = True
+        else:
+            vo.ShapeColor, vo.Transparency = self._orig_style[0], self._orig_style[1]
+
+    def run(self, preview=False):
         if self.job is not None:
             return
         got = bf.inputs(self.obj)
@@ -275,7 +334,18 @@ class Panel(object):
             self.status.setText(T(got))
             return
         tool, edges, sup, p, key = got
-        job = dict(cancel=threading.Event(), msg=T("Starting..."), result=None, key=key, t0=time.time())
+        if not preview and key == self.obj.InputKey and not self.obj.SweptShape.isNull():
+            self._style(False)                             # the preview is already the result: just apply it
+            self.obj.Pending = False
+            self.apply_targets()
+            self.refresh()
+            self.status.setText(T("Up to date"))
+            if self.after_ok:
+                self.after_ok = False
+                self.accept()
+            return
+        job = dict(cancel=threading.Event(), msg=T("Starting..."), result=None, key=key, t0=time.time(),
+                   preview=preview)
 
         def work():
             try:
@@ -313,10 +383,26 @@ class Panel(object):
             self.after_ok = False
             self.refresh()
             self.status.setText(T("Stopped") if res == "cancelled" else T("Body Sweep: the sweep failed (%s)") % res)
+            if self._again:
+                self._again = False
+                QtCore.QTimer.singleShot(100, self._preview_now)
+            return
+        if self._again:                                    # inputs changed while computing: start over
+            self._again = False
+            self.refresh()
+            QtCore.QTimer.singleShot(100, self._preview_now)
             return
         o = self.obj
         o.SweptShape = res
         o.InputKey = job["key"]
+        if job.get("preview"):                             # shown transparent; targets are cut only on Compute / OK
+            o.touch()
+            self.doc.recompute()
+            self._style(True)
+            self.refresh()
+            self.status.setText(T("Preview (press OK to apply)") + " (%.1f s)" % (time.time() - job["t0"])
+                                + "".join("\n" + T(n) for n in bf.LAST_NOTES))
+            return
         o.Pending = False
         self.apply_targets()
         self.refresh()
@@ -358,6 +444,7 @@ class Panel(object):
             self.after_ok = True
             self.run()
             return False
+        self._style(False)
         self.obj.Pending = False
         self.apply_targets()
         self.finish(True)
@@ -372,6 +459,14 @@ class Panel(object):
     def finish(self, ok):
         global _panel
         self.finished = True
+        if self._orig_style is not None:
+            try:
+                vo = self.obj.ViewObject
+                vo.ShapeColor, vo.Transparency = self._orig_style[0], self._orig_style[1]
+                if not ok:
+                    vo.Visibility = self._orig_style[2]
+            except Exception:
+                pass
         self.timer.stop()
         _panel = None
         if ok:
