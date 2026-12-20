@@ -11,8 +11,8 @@ import FreeCADGui as Gui
 import numpy as np
 from pivy import coin
 
-import pda_common
-from pda_i18n import T
+from . import common
+from .i18n import T
 
 PARAM = "Matcap"
 LIGHTS = "MatcapFreeCADLights"   # acik: doku FreeCAD'in headlight / backlight / fill light ayarindan aydinlatilir
@@ -46,7 +46,7 @@ _observer = None
 
 
 def use_fc_lights():
-    return pda_common._param().GetBool(LIGHTS, False)
+    return common._param().GetBool(LIGHTS, False)
 
 
 def _viewer():
@@ -320,7 +320,7 @@ class _Observer:
 
 
 def current():
-    name = pda_common._param().GetString(PARAM, "")
+    name = common._param().GetString(PARAM, "")
     return name if name in MATCAPS or name == DRAFT else ""
 
 
@@ -338,7 +338,7 @@ def _use_draft(on):
 
 def set_draft(direction=None, angle=None):
     """Acilma yonu ("+Z" ...) ve en kucuk aci (derece), Preferences'ta saklanir."""
-    par = pda_common._param()
+    par = common._param()
     if direction in DIRECTIONS:
         par.SetString("DraftDirection", direction)
     if angle is not None:
@@ -360,7 +360,7 @@ def set_matcap(name):
     """Matcap'i tum belgelerde degistirir; "" kapatir, sahne eski haline doner."""
     global _observer
     name = name if name in MATCAPS or name == DRAFT else ""
-    pda_common._param().SetString(PARAM, name)
+    common._param().SetString(PARAM, name)
     if name != DRAFT:
         close_panel()
     docs = App.listDocuments().values()
@@ -445,7 +445,7 @@ def refresh_lights(force=False):
 
 
 def set_fc_lights(on):
-    pda_common._param().SetBool(LIGHTS, bool(on))
+    common._param().SetBool(LIGHTS, bool(on))
     refresh_lights(force=True)
 
 
@@ -460,7 +460,7 @@ def show_panel():
     global _panel
     from PySide import QtCore, QtWidgets
     if _panel is None:
-        par = pda_common._param()
+        par = common._param()
         _panel = QtWidgets.QDialog(Gui.getMainWindow(), QtCore.Qt.Tool)
         _panel.setWindowTitle(T("Draft analysis"))
         form = QtWidgets.QFormLayout(_panel)

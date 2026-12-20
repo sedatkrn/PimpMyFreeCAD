@@ -1,15 +1,30 @@
 # Worker for the experimental ray-traced sweep: run with FreeCAD's own freecadcmd so a long OCC call cannot freeze the GUI.
-# usage: freecadcmd pda_bodysweep_rt_worker.py <workdir>   (reads in.json, tool.brep, path.brep; writes out.brep / out.json)
-import json, os, sys, traceback
-import FreeCAD as App
+# usage: freecadcmd bodysweep_rt_worker.py <workdir>   (reads in.json, tool.brep, path.brep; writes out.brep / out.json)
+import importlib.util
+import json
+import os
+import sys
+import traceback
+
+import FreeCAD as App  # noqa: F401  (FreeCAD must be initialised before Part)
 import Part
+
+
+def _load_raytraced():
+    """bodysweep_raytraced'i bu dosyanin yanindan yukle (sys.path'e dokunmadan; modulun paket ici bagimliligi yok)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bodysweep_raytraced.py")
+    spec = importlib.util.spec_from_file_location("pimpmyfreecad_bodysweep_raytraced_worker", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
 
 work = os.environ.get("PDA_RT_WORK") or sys.argv[-1]
 res = {"ok": False, "error": "", "warnings": []}
 try:
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import pda_bodysweep_raytraced as rbs
-    prm = json.load(open(os.path.join(work, "in.json")))
+    rbs = _load_raytraced()
+    with open(os.path.join(work, "in.json"), encoding="utf-8") as f:
+        prm = json.load(f)
     if not rbs.HAVE_SHAPELY:
         raise RuntimeError("shapely is required for the Raytraced method")
     tool = Part.read(os.path.join(work, "tool.brep"))
@@ -24,4 +39,5 @@ except Exception as ex:
     else:
         res["error"] = "Body Sweep (experimental): %s" % ex
     res["trace"] = traceback.format_exc()[-1500:]
-json.dump(res, open(os.path.join(work, "out.json"), "w"))
+with open(os.path.join(work, "out.json"), "w", encoding="utf-8") as f:
+    json.dump(res, f)

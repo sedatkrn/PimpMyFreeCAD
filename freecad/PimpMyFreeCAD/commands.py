@@ -1,29 +1,80 @@
 # -*- coding: utf-8 -*-
 # Pimp My FreeCAD - FreeCAD commands (toolbar / menu). Copyright (c) 2026 Sedat Kuran - MIT License
 import os
+import traceback
 
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from pda_i18n import T
+from .i18n import T
+from . import ICONPATH
 
-ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
-ICON = os.path.join(ICONS, "pda_addins.svg")
+ICON = os.path.join(ICONPATH, "pda_addins.svg")
+PREFIX = "PimpMyFreeCAD_"              # komut adlari: eklentinin adiyla (baska eklentilerle cakismaz)
+
+# Komut turleri (CmdType). Araclar belgeyi degistirir ve kendi geri alma adimlarini acar; gorunum ve secenek komutlari
+# belgeyi degistirmez, gorev paneli acikken de kullanilabilir.
+TOOL_TYPE = "AlterDoc|Alter3DView|AlterSelection"
+VIEW_TYPE = "ForEdit|NoTransaction"
 
 
-class _RailPipe:
+def _create(doc, title, build, finish=None):
+    """Olusturma adimi tek bir geri alma (undo) adiminda: build() nesneyi yapar (ya da hata metni dondurur), finish(new)
+    gorunurluk gibi son dokunuslari yapar. Hata metninde ya da istisnada adim tamamen geri alinir, yarim nesne kalmaz.
+    Yeni nesne ya da None."""
+    doc.openTransaction(title)
+    try:
+        new = build()
+        if isinstance(new, str):
+            doc.abortTransaction()
+            App.Console.PrintWarning(T(new) + "\n")
+            return None
+        doc.recompute()
+        if finish is not None:
+            finish(new)
+    except Exception:
+        doc.abortTransaction()
+        App.Console.PrintError("Pimp My FreeCAD: %s failed\n%s" % (title, traceback.format_exc()))
+        return None
+    doc.commitTransaction()
+    return new
+
+
+def _open_panel(gui_module, new):
+    """Gorev panelini ac; panelin Cancel'i olusturma adimini da geri alir (gui_module.fresh)."""
+    gui_module.fresh = new
+    try:
+        Gui.ActiveDocument.setEdit(new, 0)
+    finally:
+        gui_module.fresh = None
+
+class _Tool:
+    """Modelleme araci: belgeyi degistirir, olusturma adimini _create ile tek geri alma adiminda yapar."""
+    CMD_TYPE = TOOL_TYPE
+
+    def GetResources(self):
+        return dict(self.resources(), CmdType=self.CMD_TYPE)
+
+
+class _ViewCommand(_Tool):
+    """Gorunum / secenek komutu: belgeyi degistirmez, gorev paneli acikken de calisir."""
+    CMD_TYPE = VIEW_TYPE
+
+
+
+class _RailPipe(_Tool):
     """PartDesign Body'de Rail Pipe (ekler) / Rail Groove (oyar): secili bir ya da iki profil (duz yuz ya da kapali
-    sketch) arasinda kilavuz egri boyunca supurme (pda_railpipe)."""
+    sketch) arasinda kilavuz egri boyunca supurme (railpipe)."""
 
     def __init__(self, subtractive):
         self.sub = subtractive
 
-    def GetResources(self):
+    def resources(self):
         if self.sub:
-            return {"Pixmap": os.path.join(ICONS, "pda_railgroove.svg"), "MenuText": T("Rail Groove"),
+            return {"Pixmap": "pda_railgroove.svg", "MenuText": T("Rail Groove"),
                     "ToolTip": T("PartDesign: cut a groove along a guide curve from a flat face or closed sketch (and "
                                  "to a second one). Edit GuidePoints, Tension and EndScale in the property view")}
-        return {"Pixmap": os.path.join(ICONS, "pda_railpipe.svg"), "MenuText": T("Rail Pipe"),
+        return {"Pixmap": "pda_railpipe.svg", "MenuText": T("Rail Pipe"),
                 "ToolTip": T("PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a "
                              "second one or a free end. Edit GuidePoints, Tension and EndScale in the property "
                              "view")}
@@ -32,10 +83,10 @@ class _RailPipe:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        import pda_railpipe
+        from . import railpipe
         prof = []               # (nesne, "FaceN"), kapali kenarlar icin (nesne, ["EdgeN", ...]), sketch icin (sketch, None)
         for so in Gui.Selection.getSelectionEx():
-            if pda_railpipe._is_sketch(so.Object):        # sketch: kenarina tiklanmis ya da agacta secili
+            if railpipe._is_sketch(so.Object):        # sketch: kenarina tiklanmis ya da agacta secili
                 faces = [s for s in so.SubElementNames if s.startswith("InternalFace")]
                 inner = _sketch_inner_loops(so)
                 if faces:                                  # sketch'in icine tiklandi (27.1): tiklanan yuz, delikleriyle
@@ -68,45 +119,45 @@ class _RailPipe:
                     App.Console.PrintWarning(T("Rail Pipe: the faces must belong to a PartDesign Body.\n"))
                     return
                 own = True                                 # profiller ayri nesnelerde: boru kendi Body'sinde
-        doc.openTransaction(T("Rail Groove") if self.sub else T("Rail Pipe"))
-        if part:
-            new = pda_railpipe.make_part(doc, prof[0], end)
-        elif own:
-            new = pda_railpipe.make_own_body(doc, prof[0], end)
-        else:
-            new = pda_railpipe.make(body, prof[0], end, self.sub)
-        if isinstance(new, str):
-            doc.abortTransaction()
-            App.Console.PrintWarning(T(new) + "\n")
+
+        def build():
+            if part:
+                return railpipe.make_part(doc, prof[0], end)
+            if own:
+                return railpipe.make_own_body(doc, prof[0], end)
+            return railpipe.make(body, prof[0], end, self.sub)
+
+        def finish(new):                                   # ayni geri alma adiminda: undo sketch'i de geri getirir
+            for p in prof:                                 # PartDesign gibi: kullanilan sketch'ler gizlenir
+                if p[1] is None or railpipe._is_sketch(p[0]):
+                    p[0].ViewObject.Visibility = False
+            if "Invalid" not in new.State and getattr(new, "BaseFeature", None) is not None:
+                new.BaseFeature.ViewObject.Visibility = False
+                new.ViewObject.Visibility = True
+
+        new = _create(doc, T("Rail Groove") if self.sub else T("Rail Pipe"), build, finish)
+        if new is None:
             return
-        doc.recompute()
-        doc.commitTransaction()
-        for p in prof:                                     # PartDesign gibi: kullanilan sketch'ler gizlenir
-            if p[1] is None or pda_railpipe._is_sketch(p[0]):
-                p[0].ViewObject.Visibility = False
         if "Invalid" in new.State:
             App.Console.PrintWarning(T("Rail Pipe: the first sweep failed; adjust GuidePoints in the property "
                                        "view.\n"))
-        elif getattr(new, "BaseFeature", None) is not None:
-            new.BaseFeature.ViewObject.Visibility = False
-            new.ViewObject.Visibility = True
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(new)
 
 
-class _MagicLoft:
+class _MagicLoft(_Tool):
     """Magic Loft (ekler) / Magic Loft Cut (oyar): secili kapali kesitler arasinda temiz yuzey; acik sketch / egriler
-    rehber olur (pda_magicloft). Gorev paneli hemen acilir: sira, uc kisitlari, rehberler."""
+    rehber olur (magicloft). Gorev paneli hemen acilir: sira, uc kisitlari, rehberler."""
 
     def __init__(self, subtractive):
         self.sub = subtractive
 
-    def GetResources(self):
+    def resources(self):
         if self.sub:
-            return {"Pixmap": os.path.join(ICONS, "pda_magicloftcut.svg"), "MenuText": T("Magic Loft Cut"),
+            return {"Pixmap": "pda_magicloftcut.svg", "MenuText": T("Magic Loft Cut"),
                     "ToolTip": T("PartDesign: cut a loft through two or more closed profiles, with selected or "
                                  "automatic guides")}
-        return {"Pixmap": os.path.join(ICONS, "pda_magicloft.svg"), "MenuText": T("Magic Loft"),
+        return {"Pixmap": "pda_magicloft.svg", "MenuText": T("Magic Loft"),
                 "ToolTip": T("PartDesign: add a clean loft through two or more closed profiles (also 3D edge loops), "
                              "with selected or automatic guides. Open curves in the selection become guides")}
 
@@ -114,8 +165,8 @@ class _MagicLoft:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        import pda_magicloft
-        prof, guides = pda_magicloft.classify(Gui.Selection.getSelectionEx())
+        from . import magicloft
+        prof, guides = magicloft.classify(Gui.Selection.getSelectionEx())
         if len(prof) < 2:
             App.Console.PrintWarning(T("Magic Loft: select at least two closed profiles (flat faces, closed edge "
                                        "loops or closed sketches); open curves become guides.\n"))
@@ -133,40 +184,38 @@ class _MagicLoft:
                     App.Console.PrintWarning(T("Magic Loft: the profiles must belong to a PartDesign Body.\n"))
                     return
                 own = True
-        doc.openTransaction(T("Magic Loft Cut") if self.sub else T("Magic Loft"))
-        if part:
-            new = pda_magicloft.make_part(doc, prof, guides)
-        elif own:
-            new = pda_magicloft.make_own_body(doc, prof, guides)
-        else:
-            new = pda_magicloft.make(body, prof, guides, self.sub)
-        if isinstance(new, str):
-            doc.abortTransaction()
-            App.Console.PrintWarning(T(new) + "\n")
+
+        def build():
+            if part:
+                return magicloft.make_part(doc, prof, guides)
+            if own:
+                return magicloft.make_own_body(doc, prof, guides)
+            return magicloft.make(body, prof, guides, self.sub)
+
+        def finish(new):
+            for p in prof + guides:                        # PartDesign gibi: kullanilan sketch'ler gizlenir
+                if not p[1] and hasattr(p[0], "ViewObject") and p[0].ViewObject is not None:
+                    p[0].ViewObject.Visibility = False
+            base = getattr(new, "BaseFeature", None)      # Part: referans kati gizlenmez (degismiyor)
+            if base is not None and "Invalid" not in new.State:
+                base.ViewObject.Visibility = False
+                new.ViewObject.Visibility = True
+
+        new = _create(doc, T("Magic Loft Cut") if self.sub else T("Magic Loft"), build, finish)
+        if new is None:
             return
-        doc.recompute()
-        for p in prof + guides:                            # PartDesign gibi: kullanilan sketch'ler gizlenir
-            if not p[1] and hasattr(p[0], "ViewObject") and p[0].ViewObject is not None:
-                p[0].ViewObject.Visibility = False
-        base = getattr(new, "BaseFeature", None)          # Part: referans kati gizlenmez (degismiyor)
-        if base is not None and "Invalid" not in new.State:
-            base.ViewObject.Visibility = False
-            new.ViewObject.Visibility = True
-        doc.commitTransaction()
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(new)
-        import pda_magicloft_gui                           # panelin Cancel'i bu olusturma adimini da geri alir
-        pda_magicloft_gui.fresh = new
-        Gui.ActiveDocument.setEdit(new, 0)
-        pda_magicloft_gui.fresh = None
+        from . import magicloft_gui
+        _open_panel(magicloft_gui, new)
 
 
-class _MagicPad:
-    """Magic Pad: tek aracta Pad ve Pocket (pda_magicpad). Secili kapali sketch ya da duz yuz; ok disari cekilince ekler,
+class _MagicPad(_Tool):
+    """Magic Pad: tek aracta Pad ve Pocket (magicpad). Secili kapali sketch ya da duz yuz; ok disari cekilince ekler,
     iceri itilince keser. Gorev paneli hemen acilir."""
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_magicpad.svg"), "MenuText": T("Magic Pad"),
+    def resources(self):
+        return {"Pixmap": "pda_magicpad.svg", "MenuText": T("Magic Pad"),
                 "ToolTip": T("Pad and Pocket in one tool. Pull the arrow out of the solid to add, push it in to cut. "
                              "Up to body stops where the profile first meets the Body; twist and taper. In the Part "
                              "workbench it makes the pulled solid only, like Extrude")}
@@ -175,7 +224,7 @@ class _MagicPad:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        import pda_magicpad
+        from . import magicpad
         sel = Gui.Selection.getSelectionEx()
         prof, subs = None, []
         for so in sel:
@@ -195,33 +244,32 @@ class _MagicPad:
         # Part tezgahinda (ya da profil bir Body'de degilse): Body disinda, Base katisini degistiren Magic Pad
         part = _workbench() == "PartWorkbench" or not in_body
         doc = prof.Document
-        doc.openTransaction(T("Magic Pad"))
-        new = pda_magicpad.make_part(doc, prof, subs) if part else pda_magicpad.make(body, prof, subs)
-        if isinstance(new, str):
-            doc.abortTransaction()
-            App.Console.PrintWarning(T(new) + "\n")
+
+        def build():
+            return magicpad.make_part(doc, prof, subs) if part else magicpad.make(body, prof, subs)
+
+        def finish(new):
+            if not subs and hasattr(prof, "ViewObject") and prof.ViewObject is not None:
+                prof.ViewObject.Visibility = False
+            base = getattr(new, "BaseFeature", None)      # Part: referans kati gizlenmez (degismiyor)
+            if base is not None and "Invalid" not in new.State:
+                base.ViewObject.Visibility = False
+                new.ViewObject.Visibility = True
+
+        new = _create(doc, T("Magic Pad"), build, finish)
+        if new is None:
             return
-        doc.recompute()
-        if not subs and hasattr(prof, "ViewObject") and prof.ViewObject is not None:
-            prof.ViewObject.Visibility = False
-        base = getattr(new, "BaseFeature", None)          # Part: referans kati gizlenmez (degismiyor)
-        if base is not None and "Invalid" not in new.State:
-            base.ViewObject.Visibility = False
-            new.ViewObject.Visibility = True
-        doc.commitTransaction()
         Gui.Selection.clearSelection()
-        import pda_magicpad_gui                            # panelin Cancel'i bu olusturma adimini da geri alir
-        pda_magicpad_gui.fresh = new
-        Gui.ActiveDocument.setEdit(new, 0)
-        pda_magicpad_gui.fresh = None
+        from . import magicpad_gui
+        _open_panel(magicpad_gui, new)
 
 
-class _BodySweep:
-    """Body Sweep: bir alet katisini yol boyunca supur, zarfla bir ya da birden fazla govdeyi kes (pda_bodysweep_feature).
+class _BodySweep(_Tool):
+    """Body Sweep: bir alet katisini yol boyunca supur, zarfla bir ya da birden fazla govdeyi kes (bodysweep_feature).
     Secim sirasi: alet katisi, yol (sketch / kenarlar), kesilecek govdeler; eksikler panelde secilir."""
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_bodysweep.svg"), "MenuText": T("Body Sweep"),
+    def resources(self):
+        return {"Pixmap": "pda_bodysweep.svg", "MenuText": T("Body Sweep"),
                 "ToolTip": T("Sweep a solid tool along a path and cut one or more Bodies with the swept volume. Select "
                              "the tool, the path (edges or a sketch) and the Bodies to cut, in this order")}
 
@@ -229,25 +277,29 @@ class _BodySweep:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        import pda_bodysweep_feature as bf
+        from . import bodysweep_feature as bf
+        missing = bf.missing_packages()
+        if missing:
+            App.Console.PrintWarning(T("Body Sweep needs the Python packages %s. Install them with the Addon "
+                                       "Manager (Pimp My FreeCAD > dependencies) and restart FreeCAD.\n")
+                                     % ", ".join(missing))
+            return
+        # Bos ya da eksik secim gecerli: eksik alet / yol / hedefler panelde secilir.
         tool, path, targets = bf.classify(Gui.Selection.getSelectionEx())
         doc = App.ActiveDocument
-        doc.openTransaction(T("Body Sweep"))
-        new = bf.make(doc, tool, path, targets)
-        doc.recompute()
-        doc.commitTransaction()
+        new = _create(doc, T("Body Sweep"), lambda: bf.make(doc, tool, path, targets))
+        if new is None:
+            return
         Gui.Selection.clearSelection()
-        import pda_bodysweep_gui                           # panelin Cancel'i bu olusturma adimini da geri alir
-        pda_bodysweep_gui.fresh = new
-        Gui.ActiveDocument.setEdit(new, 0)
-        pda_bodysweep_gui.fresh = None
+        from . import bodysweep_gui
+        _open_panel(bodysweep_gui, new)
 
 
-class _Dome:
-    """Dome: secili duz yuzden kenarlarda komsu yuzlere teget kubbe (pda_dome). Gorev paneli hemen acilir."""
+class _Dome(_Tool):
+    """Dome: secili duz yuzden kenarlarda komsu yuzlere teget kubbe (dome). Gorev paneli hemen acilir."""
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_dome.svg"), "MenuText": T("Dome"),
+    def resources(self):
+        return {"Pixmap": "pda_dome.svg", "MenuText": T("Dome"),
                 "ToolTip": T("PartDesign: raise a flat face into a dome that meets its edges tangent to the neighbouring "
                              "faces, filleted edges and vertical walls alike")}
 
@@ -255,7 +307,7 @@ class _Dome:
         return App.ActiveDocument is not None
 
     def Activated(self):
-        import pda_dome
+        from . import dome
         faces = [(so.Object, sub) for so in Gui.Selection.getSelectionEx()
                  for sub in so.SubElementNames if sub.split(".")[-1].startswith("Face")]
         if len(faces) != 1:
@@ -269,45 +321,41 @@ class _Dome:
             App.Console.PrintWarning(T("Dome: select one flat face of a PartDesign Body.\n"))
             return
         doc = obj.Document
-        doc.openTransaction(T("Dome"))
-        new = pda_dome.make(body, obj, sub)
-        if isinstance(new, str):
-            doc.abortTransaction()
-            App.Console.PrintWarning(T(new) + "\n")
+
+        def finish(new):
+            if new.BaseFeature is not None and "Invalid" not in new.State:
+                new.BaseFeature.ViewObject.Visibility = False
+                new.ViewObject.Visibility = True
+
+        new = _create(doc, T("Dome"), lambda: dome.make(body, obj, sub), finish)
+        if new is None:
             return
-        doc.recompute()
-        if new.BaseFeature is not None and "Invalid" not in new.State:
-            new.BaseFeature.ViewObject.Visibility = False
-            new.ViewObject.Visibility = True
-        doc.commitTransaction()
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(new)
-        import pda_dome_gui                                # panelin Cancel'i bu olusturma adimini da geri alir
-        pda_dome_gui.fresh = new
-        Gui.ActiveDocument.setEdit(new, 0)
-        pda_dome_gui.fresh = None
+        from . import dome_gui
+        _open_panel(dome_gui, new)
 
 
 def _edge_profiles(so):
     """Secili kenarlardan profiller: her kapali halka bir profil, (nesne, ["EdgeN", ...]). Kapanmayan kenarlar
     (kare halkanin tek bir kenari gibi) profil olmaz."""
-    import pda_railpipe
+    from . import railpipe
     names = [s for s in so.SubElementNames if s.startswith("Edge")]
     if not names:
         return []
     edges = {n: so.Object.Shape.getElement(n) for n in names}
     return [(so.Object, [n for n, e in edges.items() if any(e.isSame(x) for x in w.Edges)])
-            for w in pda_railpipe.edge_loops(list(edges.values()))]
+            for w in railpipe.edge_loops(list(edges.values()))]
 
 
 def _sketch_inner_loops(so):
     """Sketch'te tiklanan kenarlardan, sketch'in dis teli olmayan kapali halkalar: her biri ayri profil
     (sketch, ["EdgeN", ...]). Dis tele (kareye) ya da tek telli sketch'e tiklamak eskisi gibi butun sketch'tir."""
-    import pda_railpipe
+    from . import railpipe
     loops = _edge_profiles(so)
     if not loops:
         return []
-    outer = pda_railpipe._closed_wire(so.Object.Shape)
+    outer = railpipe._closed_wire(so.Object.Shape)
     if outer is None or len([w for w in so.Object.Shape.Wires if w.isClosed()]) < 2:
         return []
     res = []
@@ -328,21 +376,21 @@ def _workbench():
 
 def own_body(name="RailPipeOwnBody"):
     """Secenek: PartDesign'da her yeni Rail Pipe / Magic Loft kendi Body'sinde (Preferences/Mod/PimpMyPartDesign/...)."""
-    import pda_common
-    return pda_common._param().GetBool(name, False)
+    from . import prefs
+    return prefs.param().GetBool(name, False)
 
 
 def set_own_body(on, name="RailPipeOwnBody"):
-    import pda_common
-    pda_common._param().SetBool(name, bool(on))
+    from . import prefs
+    prefs.param().SetBool(name, bool(on))
 
 
-class _OwnBody:
+class _OwnBody(_ViewCommand):
     """Secenek dugmesi (isaretlenebilir): yeni Rail Pipe'lar PartDesign'da kendi Body'lerinde olussun. Ayni Body'deki
     borular her degisiklikte birlikte yeniden hesaplanmaz, boolean'a girmez (hizli)."""
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_railpipe.svg"), "MenuText": T("Rail Pipe in its own Body"),
+    def resources(self):
+        return {"Pixmap": "pda_railpipe.svg", "MenuText": T("Rail Pipe in its own Body"),
                 "ToolTip": T("PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with "
                              "SubShapeBinders), so pipes don't recompute and fuse together. Fuse the Bodies later "
                              "if you need one solid"),
@@ -361,40 +409,40 @@ MATCAPS = (("", "off", "Matcap off"), ("Clay", "clay", "Clay"), ("Plastic", "pla
 
 
 def _matcap_setting():
-    import pda_common
-    return pda_common._param().GetString("Matcap", "")
+    from . import prefs
+    return prefs.param().GetString("Matcap", "")
 
 
-class _MatcapChoice:
-    """Matcap acilir dugmesinin bir satiri: gorunum turu ya da kapali (pda_matcap)."""
+class _MatcapChoice(_ViewCommand):
+    """Matcap acilir dugmesinin bir satiri: gorunum turu ya da kapali (matcap)."""
 
     def __init__(self, name, icon, text):
         self.name, self.icon, self.text = name, icon, text
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_matcap_%s.svg" % self.icon), "MenuText": T(self.text),
+    def resources(self):
+        return {"Pixmap": "pda_matcap_%s.svg" % self.icon, "MenuText": T(self.text),
                 "ToolTip": T("Show shapes in this look; display only, the document does not change")}
 
     def IsActive(self):
         return True
 
     def Activated(self):
-        import pda_matcap
-        pda_matcap.set_matcap(self.name)
-        if self.name == pda_matcap.DRAFT:
-            pda_matcap.show_panel()
+        from . import matcap
+        matcap.set_matcap(self.name)
+        if self.name == matcap.DRAFT:
+            matcap.show_panel()
 
 
-class _MatcapMenu:
+class _MatcapMenu(_ViewCommand):
     """Arac cubugunda acilir dugme: son secilen gorunumu gosterir."""
 
     def GetCommands(self):
-        return tuple("PDA_Matcap_" + m[1] for m in MATCAPS)
+        return tuple(PREFIX + "Matcap_" + m[1] for m in MATCAPS)
 
     def GetDefaultCommand(self):
         return next((i for i, m in enumerate(MATCAPS) if m[0] == _matcap_setting()), 0)
 
-    def GetResources(self):
+    def resources(self):
         return {"MenuText": T("Matcap"), "DropDownMenu": True, "Exclusive": False,
                 "ToolTip": T("Matcap, zebra or draft view of Part and PartDesign shapes: choose one or turn it off")}
 
@@ -402,31 +450,31 @@ class _MatcapMenu:
         return True
 
 
-class _MatcapLights:
+class _MatcapLights(_ViewCommand):
     """Secenek dugmesi (isaretlenebilir): matcap FreeCAD'in isik ayarlarini (headlight, backlight, fill light) kullansin."""
 
-    def GetResources(self):
-        import pda_common
-        return {"Pixmap": os.path.join(ICONS, "pda_matcap_lights.svg"), "MenuText": T("Matcap with FreeCAD lights"),
+    def resources(self):
+        from . import prefs
+        return {"Pixmap": "pda_matcap_lights.svg", "MenuText": T("Matcap with FreeCAD lights"),
                 "ToolTip": T("Light the matcap with FreeCAD's headlight, backlight and fill light (Preferences > Display > "
                              "3D View). Off: the matcap's own studio light. Zebra, Metal and Draft are not affected"),
-                "Checkable": pda_common._param().GetBool("MatcapFreeCADLights", False)}
+                "Checkable": prefs.param().GetBool("MatcapFreeCADLights", False)}
 
     def IsActive(self):
         return True
 
     def Activated(self, checked=None):
-        import pda_common
-        import pda_matcap
-        on = bool(checked) if checked is not None else not pda_common._param().GetBool("MatcapFreeCADLights", False)
-        pda_matcap.set_fc_lights(on)
+        from . import prefs
+        from . import matcap
+        on = bool(checked) if checked is not None else not prefs.param().GetBool("MatcapFreeCADLights", False)
+        matcap.set_fc_lights(on)
 
 
-class _StepCheck:
-    """STEP kontrolu: secili kati disa aktarmaya uygun mu (pda_stepcheck). Sekle dokunmaz."""
+class _StepCheck(_ViewCommand):
+    """STEP kontrolu: secili kati disa aktarmaya uygun mu (stepcheck). Sekle dokunmaz."""
 
-    def GetResources(self):
-        return {"Pixmap": os.path.join(ICONS, "pda_stepcheck.svg"), "MenuText": T("STEP check"),
+    def resources(self):
+        return {"Pixmap": "pda_stepcheck.svg", "MenuText": T("STEP check"),
                 "ToolTip": T("Check the selected shapes for STEP export: valid, closed, tolerances, and what comes back "
                              "after a test export. The shapes do not change")}
 
@@ -438,23 +486,76 @@ class _StepCheck:
         if not objs:
             App.Console.PrintWarning(T("STEP check: select a shape first.\n"))
             return
-        import pda_stepcheck
-        pda_stepcheck.show(objs)
+        from . import stepcheck
+        stepcheck.show(objs)
 
 
-COMMANDS = ["PDA_MagicPad", "PDA_RailPipe", "PDA_RailGroove", "PDA_MagicLoft", "PDA_MagicLoftCut", "PDA_Dome", "PDA_BodySweep"]
-OPTIONS = ["PDA_RailPipeOwnBody", "PDA_Matcap", "PDA_MatcapLights", "PDA_StepCheck"]
+class _Relink:
+    """Menu komutu: bu eklentinin nesnelerine benzeyen ama ona bagli olmayan nesneleri (eski surumle ya da SubD Modeler'in
+    Rail Pipe'iyla yapilmis) listeler ve kullanici onaylarsa, tek bir geri alma adiminda bu eklentiye baglar.
+    Belge acilirken kendiliginden hicbir sey yapilmaz."""
 
-Gui.addCommand("PDA_RailPipe", _RailPipe(False))
-Gui.addCommand("PDA_RailGroove", _RailPipe(True))
-Gui.addCommand("PDA_MagicLoft", _MagicLoft(False))
-Gui.addCommand("PDA_MagicLoftCut", _MagicLoft(True))
-Gui.addCommand("PDA_Dome", _Dome())
-Gui.addCommand("PDA_BodySweep", _BodySweep())
-Gui.addCommand("PDA_MagicPad", _MagicPad())
-Gui.addCommand("PDA_RailPipeOwnBody", _OwnBody())
-for _m in MATCAPS:
-    Gui.addCommand("PDA_Matcap_" + _m[1], _MatcapChoice(*_m))
-Gui.addCommand("PDA_Matcap", _MatcapMenu())
-Gui.addCommand("PDA_MatcapLights", _MatcapLights())
-Gui.addCommand("PDA_StepCheck", _StepCheck())
+    def GetResources(self):
+        return {"MenuText": T("Relink objects to Pimp My FreeCAD..."), "CmdType": TOOL_TYPE,
+                "ToolTip": T("Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an "
+                             "older version, or with SubD Modeler's Rail Pipe) and link them after you confirm")}
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        from . import relink
+        relink.run(App.ActiveDocument)
+
+
+class _CoreToolbars:
+    """Secenek: araclar PartDesign ve Part arac cubuklarinda da gorunsun (varsayilan acik). Workbench degisince gecerli."""
+
+    def GetResources(self):
+        from . import prefs
+        return {"MenuText": T("Show the tools in the PartDesign and Part toolbars"), "CmdType": VIEW_TYPE,
+                "ToolTip": T("Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. "
+                             "Takes effect after switching workbenches"),
+                "Checkable": prefs.param().GetBool(CORE_TOOLBARS, True)}
+
+    def IsActive(self):
+        return True
+
+    def Activated(self, checked=None):
+        from . import prefs
+        on = bool(checked) if checked is not None else not prefs.param().GetBool(CORE_TOOLBARS, True)
+        prefs.param().SetBool(CORE_TOOLBARS, on)
+
+
+CORE_TOOLBARS = "CoreToolbars"         # tercih: araclar PartDesign / Part arac cubuklarina da eklensin
+
+COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep")]
+OPTIONS = [PREFIX + n for n in ("RailPipeOwnBody", "Matcap", "MatcapLights", "StepCheck")]
+MENU_ONLY = [PREFIX + "Relink", PREFIX + "CoreToolbars"]
+PART_TOOLS = [PREFIX + n for n in ("MagicPad", "RailPipe", "MagicLoft", "BodySweep", "Matcap", "MatcapLights",
+                                   "StepCheck")]   # Part workbench'te: Body disinda kendi basina kati yapanlar
+
+_registered = False
+
+
+def register():
+    """Komutlari FreeCAD'e bir kez kaydeder (workbench Initialize'da ya da arac cubugu eklenirken)."""
+    global _registered
+    if _registered:
+        return
+    _registered = True
+    Gui.addCommand(PREFIX + "RailPipe", _RailPipe(False))
+    Gui.addCommand(PREFIX + "RailGroove", _RailPipe(True))
+    Gui.addCommand(PREFIX + "MagicLoft", _MagicLoft(False))
+    Gui.addCommand(PREFIX + "MagicLoftCut", _MagicLoft(True))
+    Gui.addCommand(PREFIX + "Dome", _Dome())
+    Gui.addCommand(PREFIX + "BodySweep", _BodySweep())
+    Gui.addCommand(PREFIX + "MagicPad", _MagicPad())
+    Gui.addCommand(PREFIX + "RailPipeOwnBody", _OwnBody())
+    for m in MATCAPS:
+        Gui.addCommand(PREFIX + "Matcap_" + m[1], _MatcapChoice(*m))
+    Gui.addCommand(PREFIX + "Matcap", _MatcapMenu())
+    Gui.addCommand(PREFIX + "MatcapLights", _MatcapLights())
+    Gui.addCommand(PREFIX + "StepCheck", _StepCheck())
+    Gui.addCommand(PREFIX + "Relink", _Relink())
+    Gui.addCommand(PREFIX + "CoreToolbars", _CoreToolbars())

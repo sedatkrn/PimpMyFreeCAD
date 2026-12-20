@@ -1,6 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (not released yet)
+
+### Add-on structure (FreeCAD Addon Index review)
+
+- **Modern namespaced layout.** The code moved from the flat `pda_*.py` modules, `Init.py` and `InitGui.py` to the
+  package `freecad/PimpMyFreeCAD/` (`init_gui.py` is the GUI entry point, icons are in `resources/icons`). Documents
+  saved with earlier versions still open: the small `pda_*.py` modules at the top of the repository point the old
+  module names to the new package, and the objects are saved with the new module path from then on. Installing the
+  add-on through a symlink or junction in the Mod folder works again for documents saved with this version.
+- **Nothing runs when a document is opened or activated.** The automatic repair that re-linked objects by their
+  property names is gone (it could take over objects of other add-ons with the same property names, and it marked
+  documents as modified on opening). It is replaced by the menu command **Relink objects to Pimp My FreeCAD...**: it
+  lists the objects that look like this add-on's objects but are not linked to it (for example old documents opened
+  through a symlinked install, or Rail Pipes made with SubD Modeler) and links them only after you confirm, as one
+  undo step.
+- **Lighter start-up.** No tool module (numpy, geometry code) is imported at start-up or in console sessions; the
+  commands are registered when the workbench or the PartDesign / Part toolbars first need them, and no document
+  observer stays installed (the last matcap look is restored once, on the first document).
+- **Command names start with `PimpMyFreeCAD_`** (were `PDA_`). Custom toolbars or keyboard shortcuts made with the old
+  names have to be set again.
+- **Undo.** Every tool creates its object in one undo step that is rolled back completely if the tool fails, with no
+  half-built objects left in the document. Hiding the used sketches and the previous feature is part of that step, so
+  undoing a Rail Pipe shows its sketch again. Display and option commands (Matcap, STEP check, options) work while a
+  task panel is open.
+- **New option:** *Show the tools in the PartDesign and Part toolbars* (menu Pimp My FreeCAD; on by default).
+- **Dependencies.** scipy and shapely are optional now (only Body Sweep uses them); Body Sweep says which package is
+  missing instead of failing. `package.xml`: name `PimpMyFreeCAD`, raw README link, `pythonmin`.
+- The ray-traced Body Sweep worker no longer changes `sys.path` and closes its files.
 
 ### Magic Pad
 

@@ -40,7 +40,7 @@ def _chain_points(edges, step=0.25):
 
 def frames_for(pts, orient="path", ups=None, twist_deg=0.0):
     """Yol noktalari icin cerceveler: s, teget, yukari (burulmasiz), burulmali yukari."""
-    import pda_bodysweep as bs
+    from . import bodysweep as bs
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     tg = np.gradient(pts, s, axis=0)
     tg /= np.linalg.norm(tg, axis=1, keepdims=True)
@@ -60,7 +60,7 @@ class Motion(object):
     """Uzatilmis yol uzerinde konum / cerceve. s=0 asil yolun basi, s=L sonu; uzantilarda teget sabit."""
 
     def __init__(self, edges, orient, twist_deg, ext, support=None, start_hint=None):
-        import pda_bodysweep as bs
+        from . import bodysweep as bs
         mid = _chain_points(edges)
         if start_hint is not None and np.linalg.norm(mid[-1] - start_hint) < np.linalg.norm(mid[0] - start_hint):
             mid = mid[::-1].copy()                         # yol aletin yanindaki ucundan baslar (kesin yontem gibi)

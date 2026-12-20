@@ -12,8 +12,8 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-import pda_bodysweep_feature as bf
-from pda_i18n import T
+from . import bodysweep_feature as bf
+from .i18n import T
 
 _panel = None
 fresh = None                                               # komutun yeni olusturdugu nesne: Cancel onu da geri alir
@@ -342,9 +342,9 @@ class Panel(object):
 
     # --- bitis ---
     def getStandardButtons(self):
-        import pda_common
+        from . import common
         B = QtWidgets.QDialogButtonBox
-        return pda_common.btn_flags(B.Ok, B.Cancel)
+        return common.btn_flags(B.Ok, B.Cancel)
 
     def accept(self):
         if self.job is not None:                           # hesap suruyor: bitince kapanir

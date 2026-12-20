@@ -26,7 +26,7 @@ Usage in FreeCAD
 ----------------
 Select: tool solid, path (edges / wire / sketch), then any solids to cut. Then:
 
-    import pda_bodysweep_raytraced as rbs, importlib; importlib.reload(rbs)
+    import importlib; from freecad.PimpMyFreeCAD import bodysweep_raytraced as rbs; importlib.reload(rbs)
     rbs.run_selection(twist_deg=0, mode="rmf", clearance=0.0)
 
 The tool must sit at the start of the path as it should start the sweep.
