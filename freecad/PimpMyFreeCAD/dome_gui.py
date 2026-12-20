@@ -8,7 +8,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from pda_i18n import T
+from .i18n import T
 
 _panel = None
 fresh = None                                               # komutun yeni olusturdugu nesne: Cancel onu da geri alir
@@ -105,9 +105,9 @@ class Panel(object):
         self.status.setText("\n".join(lines))
 
     def getStandardButtons(self):
-        import pda_common
+        from . import common
         B = QtWidgets.QDialogButtonBox
-        return pda_common.btn_flags(B.Ok, B.Apply, B.Cancel)
+        return common.btn_flags(B.Ok, B.Apply, B.Cancel)
 
     def accept(self):
         self.apply()

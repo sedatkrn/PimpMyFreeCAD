@@ -177,7 +177,7 @@ class Sweep:
     def section(self, s):
         c = getattr(self, "cancel", None)
         if c is not None and c.is_set():                 # Body Sweep paneli: Iptal
-            from pda_bodysweep import Cancelled
+            from .bodysweep import Cancelled
             raise Cancelled()
         P, M = self.frame(s)
         t, y, a = M[:, 0], M[:, 1], M[:, 2]

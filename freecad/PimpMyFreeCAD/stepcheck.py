@@ -7,7 +7,7 @@ import tempfile
 
 import Part
 
-from pda_i18n import T
+from .i18n import T
 
 OK, INFO, WARNING, ERROR = "ok", "info", "warning", "error"
 TOL_WARN, TOL_ERROR = 0.01, 0.1

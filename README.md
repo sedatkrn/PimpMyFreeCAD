@@ -205,6 +205,12 @@ temporary STEP file is deleted. A strict-check warning can appear on a sound sol
 - Linux: `~/.local/share/FreeCAD/<version>/Mod/PimpMyFreeCAD`
 - macOS: `~/Library/Application Support/FreeCAD/<version>/Mod/PimpMyFreeCAD`
 
+**Upgrading from 0.5.x:** documents made with earlier versions open as before and are saved in the new format. The
+command names now start with `PimpMyFreeCAD_`, so custom toolbars or shortcuts made with the old `PDA_` names have to
+be set again. If objects of an old document open without their shape (for example when the add-on folder is a
+symlink), use *Pimp My FreeCAD → Relink objects to Pimp My FreeCAD...*: it lists them and links them after you
+confirm.
+
 ## Language
 
 English by default, **Turkish** built in. `auto` (the default) follows FreeCAD's language; set

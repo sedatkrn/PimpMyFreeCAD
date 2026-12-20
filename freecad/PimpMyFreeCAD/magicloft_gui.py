@@ -17,9 +17,9 @@ import FreeCADGui as Gui
 from pivy import coin
 from PySide import QtCore, QtGui, QtWidgets
 
-import pda_common as sm
-import pda_magicloft as ml
-from pda_i18n import T
+from . import common as sm
+from . import magicloft as ml
+from .i18n import T
 
 V = App.Vector
 _editor = None
@@ -781,7 +781,7 @@ class Editor(object):
             self.mirror_off()
 
     def _cable(self, data, j, k, d):
-        """Kablo: noktanin kesit araligindaki dugumler pda_common.rail_cable ile; kesitler sabit."""
+        """Kablo: noktanin kesit araligindaki dugumler common.rail_cable ile; kesitler sabit."""
         sk = self.skin
         v = data[j][k][0]
         a = max(x for x in sk.vn if x <= v)
@@ -1031,7 +1031,7 @@ class Panel(object):
         grid.addWidget(self.mirror, 6, 0, 1, 2)
         lay.addWidget(g)
         # secenekler
-        import pda_commands
+        from . import commands
         g = QtWidgets.QGroupBox(T("Options"))
         grid = QtWidgets.QGridLayout(g)
         prev = QtWidgets.QCheckBox(T("Show preview"))
@@ -1058,8 +1058,8 @@ class Panel(object):
         self.smooth = smooth
         grid.addWidget(smooth, 2, 1)
         own = QtWidgets.QCheckBox(T("New Magic Lofts in their own Body"))
-        own.setChecked(pda_commands.own_body("MagicLoftOwnBody"))
-        own.toggled.connect(lambda on: pda_commands.set_own_body(on, "MagicLoftOwnBody"))
+        own.setChecked(commands.own_body("MagicLoftOwnBody"))
+        own.toggled.connect(lambda on: commands.set_own_body(on, "MagicLoftOwnBody"))
         grid.addWidget(own, 3, 0, 1, 2)
         lay.addWidget(g)
         lay.addStretch()

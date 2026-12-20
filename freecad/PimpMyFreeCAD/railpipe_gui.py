@@ -6,7 +6,7 @@
 # Secili noktada modelleyicinin Tasi gizmosu (oklar: eksen, kareler: duzlem, kup: ekran duzlemi); noktanin kendisi
 # de surukulenebilir (ekran duzleminde). Duzenlerken boru hafif bir ag olarak cizilir (OCCT yok); gercek boru
 # OK'e basinca hesaplanir. Gorev paneli: secili noktanin X / Y / Z'si, nokta ekle / sil, Move
-# neighbors (modelleyicideki kablo davranisi, pda_common.rail_cable) ve Elasticity, Tension, EndScale, Reversed.
+# neighbors (modelleyicideki kablo davranisi, common.rail_cable) ve Elasticity, Tension, EndScale, Reversed.
 # OK degisiklikleri tek geri alma adimi olarak birakir, Cancel geri alir.
 import numpy as np
 
@@ -15,9 +15,9 @@ import FreeCADGui as Gui
 from pivy import coin
 from PySide import QtCore, QtWidgets
 
-import pda_common as sm
-import pda_railpipe as rp
-from pda_i18n import T
+from . import common as sm
+from . import railpipe as rp
+from .i18n import T
 
 V = App.Vector
 _editor = None
@@ -65,7 +65,7 @@ def _set(coord, node, P, points=True):
 
 class Editor(object):
     def __init__(self, obj):
-        import pda_common
+        from . import common
         rp._guide_props(obj)                               # eski nesnelerde SmoothGuide / EndAngle yoksa ekle
         self.obj, self.doc = obj, obj.Document
         self.view = Gui.ActiveDocument.ActiveView
@@ -90,11 +90,11 @@ class Editor(object):
                   _points((0.98, 0.80, 0.15), 10, self.m_coord, self.m_pts),
                   _points((1.0, 0.30, 0.0), 14, self.s_coord, self.s_pts)):
             self.root.addChild(n)
-        self.parent = pda_common._scene_parent(self.view)
+        self.parent = common._scene_parent(self.view)
         self.parent.addChild(self.root)
         self.prof = rp.edit_profiles(obj)                  # profiller bir kez okunur (her adimda pahaliydi)
         self._tube_nodes()
-        self.gizmo = pda_common.MoveGizmo(self.view)     # FcSubDModelerWB'deki Tasi gizmosu: oklar, duzlemler, kup
+        self.gizmo = common.MoveGizmo(self.view)     # FcSubDModelerWB'deki Tasi gizmosu: oklar, duzlemler, kup
         self.parent.addChild(self.gizmo.root)
         self.zoom = QtCore.QTimer()                        # yakinlastirinca gizmo ekranda ayni boyda kalsin
         self.zoom.timeout.connect(self.gizmo.update_scale)
@@ -316,7 +316,7 @@ class Editor(object):
     def measure(self, pos):
         """Surukleme turune gore olcum (dunya): ok -> eksen parametresi, duzlem karesi -> duzlemdeki nokta, kup /
         noktanin kendisi -> bakisa dik duzlemdeki nokta (modelleyicideki drag_measure gibi)."""
-        import pda_common as sm
+        from . import common as sm
         g = self.drag
         kind, i = g["key"]
         o, d = sm._ray(self.view, pos)
@@ -332,7 +332,7 @@ class Editor(object):
         self.panel.sync()
 
     def on_move(self, cb):
-        import pda_common as sm
+        from . import common as sm
         g = self.drag
         pos = cb.getEvent().getPosition().getValue()
         if g is None:
@@ -355,10 +355,10 @@ class Editor(object):
         pts = [V(p) for p in g["pts"]]
         j = g["j"]
         if self.cable:
-            import pda_common
+            from . import common
             N = np.array([tuple(p) for p in g["N"]], float)
             tb = None if g["tb"] is None else np.array(tuple(g["tb"]), float)
-            X = pda_common.rail_cable(N, j, np.array(tuple(d), float), not self.free_end(), self.elastic,
+            X = common.rail_cable(N, j, np.array(tuple(d), float), not self.free_end(), self.elastic,
                                         np.array(tuple(g["ta"]), float), tb)
             pts = [V(*X[k + 1]) for k in range(len(pts))]
         else:
@@ -557,15 +557,15 @@ class Panel(object):
         self.rev.toggled.connect(lambda on: self.ed.set_prop("Reversed", bool(on)))
         grid.addWidget(self.rev, 7, 0, 1, 2)
         lay.addWidget(g)
-        import pda_commands                                # secenek: sonraki Rail Pipe'lar (bu boruyu degistirmez)
+        from . import commands                                # secenek: sonraki Rail Pipe'lar (bu boruyu degistirmez)
         g = QtWidgets.QGroupBox(T("Options"))
         grid = QtWidgets.QGridLayout(g)
         own = QtWidgets.QCheckBox(T("New Rail Pipes in their own Body"))
         own.setToolTip(T("PartDesign: each new Rail Pipe gets its own Body, so pipes don't recompute and fuse "
                          "together (faster). Applies to the next pipe; in the Part workbench pipes are always "
                          "separate solids"))
-        own.setChecked(pda_commands.own_body())
-        own.toggled.connect(pda_commands.set_own_body)
+        own.setChecked(commands.own_body())
+        own.toggled.connect(commands.set_own_body)
         grid.addWidget(own, 0, 0, 1, 2)
         o = ed.obj                                         # bu boru: ici bos (Shell) ve et kalinligi
         pipe = o.TypeId != "PartDesign::FeatureSubtractivePython" and "Shell" in o.PropertiesList
@@ -613,9 +613,9 @@ class Panel(object):
                 b.blockSignals(False)
 
     def getStandardButtons(self):
-        import pda_common
+        from . import common
         B = QtWidgets.QDialogButtonBox
-        return pda_common.btn_flags(B.Ok, B.Cancel)
+        return common.btn_flags(B.Ok, B.Cancel)
 
     def accept(self):
         self.ed.finish(True)

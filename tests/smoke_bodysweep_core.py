@@ -3,7 +3,7 @@ Run from the repo root:  python3 tests/smoke_bodysweep_core.py   (needs numpy, s
 import os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import pda_bodysweep_sections as es
+from freecad.PimpMyFreeCAD import bodysweep_sections as es
 # arc path in XY, box tool 10x6x4 centred on path start
 th = np.linspace(0, np.pi/2, 400); R = 60.0
 pts = np.c_[R*np.sin(th), R*(1-np.cos(th)), np.zeros_like(th)]

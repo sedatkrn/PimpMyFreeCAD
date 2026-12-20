@@ -10,12 +10,7 @@ import FreeCAD as App
 from pivy import coin
 from PySide import QtCore, QtWidgets
 
-PARAM = "User parameter:BaseApp/Preferences/Mod/PimpMyPartDesign"
-
-
-def _param():
-    """Eklenti ayarlari (FreeCAD parametreleri)."""
-    return App.ParamGet(PARAM)
+from .prefs import PARAM, param as _param  # noqa: F401  (eski adlar: diger moduller common._param kullanir)
 
 
 def btn_flags(*buttons):

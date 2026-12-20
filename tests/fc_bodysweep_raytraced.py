@@ -32,7 +32,7 @@ _here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() el
 _root = os.path.abspath(os.path.join(_here, ".."))
 if _root not in sys.path:
     sys.path.insert(0, _root)
-import pda_bodysweep_raytraced as rbs
+from freecad.PimpMyFreeCAD import bodysweep_raytraced as rbs
 importlib.reload(rbs)
 
 

@@ -7,7 +7,7 @@ The swept envelope is built directly (exact sections perpendicular to the path -
 strip faces), not as a boolean of many tool copies. In FreeCAD select, in this order: tool solid, guide
 (edges / wire / sketch), target solid, [optional] support face (the tool stays normal to it), then:
 
-    import pda_bodysweep; pda_bodysweep.run_selection()
+    from freecad.PimpMyFreeCAD import bodysweep; bodysweep.run_selection()
 
 Needs numpy, scipy and shapely. Every step is logged to <temp>/pda_bodysweep_log.txt (LOG_FILE).
 """
@@ -147,8 +147,8 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
     works on vertical and 3D paths) - a support face overrides both.
     progress(text): called with every log line; cancel: threading.Event, stops the run (out["error"] = "cancelled").
     Without a target the result is the swept solid itself."""
-    import pda_bodysweep_sections as es
-    import pda_bodysweep_brep as bb
+    from . import bodysweep_sections as es
+    from . import bodysweep_brep as bb
     log = []; builtins._bslog = log
     logf = open(LOG_FILE, "w")
     T0 = time.time()

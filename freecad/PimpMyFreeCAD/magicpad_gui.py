@@ -13,9 +13,9 @@ import Part
 from pivy import coin
 from PySide import QtCore, QtWidgets
 
-import pda_common as sm
-import pda_magicpad as mp
-from pda_i18n import T
+from . import common as sm
+from . import magicpad as mp
+from .i18n import T
 
 V = App.Vector
 _editor = None
