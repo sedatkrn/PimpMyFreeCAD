@@ -34,6 +34,14 @@
   Turkish, the tools now speak **German, French, Spanish, Russian, Serbian (Latin) and Japanese**. The add-on's own
   `Language` setting is gone: the language follows *Preferences → General → Language*. Fixed a Turkish message that
   showed the guide number, the profile number and the distance in the wrong places.
+- **Smaller download, cleaner code.** The README pictures and the SDF prototype scripts moved to the `extras` branch,
+  so the Addon Manager no longer downloads about 2.5 MB of files the add-on does not use. Body Sweep keeps its debug
+  log in module variables instead of Python's `builtins`, and writes its log file to FreeCAD's per-user cache folder
+  instead of a fixed name in the shared temp folder.
+- **Tests and CI.** `pyproject.toml` with ruff and bandit settings; a GitHub Actions workflow runs ruff, bandit, the
+  translation check, the Body Sweep core test and a headless FreeCAD test (opening a 0.5.x document, building every
+  tool, rolling back a failed tool, Relink).
+- **Licenses.** `LICENSE-Code` and `LICENSE-Assets` (both MIT, as before).
 - **Sketches are hidden however they were picked.** Magic Pad and Magic Loft left the sketch visible when it was picked
   by clicking inside it in the 3D view.
 - **The tools are added to the PartDesign and Part toolbars only if you choose so.** The first time you open the Pimp

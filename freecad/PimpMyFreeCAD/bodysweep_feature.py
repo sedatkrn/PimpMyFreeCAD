@@ -138,7 +138,7 @@ def inputs(obj):
         return edges
     sup = support_face(obj)
     p = params(obj)
-    h = hashlib.md5()
+    h = _input_hash()
     for s in [tool] + edges + ([sup] if sup is not None else []):
         h.update(_geo_key(s).encode())
     h.update(repr(sorted(p.items())).encode())
@@ -182,7 +182,9 @@ def _freecadcmd():
 def compute_raytraced(tool, edges, p, cancel=None, progress=None, timeout=900):
     """EXPERIMENTAL ray-traced sweep, in a separate freecadcmd process (a long OCC call cannot freeze the GUI, can be
     cancelled and killed). Tries shadow caps, then fused ends, then a coarse sweep. Solid or error text."""
-    import json, shutil, subprocess, tempfile, time
+    import json, shutil, tempfile, time
+    # subprocess: runs FreeCAD's own freecadcmd on the worker script next to this file, argument list, no shell
+    import subprocess  # nosec B404
     exe = _freecadcmd()
     if exe is None:
         return translate("PimpMyFreeCAD", "Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python")
@@ -195,7 +197,8 @@ def compute_raytraced(tool, edges, p, cancel=None, progress=None, timeout=900):
                        "mode": "rmf" if p.get("orient") == "path" else "zup"}, f)
         worker = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bodysweep_rt_worker.py")
         env = dict(os.environ, PDA_RT_WORK=work)
-        proc = subprocess.Popen([exe, worker], env=env, cwd=work, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc = subprocess.Popen([exe, worker], env=env, cwd=work,  # nosec B603
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         t0 = time.time()
         while proc.poll() is None:
             if cancel is not None and cancel.is_set():
@@ -498,6 +501,15 @@ def missing_packages():
     """Body Sweep'in ihtiyac duydugu ama kurulu olmayan Python paketleri (ice aktarmadan bakar)."""
     import importlib.util
     return [n for n in OPTIONAL_PACKAGES if importlib.util.find_spec(n) is None]
+
+
+def _input_hash():
+    """Girdi anahtari icin hash (degisiklik tespiti, guvenlik amacli degil). MD5 korunur: kayitli belgelerdeki InputKey
+    degerleri ayni kalir, eski Body Sweep'ler bosuna yeniden hesaplanmaz."""
+    try:
+        return hashlib.md5(usedforsecurity=False)
+    except TypeError:                                      # Python < 3.9
+        return hashlib.md5()  # nosec B324
 
 
 def make(doc, tool=None, path=None, targets=None):

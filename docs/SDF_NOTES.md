@@ -1,6 +1,7 @@
 # Body Sweep — SDF coarse method (last-resort tier): notes
 
-Status: prototype (BodySweepProto), not yet wired into the add-on.
+Status: prototype (BodySweepProto), not yet wired into the add-on. The prototype scripts are on the `extras` branch, in `prototypes/sdf/`
+(https://github.com/sedatkrn/PimpMyFreeCAD/tree/extras/prototypes/sdf).
 
 ## Pipeline
 1. Signed distance field (SDF) of the tool swept along the path (RMF frames; exact B-rep tool distance; min over path copies).

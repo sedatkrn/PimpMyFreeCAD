@@ -347,7 +347,6 @@ def guide_smooth(N, ta, tb=None, ext_a=0.0, ext_b=0.0, tension=0.0):
     prm = [0.0]
     for i in range(len(Q) - 1):
         prm.append(prm[-1] + (Q[i + 1] - Q[i]).Length)
-    flags = [True] + [False] * (len(Q) - 2) + [tb is not None]
 
     def fit(P, par):
         k = len(P)
@@ -379,7 +378,6 @@ def guide_bspline(N, ta, tb=None, ext_a=0.0, ext_b=0.0):
     ustunden gecmez (kontrol cokgeninin icinde kalir: 'gobek', asma ya da dongu yapmaz, C2). Egri A'nin merkezinden
     (ext_a > 0: A'nin gerisinden) baslar, ta yonunde cikar; serbest uc N[-1]'de son kirisin yonunde biter, B yuzunde
     tb yonunde girip B'nin otesinde (ext_b) biter. Ilk / son kontrol bacagi uzunlugu ilk / son kirisin 1/3'u."""
-    n = len(N)
     d0 = (N[1] - N[0]).Length
     dl = (N[-1] - N[-2]).Length
     P = [N[0] - ta * ext_a if ext_a > 0 else V(N[0]), N[0] + ta * (d0 / 3.0)]

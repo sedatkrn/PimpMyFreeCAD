@@ -28,6 +28,10 @@ N_RAYS = 128
 MAX_FACETS = 4.0e6          # butun kopyalarin toplam ucgen sayisi ust siniri
 
 
+
+LAST_DATA = None        # son hizli yontemin kesit halkalari (konsoldan incelemek icin)
+LAST_LOG = []           # son hizli yontemin gunlugu
+
 class Cancelled(Exception):
     pass
 
@@ -274,8 +278,8 @@ def run(tool, edges, support=None, orient="path", twist_deg=0.0, sec_tol=0.02, f
                 G.append(ring)
                 Vv.append(sv)
         step("hizli yontem: kati kuruluyor (%d kesit)" % len(G))
-        import builtins
-        builtins._bsfastdata = (np.array(G), np.array(Vv))      # inceleme icin
+        global LAST_DATA
+        LAST_DATA = (np.array(G), np.array(Vv))                 # inceleme icin (eskiden builtins._bsfastdata)
         sol, (nu, mv, err) = _loft(np.array(G), np.array(Vv), tol=max(0.1, fit_tol))
         step("hizli yontem bitti: gecerli %s, yuzey %d x %d kontrol noktasi, halkalara en buyuk sapma %.3f mm"
              % (sol.isValid(), nu, mv, err))
@@ -287,5 +291,5 @@ def run(tool, edges, support=None, orient="path", twist_deg=0.0, sec_tol=0.02, f
         log.append("HATA " + traceback.format_exc()[-1200:])
         return str(e) or e.__class__.__name__
     finally:
-        import builtins
-        builtins._bsfastlog = log
+        global LAST_LOG
+        LAST_LOG = log                                          # inceleme icin (eskiden builtins._bsfastlog)

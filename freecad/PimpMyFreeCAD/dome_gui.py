@@ -4,7 +4,6 @@
 # Degisiklikler Apply (ya da OK) ile uygulanir: her sayi girisinde yeniden hesap buyuk govdelerde sistemi yoruyordu.
 # Ayri onizleme yok, uygulanan kati gorunur. OK degisiklikleri tek geri alma adimi olarak birakir, Cancel geri alir;
 # yeni nesneyi de siler.
-import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
