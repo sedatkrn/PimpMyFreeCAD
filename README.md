@@ -217,8 +217,9 @@ confirm.
 
 ## Language
 
-English by default, **Turkish** built in. `auto` (the default) follows FreeCAD's language; set
-`Preferences/Mod/PimpMyPartDesign/Language` to `en` or `tr` to force one.
+The tools follow FreeCAD's language (*Preferences → General → Language*): English, **Turkish, German, French,
+Spanish, Russian, Serbian (Latin) and Japanese**. Translations are welcome: see
+[freecad/PimpMyFreeCAD/resources/translations](freecad/PimpMyFreeCAD/resources/translations/README.md).
 
 ## For developers
 

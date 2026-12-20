@@ -28,6 +28,12 @@
   Cancel; before, it undid the panel's changes but left the panel open and no longer recording. Magic Loft keeps its
   own step-by-step undo in the panel. Display and option commands (Matcap, STEP check, options) work while a task panel
   is open.
+- **Translations through FreeCAD's own system, and six new languages.** The texts are Qt translations
+  (`resources/translations/*.ts` / `.qm`) loaded with FreeCAD's language, so translators can work with Qt Linguist and
+  the usual FreeCAD workflow; command names in menus and toolbars are translated like FreeCAD's own commands. Besides
+  Turkish, the tools now speak **German, French, Spanish, Russian, Serbian (Latin) and Japanese**. The add-on's own
+  `Language` setting is gone: the language follows *Preferences → General → Language*. Fixed a Turkish message that
+  showed the guide number, the profile number and the distance in the wrong places.
 - **Sketches are hidden however they were picked.** Magic Pad and Magic Loft left the sketch visible when it was picked
   by clicking inside it in the 3D view.
 - **The tools are added to the PartDesign and Part toolbars only if you choose so.** The first time you open the Pimp

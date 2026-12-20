@@ -17,7 +17,7 @@ import FreeCAD as App
 import Part
 
 from . import railpipe as rp
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 V = App.Vector
@@ -88,7 +88,7 @@ def read_profile(o, subs, glob):
     if subs and subs[0].startswith("Edge"):
         loops = rp.edge_loops([sh.getElement(s) for s in subs])
         if len(loops) != 1:
-            return "Rail Pipe: the selected edges must form one closed loop"
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the selected edges must form one closed loop")
         res = rp._edge_profile(sh, subs)
         return _nonplanar(loops[0]) if isinstance(res, str) else res
     res = rp.profile((o, subs), glob)
@@ -331,7 +331,7 @@ def read_rails(items, glob):
         for chain in Part.sortEdges(edges):
             w = Part.Wire(chain)
             if w.isClosed():
-                return "Magic Loft: a guide must be an open curve (%s)" % o.Label
+                return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Loft: a guide must be an open curve (%s)") % o.Label
             rails.append(Rail(w))
     return rails
 
@@ -347,7 +347,7 @@ class Skin(object):
         c = [s.c for s in secs]
         L = np.concatenate([[0.0], np.cumsum([np.linalg.norm(c[i + 1] - c[i]) for i in range(len(c) - 1)])])
         if L[-1] < 1e-9:
-            raise ValueError("Magic Loft: the profiles are on top of each other")
+            raise ValueError(QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Loft: the profiles are on top of each other"))
         self.L = float(L[-1])
         self.vn = L / L[-1]
         self.t0, self.t1 = t0, t1                          # None, sabit yon (3) ya da "tan": kesitin tan tablosu
@@ -406,7 +406,7 @@ class Skin(object):
             for i, sec in enumerate(self.secs):
                 d, pts, _ = r.wire.distToShape(sec.wire)
                 if d > TOUCH_TOL:
-                    return T("Magic Loft: guide %d is %.3f mm away from profile %d") % (j + 1, d, i + 1)
+                    return translate("PimpMyFreeCAD", "Magic Loft: guide %d is %.3f mm away from profile %d") % (j + 1, d, i + 1)
                 pr, ps = _np(pts[0][0]), _np(pts[0][1])
                 S[i, j] = sec.nearest(ps)[0]
                 A[i, j] = r.frac[int(np.argmin(np.linalg.norm(r.P - pr, axis=1)))]
@@ -855,20 +855,20 @@ def prepare(obj):
     g = is_part(obj)
     items = get_items(obj, "Profiles")
     if len(items) < 2:
-        return T("Magic Loft: at least two profiles are needed")
+        return translate("PimpMyFreeCAD", "Magic Loft: at least two profiles are needed")
     base = _base(obj)
     secs, profs = [], []
     for i, (o, subs) in enumerate(items):
         p = read_profile(o, subs, g)
         if p is None or isinstance(p, str):
-            return T("Magic Loft: profile %d: %s") % (i + 1, T(p or "Rail Pipe: the start face is missing"))
+            return translate("PimpMyFreeCAD", "Magic Loft: profile %d: %s") % (i + 1, translate("PimpMyFreeCAD", p or "Rail Pipe: the start face is missing"))
         p = _on_body(p, base)
         profs.append(p)
         secs.append(Section(p))
         secs[-1].smooth(float(getattr(obj, "SectionSmoothing", 0.0)))
     for a, b in zip(secs, secs[1:]):
         if np.linalg.norm(a.c - b.c) < 1e-6:
-            return T("Magic Loft: two profiles are on top of each other")
+            return translate("PimpMyFreeCAD", "Magic Loft: two profiles are on top of each other")
     # uclar: Dik ve Yuzeye teget; uzanti yalniz Body'ye eklenecek katinin yuzunde (bkz. docs/OCCT_NOTES.md)
     ends = []
     for k, (mode, sec, nxt, sign) in enumerate(((obj.StartConstraint, secs[0], secs[1], 1.0),
@@ -886,7 +886,7 @@ def prepare(obj):
         solid = sh if sh.Solids else base
         tb = _tangent_table(sec, solid) if solid is not None else None
         if tb is None:
-            return T("Magic Loft: Tangent needs a solid face next to profile %d") % (1 if k == 0 else len(secs))
+            return translate("PimpMyFreeCAD", "Magic Loft: Tangent needs a solid face next to profile %d") % (1 if k == 0 else len(secs))
         sec.tan = tb * (-1.0 if k else 1.0)                # tegetler v yonunde
         ends.append("tan")
     tails = [0.0, 0.0]
@@ -926,7 +926,7 @@ def prepare(obj):
     else:
         rails = read_rails(get_items(obj, "Guides"), g)
         if isinstance(rails, str):
-            return T(rails) if "%" not in rails else rails
+            return translate("PimpMyFreeCAD", rails) if "%" not in rails else rails
         err = sk.set_rails(rails)
         if err:
             return err
@@ -958,7 +958,7 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
     if not any(hs):
         return None
     if len(set(len(h) for h in hs)) > 1:
-        return T("Magic Loft: all profiles must have the same number of holes")
+        return translate("PimpMyFreeCAD", "Magic Loft: all profiles must have the same number of holes")
     rows = []
     for h, sec in zip(hs, secs):
         c = V(*sec.c)
@@ -969,7 +969,7 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
         try:
             hsecs = [Section((r[k], None, None, False)) for r in rows]
         except Exception:
-            return T("Magic Loft: the hole profile could not be read")
+            return translate("PimpMyFreeCAD", "Magic Loft: the hole profile could not be read")
         for h in hsecs:
             h.smooth(smooth)
         ends = []
@@ -979,7 +979,7 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
         try:
             hk = Skin(hsecs, ends[0], ends[1], tails, sk.tol)
         except Exception as ex:
-            return T("Magic Loft: the hole profile could not be read") + " (%s)" % ex
+            return translate("PimpMyFreeCAD", "Magic Loft: the hole profile could not be read") + " (%s)" % ex
         hk.strength = sk.strength if hasattr(sk, "strength") else (obj.StartStrength, obj.EndStrength)
         hk.follow = sk                                     # dis yuzeyin rehberlerini izler
         for e, (h, o_sec, nxt) in enumerate(((hsecs[0], secs[0], hsecs[1]), (hsecs[-1], secs[-1], hsecs[-2]))):
@@ -1146,10 +1146,10 @@ class MagicLoft:
             sk.min_nu, sk.nu = 0, None
             res, tool = self._build(obj, sk, sub)
         if res is None:
-            raise RuntimeError(T("Magic Loft: the boolean with the Body failed"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Magic Loft: the boolean with the Body failed"))
         if sk.corner_mismatch and getattr(self, "warned", None) != obj.Name:
             self.warned = obj.Name                         # olculdu: bu geciste Thickness sessizce et vermiyor
-            App.Console.PrintWarning(T("Magic Loft: a corner-to-round transition: PartDesign Thickness may give no "
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: a corner-to-round transition: PartDesign Thickness may give no "
                                        "wall here. Cut the inside with a Magic Loft Cut instead.\n"))
         if hasattr(obj, "AddSubShape"):
             obj.AddSubShape = tool
@@ -1162,9 +1162,9 @@ class MagicLoft:
             try:
                 tool = sk.solid()
             except Exception as e:
-                raise RuntimeError(T("Magic Loft: the surface failed (%s)") % e)
+                raise RuntimeError(translate("PimpMyFreeCAD", "Magic Loft: the surface failed (%s)") % e)
             if not tool.isValid():
-                raise RuntimeError(T("Magic Loft: the surface gave an invalid solid"))
+                raise RuntimeError(translate("PimpMyFreeCAD", "Magic Loft: the surface gave an invalid solid"))
             # kesit uyumu ~0.02 mm: uc, katinin kenarina neredeyse degiyor. Toleranssiz boolean gecersiz ya da 20 yuzlu sonuc
             # verip 10 kat yavasliyordu (daire ucu silindir uzerinde: 500 ms, 32 yuz); 1e-3 ile 40 ms, 4 yuz, Thickness gecer.
             res = None
@@ -1268,7 +1268,7 @@ def _check(profiles, glob):
     for i, (o, subs) in enumerate(profiles):
         p = read_profile(o, subs, glob)
         if p is None or isinstance(p, str):
-            return T("Magic Loft: profile %d: %s") % (i + 1, T(p or "Rail Pipe: the start face is missing"))
+            return translate("PimpMyFreeCAD", "Magic Loft: profile %d: %s") % (i + 1, translate("PimpMyFreeCAD", p or "Rail Pipe: the start face is missing"))
     return None
 
 

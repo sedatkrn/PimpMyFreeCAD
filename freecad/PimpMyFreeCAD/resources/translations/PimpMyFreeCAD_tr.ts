@@ -1,0 +1,1944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="tr">
+<context>
+    <name>PimpMyFreeCAD</name>
+    <message>
+        <location filename="../../bodysweep_feature.py" line="+31" />
+        <source>Body Sweep: select the tool solid</source>
+        <translation>Gövde Süpürme: alet katısını seçin</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Body Sweep: the tool has no solid</source>
+        <translation>Gövde Süpürme: aletin katısı yok</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep: the tool must be one solid</source>
+        <translation>Gövde Süpürme: alet tek bir katı olmalı</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Body Sweep: the tool could not be offset by %.3f mm</source>
+        <translation>Gövde Süpürme: alete %.3f mm boşluk verilemedi</translation>
+    </message>
+    <message>
+        <location line="+17" />
+        <source>Body Sweep: the path could not be read</source>
+        <translation>Gövde Süpürme: yol okunamadı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep: select the path (edges or a sketch)</source>
+        <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep: the path edges must form one chain</source>
+        <translation>Gövde Süpürme: yol kenarları tek bir zincir olmalı</translation>
+    </message>
+    <message>
+        <location line="+84" />
+        <source>Ray-traced failed, made with the Exact method</source>
+        <translation>Işın izleme başarısız oldu, Kesin yöntemle yapıldı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Ray-traced failed, using the Exact method...</source>
+        <translation>Işın izleme başarısız, Kesin yöntem kullanılıyor...</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Body Sweep: the sweep gave no solid</source>
+        <translation>Gövde Süpürme: süpürmeden katı çıkmadı</translation>
+    </message>
+    <message>
+        <location line="+20" />
+        <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
+        <translation>Gövde Süpürme (deneysel): FreeCAD'in Python'unun yanında freecadcmd bulunamadı</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
+        <translation>Gövde Süpürme (deneysel): süre sınırı aşıldı; şekil aracın sınırlarının dışında</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Ray-traced sweep (experimental)... %d s</source>
+        <translation>Işın izlemeli süpürme (deneysel)... %d sn</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Body Sweep (experimental): the calculation stopped without a result</source>
+        <translation>Gövde Süpürme (deneysel): hesap sonuç vermeden durdu</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Body Sweep (experimental): this shape is outside the tool's limits, the operation could not be completed</source>
+        <translation>Gövde Süpürme (deneysel): bu şekil aracın sınırlarının dışında, işlem tamamlanamadı</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Body Sweep (experimental): failed</source>
+        <translation>Gövde Süpürme (deneysel): başarısız</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Ray-traced: shadow caps</source>
+        <translation>Işın izleme: gölge kapaklar</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Ray-traced: fused ends (slower)</source>
+        <translation>Işın izleme: birleştirilmiş uçlar (daha yavaş)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Ray-traced: coarse fused ends</source>
+        <translation>Işın izleme: kaba birleştirilmiş uçlar</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Ray-traced: closed path, no caps</source>
+        <translation>Işın izleme: kapalı yol, kapaksız</translation>
+    </message>
+    <message>
+        <location line="+52" />
+        <source>Body Sweep: the inputs changed, computing the sweep (this can take minutes)...
+</source>
+        <translation>Gövde Süpürme: girdiler değişti, süpürme hesaplanıyor (dakikalar sürebilir)...
+</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../bodysweep_gui.py" line="+317" />
+        <source>Body Sweep: the sweep failed (%s)</source>
+        <translation>Gövde Süpürme: süpürme başarısız (%s)</translation>
+    </message>
+    <message>
+        <location line="+80" />
+        <source>Body Sweep: the Body has no solid to cut</source>
+        <translation>Gövde Süpürme: Body'de kesilecek katı yok</translation>
+    </message>
+    <message>
+        <location line="+25" />
+        <source>Body Sweep: the cut from the Body failed</source>
+        <translation>Gövde Süpürme: Body'den kesme başarısız</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_gui.py" line="-266" />
+        <source>Edit Body Sweep</source>
+        <translation>Gövde Süpürmeyi düzenle</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../commands.py" line="+300" />
+        <source>Body Sweep</source>
+        <translation>Gövde Süpürme</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Experimental tool</source>
+        <translation>Deneysel araçtır</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Tool and path</source>
+        <translation>Alet ve yol</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Tool</source>
+        <translation>Alet</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>The solid that moves along the path (any Body / Part)</source>
+        <translation>Yol boyunca hareket eden katı (herhangi bir Body / Part)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Path</source>
+        <translation>Yol</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Edges, a wire or a sketch; one chain</source>
+        <translation>Kenarlar, tel ya da sketch; tek zincir</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <location line="+36" />
+        <source>From selection</source>
+        <translation>Seçimden al</translation>
+    </message>
+    <message>
+        <location line="-30" />
+        <source>Bodies to cut</source>
+        <translation>Kesilecek gövdeler</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location filename="../../magicloft_gui.py" line="+941" />
+        <location line="+51" />
+        <source>Add selection</source>
+        <translation>Seçimi ekle</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign Bodies get a Body Sweep Cut step, other solids a Part Cut</source>
+        <translation>PartDesign Body'lerine Gövde Süpürme Kesimi adımı, diğer katılara Part Cut eklenir</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../magicloft_gui.py" line="-51" />
+        <location line="+54" />
+        <source>Remove</source>
+        <translation>Çıkar</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Motion</source>
+        <translation>Hareket</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Orientation</source>
+        <translation>Yön</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Follow path</source>
+        <translation>Yolu takip et</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>World Z up</source>
+        <translation>Dünya Z yukarı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Follow path: the tool turns with the path without twisting (rotation-minimizing frame), also on vertical and 3D paths. World Z up: the tool's top stays toward Z</source>
+        <translation>Yolu takip et: alet yolla birlikte burulmadan döner (dönmeyi en aza indiren çerçeve), dikey ve 3B yollarda da. Dünya Z yukarı: aletin üstü hep Z tarafında kalır</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Support face</source>
+        <translation>Destek yüzü</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Optional: the tool stays normal to this face (overrides Orientation)</source>
+        <translation>İsteğe bağlı: alet bu yüze dik kalır (Yön ayarını geçersiz kılar)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Clear</source>
+        <translation>Temizle</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location filename="../../magicpad_gui.py" line="+880" />
+        <source>Twist</source>
+        <translation>Twist (burulma)</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Total turn of the tool about the path along its length; the sign sets the direction</source>
+        <translation>Aletin yol ekseni etrafında yol boyunca toplam dönüşü; işaret yönü belirler</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Method</source>
+        <translation>Yöntem</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Ray-traced (experimental)</source>
+        <translation>Işın izleme (deneysel)</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Exact</source>
+        <translation>Kesin</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes)</source>
+        <translation>Işın izleme (deneysel, varsayılan): çoğu katıda çalışır; önce gölge kapak yöntemini, sonra daha yavaşlarını, hepsi başarısızsa Kesin yöntemi dener. Kesin: tam kesitler ve köşe izleri (dışbükey aletler, dakikalar)</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Offset</source>
+        <translation>Boşluk</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Clearance: the swept volume grows by this much on every side (e.g. a channel wider than the part that runs through it); negative shrinks it</source>
+        <translation>Boşluk: süpürülen hacim her yönde bu kadar büyür (örneğin içinden parça geçecek kanal parçadan geniş olur); eksi değer küçültür</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Round</source>
+        <translation>Yuvarlak</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Sharp</source>
+        <translation>Keskin</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Round: edges and corners of the clearance are rounded (exact distance everywhere). Sharp: the faces are moved and intersected (sharp corners)</source>
+        <translation>Yuvarlak: boşluğun kenar ve köşeleri yuvarlanır (her yerde tam aynı uzaklık). Keskin: yüzler kaydırılıp kesiştirilir (köşeler sivri)</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Tolerance</source>
+        <translation>Tolerans</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Largest deviation of the envelope: smaller is more exact and slower (0.2 mm for a quick draft)</source>
+        <translation>Zarfın en büyük sapması: küçük değer daha doğru ve yavaş (hızlı taslak için 0,2 mm)</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Compute</source>
+        <translation>Hesapla</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Stop</source>
+        <translation>Durdur</translation>
+    </message>
+    <message>
+        <location line="+37" />
+        <location line="+117" />
+        <source>Up to date</source>
+        <translation>Güncel</translation>
+    </message>
+    <message>
+        <location line="-115" />
+        <source>Press Compute (or OK) to build the sweep</source>
+        <translation>Süpürmeyi kurmak için Hesapla'ya (ya da OK'e) basın</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Body Sweep: select the tool solid
+</source>
+        <translation>Gövde Süpürme: alet katısını seçin
+</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>Body Sweep: select the path (edges or a sketch)
+</source>
+        <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)
+</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>Body Sweep: select a face
+</source>
+        <translation>Gövde Süpürme: bir yüz seçin
+</translation>
+    </message>
+    <message>
+        <location line="+37" />
+        <source>Starting...</source>
+        <translation>Başlıyor...</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <location line="+14" />
+        <location filename="../../dome_gui.py" line="+74" />
+        <source>Computing...</source>
+        <translation>Hesaplanıyor...</translation>
+    </message>
+    <message>
+        <location line="-8" />
+        <source>Stopping...</source>
+        <translation>Durduruluyor...</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <source>Stopped</source>
+        <translation>Durduruldu</translation>
+    </message>
+    <message>
+        <location filename="../../commands.py" line="-188" />
+        <source>Rail Pipe: select one or two flat faces, closed edges or closed sketches of a PartDesign Body.
+</source>
+        <translation>Raylı boru: bir PartDesign Body'nin bir ya da iki düz yüzünü, kapalı kenarını veya kapalı sketch'ini seçin.
+</translation>
+    </message>
+    <message>
+        <location line="+15" />
+        <source>Rail Pipe: the faces must belong to a PartDesign Body.
+</source>
+        <translation>Raylı boru: yüzler bir PartDesign Body'ye ait olmalı.
+</translation>
+    </message>
+    <message>
+        <location line="+19" />
+        <source>Rail Groove</source>
+        <translation>Raylı kanal</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <location filename="../../railpipe_gui.py" line="+479" />
+        <source>Rail Pipe</source>
+        <translation>Raylı boru</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Rail Pipe: the first sweep failed; adjust GuidePoints in the property view.
+</source>
+        <translation>Raylı boru: ilk süpürme başarısız; GuidePoints'i özellik panelinden düzenleyin.
+</translation>
+    </message>
+    <message>
+        <location line="+29" />
+        <source>Magic Loft: select at least two closed profiles (flat faces, closed edge loops or closed sketches); open curves become guides.
+</source>
+        <translation>Sihirli Loft: en az iki kapalı profil seçin (düz yüz, kapalı kenar halkası ya da kapalı sketch); açık eğriler rehber olur.
+</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <source>Magic Loft: the profiles must belong to a PartDesign Body.
+</source>
+        <translation>Sihirli Loft: profiller bir PartDesign Body'ye ait olmalı.
+</translation>
+    </message>
+    <message>
+        <location line="+21" />
+        <source>Magic Loft Cut</source>
+        <translation>Sihirli Loft Oyma</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <location filename="../../magicloft_gui.py" line="-77" />
+        <source>Magic Loft</source>
+        <translation>Sihirli Loft</translation>
+    </message>
+    <message>
+        <location line="+36" />
+        <source>Magic Pad: select a closed sketch or a flat face.
+</source>
+        <translation>Magic Pad: kapalı bir sketch ya da düz bir yüz seçin.
+</translation>
+    </message>
+    <message>
+        <location line="+20" />
+        <location filename="../../magicpad_gui.py" line="-105" />
+        <source>Magic Pad</source>
+        <translation>Magic Pad</translation>
+    </message>
+    <message>
+        <location line="+24" />
+        <source>Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD &gt; dependencies) and restart FreeCAD.
+</source>
+        <translation>Gövde Süpürme şu Python paketlerine ihtiyaç duyar: %s. Bunları Eklenti Yöneticisi ile kurun (Pimp My FreeCAD &gt; bağımlılıklar) ve FreeCAD'i yeniden başlatın.
+</translation>
+    </message>
+    <message>
+        <location line="+31" />
+        <location line="+7" />
+        <source>Dome: select one flat face of a PartDesign Body.
+</source>
+        <translation>Kubbe: bir PartDesign Body'nin tek bir düz yüzünü seçin.
+</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <location filename="../../dome_gui.py" line="-34" />
+        <source>Dome</source>
+        <translation>Kubbe</translation>
+    </message>
+    <message>
+        <location line="+99" />
+        <source>Show shapes in this look; display only, the document does not change</source>
+        <translation>Şekilleri bu görünümle gösterir; yalnız görünümdür, belge değişmez</translation>
+    </message>
+    <message>
+        <location line="+63" />
+        <source>STEP check: select a shape first.
+</source>
+        <translation>STEP kontrolü: önce bir şekil seçin.
+</translation>
+    </message>
+    <message>
+        <location line="+66" />
+        <source>Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?</source>
+        <translation>Pimp My FreeCAD araçları PartDesign ve Part araç çubuklarında da görünsün mü?</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Then you can use them without switching to this workbench. You can change this later in the Pimp My FreeCAD menu: "Show the tools in the PartDesign and Part toolbars".</source>
+        <translation>Böylece bu workbench'e geçmeden de kullanabilirsiniz. Bunu sonradan Pimp My FreeCAD menüsünden değiştirebilirsiniz: "Araçları PartDesign ve Part araç çubuklarında da göster".</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Yes, show them there too</source>
+        <translation>Evet, orada da göster</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>No, only in this workbench</source>
+        <translation>Hayır, yalnız bu workbench'te</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time you switch to those workbenches.
+</source>
+        <translation>Pimp My FreeCAD: araçlar, PartDesign ya da Part workbench'ine bir sonraki geçişinizde araç çubuklarında görünür.
+</translation>
+    </message>
+    <message>
+        <location filename="../../dome.py" line="+980" />
+        <location line="+4" />
+        <source>Dome: the face is missing</source>
+        <translation>Kubbe: yüz bulunamadı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Dome: the face must be flat</source>
+        <translation>Kubbe: yüz düz olmalı</translation>
+    </message>
+    <message>
+        <location line="+130" />
+        <source>Dome: the Body has no solid yet</source>
+        <translation>Kubbe: Body'de henüz katı yok</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Dome: the face is not on the previous solid; select it again on the last feature</source>
+        <translation>Kubbe: yüz önceki katıda yok; son adımın üzerinde yeniden seçin</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Dome: the height must be above zero</source>
+        <translation>Kubbe: yükseklik sıfırdan büyük olmalı</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Dome: can't follow the walls here, using a smooth bump with sharp edges.
+</source>
+        <translation>Kubbe: burada duvarları izleyemiyor, keskin kenarlı yumuşak tümsek kullanılıyor.
+</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <location line="+2" />
+        <source>Dome: the surface failed (%s)</source>
+        <translation>Kubbe: yüzey kurulamadı (%s)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Dome: the outline has parts too narrow for the surface</source>
+        <translation>Kubbe: dış çizgide yüzey için fazla dar bölgeler var</translation>
+    </message>
+    <message>
+        <location line="+15" />
+        <source>Dome: the dome runs into another part of the solid; lower the height</source>
+        <translation>Kubbe: kubbe katının başka bir yerine giriyor; yüksekliği azaltın</translation>
+    </message>
+    <message>
+        <location filename="../../dome_gui.py" line="-3" />
+        <source>Edit Dome</source>
+        <translation>Kubbeyi düzenle</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>Height</source>
+        <translation>Yükseklik</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Reversed (cut into the solid)</source>
+        <translation>Ters (katının içine oyar)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Tangent to steep walls (bullet shape)</source>
+        <translation>Dik duvarlara teğet (mermi biçimi)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Off: a smooth bump with a free slope at steep walls</source>
+        <translation>Kapalıyken: dik duvarlarda eğimi serbest, yumuşak bir tümsek</translation>
+    </message>
+    <message>
+        <location line="+44" />
+        <source>Not applied yet: press Apply (or OK) to rebuild the dome</source>
+        <translation>Henüz uygulanmadı: kubbeyi yeniden oluşturmak için Apply (ya da OK) düğmesine basın</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Tangent error at the edges: %.3f degrees</source>
+        <translation>Kenarlarda teğet hatası: %.3f derece</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>%d edge(s) next to a steep wall are not tangent</source>
+        <translation>%d kenar dik duvarın yanında ve teğet değil</translation>
+    </message>
+    <message>
+        <location filename="../../magicloft.py" line="+91" />
+        <location filename="../../railpipe.py" line="+102" />
+        <location line="+90" />
+        <location line="+3" />
+        <source>Rail Pipe: the selected edges must form one closed loop</source>
+        <translation>Raylı boru: seçili kenarlar tek bir kapalı halka oluşturmalı</translation>
+    </message>
+    <message>
+        <location line="+243" />
+        <source>Magic Loft: a guide must be an open curve (%s)</source>
+        <translation>Sihirli Loft: rehber açık bir eğri olmalı (%s)</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>Magic Loft: the profiles are on top of each other</source>
+        <translation>Sihirli Loft: profiller üst üste</translation>
+    </message>
+    <message>
+        <location line="+59" />
+        <source>Magic Loft: guide %d is %.3f mm away from profile %d</source>
+        <translation>Sihirli Loft: rehber %d, %.3f mm uzakta (profil %d)</translation>
+    </message>
+    <message>
+        <location line="+449" />
+        <source>Magic Loft: at least two profiles are needed</source>
+        <translation>Sihirli Loft: en az iki profil gerekir</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <location line="+407" />
+        <source>Magic Loft: profile %d: %s</source>
+        <translation>Sihirli Loft: profil %d: %s</translation>
+    </message>
+    <message>
+        <location line="-400" />
+        <source>Magic Loft: two profiles are on top of each other</source>
+        <translation>Sihirli Loft: iki profil üst üste</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <source>Magic Loft: Tangent needs a solid face next to profile %d</source>
+        <translation>Sihirli Loft: Yüzeye teğet için profil %d yanında bir katı yüzü gerekir</translation>
+    </message>
+    <message>
+        <location line="+72" />
+        <source>Magic Loft: all profiles must have the same number of holes</source>
+        <translation>Sihirli Loft: bütün profillerde delik sayısı eşit olmalı</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <location line="+10" />
+        <source>Magic Loft: the hole profile could not be read</source>
+        <translation>Sihirli Loft: delik profili okunamadı</translation>
+    </message>
+    <message>
+        <location line="+167" />
+        <source>Magic Loft: the boolean with the Body failed</source>
+        <translation>Sihirli Loft: Body ile boolean başarısız</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Magic Loft: a corner-to-round transition: PartDesign Thickness may give no wall here. Cut the inside with a Magic Loft Cut instead.
+</source>
+        <translation>Sihirli Loft: köşeliden yuvarlağa geçiş: PartDesign Thickness burada et vermeyebilir. İçini Sihirli Loft Oyma ile boşaltın.
+</translation>
+    </message>
+    <message>
+        <location line="+13" />
+        <location filename="../../magicloft_gui.py" line="-498" />
+        <location line="+7" />
+        <location line="+7" />
+        <source>Magic Loft: the surface failed (%s)</source>
+        <translation>Sihirli Loft: yüzey kurulamadı (%s)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Magic Loft: the surface gave an invalid solid</source>
+        <translation>Sihirli Loft: yüzey geçersiz bir katı verdi</translation>
+    </message>
+    <message>
+        <location filename="../../magicloft_gui.py" line="-327" />
+        <source>Edit Magic Loft</source>
+        <translation>Sihirli Loft düzenle</translation>
+    </message>
+    <message>
+        <location line="+818" />
+        <source>Undo</source>
+        <translation>Geri al</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Undo the last edit in this panel (Ctrl+Z)</source>
+        <translation>Bu paneldeki son düzenlemeyi geri al (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Redo</source>
+        <translation>Yinele</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Redo (Ctrl+Shift+Z or Ctrl+Y)</source>
+        <translation>Yinele (Ctrl+Shift+Z ya da Ctrl+Y)</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Profiles</source>
+        <translation>Profiller</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Up</source>
+        <translation>Yukarı</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Down</source>
+        <translation>Aşağı</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Start / end constraints</source>
+        <translation>Başlangıç / bitiş kısıtları</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Start</source>
+        <translation>Başlangıç</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>End</source>
+        <translation>Bitiş</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Free</source>
+        <translation>Serbest</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Normal to profile</source>
+        <translation>Profile dik</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Tangent to face</source>
+        <translation>Yüzeye teğet</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Tangent strength</source>
+        <translation>Teğet gücü</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Guides</source>
+        <translation>Rehberler</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Draw ready guides</source>
+        <translation>Hazır rehber çiz</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Automatic guides you edit on screen. The selected guides are kept but not used while this is on</source>
+        <translation>Ekranda düzenlenen otomatik rehberler. Bu açıkken seçili rehberler saklanır ama kullanılmaz</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Number of guides</source>
+        <translation>Rehber sayısı</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Changing the number rebuilds the automatic guides; edits on them are lost</source>
+        <translation>Sayı değişince otomatik rehberler yeniden kurulur; üzerlerindeki düzenlemeler kaybolur</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Guide influence</source>
+        <translation>Rehber etkisi</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>How far a guide acts sideways: larger gives a broader, smoother surface between guides, smaller a narrower ridge</source>
+        <translation>Rehberin yana ne kadar etki ettiği: büyük değer rehberler arasında daha geniş ve düzgün yüzey, küçük değer daha dar bir sırt verir</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <location filename="../../railpipe_gui.py" line="+8" />
+        <source>Selected point</source>
+        <translation>Seçili nokta</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Ctrl+click guide points to select several: they move and delete together</source>
+        <translation>Birden çok rehber noktası seçmek için Ctrl+tık: birlikte taşınır ve silinir</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <location filename="../../railpipe_gui.py" line="+10" />
+        <source>Add point</source>
+        <translation>Nokta ekle</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <location filename="../../railpipe_gui.py" line="+0" />
+        <source>Delete point</source>
+        <translation>Nokta sil</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <location filename="../../railpipe_gui.py" line="+8" />
+        <source>Move neighbors</source>
+        <translation>Komşular da gelsin</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location filename="../../railpipe_gui.py" line="+1" />
+        <source>The guide follows the dragged point like a cable</source>
+        <translation>Kılavuz, sürüklenen noktayı kablo gibi izler</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../railpipe_gui.py" line="+3" />
+        <source>Elasticity</source>
+        <translation>Esneklik</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Mirror move</source>
+        <translation>Simetrik taşı</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Two selected points move symmetrically. The first selected point is the base: the other snaps to its mirror about the loft axis, perpendicular to the view. Rotating the view turns it off</source>
+        <translation>Seçili iki nokta simetrik hareket eder. İlk seçilen nokta bazdır: öteki, bakışa dik ve loft ekseninden geçen düzleme göre onun aynasına oturur. Görünüm döndürülünce kapanır</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <location filename="../../railpipe_gui.py" line="+52" />
+        <source>Options</source>
+        <translation>Seçenekler</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Show preview</source>
+        <translation>Önizleme göster</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Zebra</source>
+        <translation>Zebra</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Reflection stripes on the surface, to judge its quality. Shown when you release the mouse</source>
+        <translation>Yüzey kalitesini görmek için yansıma çizgileri. Fare bırakılınca gösterilir</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Fit tolerance</source>
+        <translation>Oturtma toleransı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Largest deviation of the surface fit: smaller is more exact, larger has fewer control points</source>
+        <translation>Yüzey oturtmasının en büyük sapması: küçük değer daha hassas, büyük değer daha az kontrol noktası</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Section smoothing</source>
+        <translation>Kesit yumuşatma</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Smooths line-to-arc joints in a profile, up to this deviation from the sketch; 0 follows it exactly</source>
+        <translation>Kesitteki doğru-yay birleşimlerini, sketch'ten en fazla bu kadar sapacak şekilde yumuşatır; 0 sketch'i tam izler</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>New Magic Lofts in their own Body</source>
+        <translation>Yeni Sihirli Loft'lar kendi Body'sinde</translation>
+    </message>
+    <message>
+        <location line="+50" />
+        <source>Magic Loft: can't use that selection (%s)</source>
+        <translation>Sihirli Loft: bu seçim kullanılamıyor (%s)</translation>
+    </message>
+    <message>
+        <location filename="../../magicpad.py" line="+104" />
+        <source>Magic Pad: select a closed sketch or a flat face</source>
+        <translation>Magic Pad: kapalı bir sketch ya da düz bir yüz seçin</translation>
+    </message>
+    <message>
+        <location line="+18" />
+        <source>Magic Pad: the sketch has no closed profile</source>
+        <translation>Magic Pad: sketch'te kapalı profil yok</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <location line="+40" />
+        <source>Magic Pad: the profile could not be read (%s)</source>
+        <translation>Magic Pad: profil okunamadı (%s)</translation>
+    </message>
+    <message>
+        <location line="-38" />
+        <source>Magic Pad: the profile has no area</source>
+        <translation>Magic Pad: profilin alanı yok</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Magic Pad: the profile must be flat</source>
+        <translation>Magic Pad: profil düz olmalı</translation>
+    </message>
+    <message>
+        <location line="+108" />
+        <source>Magic Pad: select the direction (a straight edge, a flat face or a datum axis)</source>
+        <translation>Magic Pad: yönü seçin (düz bir kenar, düz bir yüz ya da datum ekseni)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Magic Pad: taper and twist need a flat profile</source>
+        <translation>Magic Pad: eğim ve burulma düz bir profil gerektirir</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Magic Pad: the direction lies in the plane of the face</source>
+        <translation>Magic Pad: yön yüzün düzleminde kalıyor</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Magic Pad: taper and twist need the face normal as the direction</source>
+        <translation>Magic Pad: eğim ve burulma için yön yüz normali olmalı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Magic Pad: Up to body / Up to shape need the face normal as the direction</source>
+        <translation>Magic Pad: Gövdeye kadar / Şekle kadar için yön yüz normali olmalı</translation>
+    </message>
+    <message>
+        <location line="+103" />
+        <source>face</source>
+        <translation>yüz</translation>
+    </message>
+    <message>
+        <location line="+153" />
+        <source>Magic Pad: the taper is too large for the profile</source>
+        <translation>Magic Pad: eğim bu profil için çok büyük</translation>
+    </message>
+    <message>
+        <location line="+24" />
+        <source>Magic Pad: the length is zero</source>
+        <translation>Magic Pad: uzunluk sıfır</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Magic Pad: the shape failed (%s)</source>
+        <translation>Magic Pad: şekil oluşturulamadı (%s)</translation>
+    </message>
+    <message>
+        <location line="+103" />
+        <source>Magic Pad: the twist gave no solid</source>
+        <translation>Magic Pad: twist katı vermedi</translation>
+    </message>
+    <message>
+        <location line="+58" />
+        <source>Magic Pad: Up to body: the Body is not in front of the profile</source>
+        <translation>Magic Pad: Gövdeye kadar: gövde profilin önünde değil</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <location line="+17" />
+        <source>Magic Pad: Up to body: the profile does not reach the Body</source>
+        <translation>Magic Pad: Gövdeye kadar: profil gövdeye ulaşmıyor</translation>
+    </message>
+    <message>
+        <location line="+227" />
+        <source>Magic Pad: %s: the target is not in front of the profile (try Reversed)</source>
+        <translation>Magic Pad: %s: hedef profilin önünde değil (Ters yön'ü dene)</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <location line="+106" />
+        <location filename="../../magicpad_gui.py" line="-748" />
+        <source>Up to face</source>
+        <translation>Yüze kadar</translation>
+    </message>
+    <message>
+        <location line="-63" />
+        <location line="+4" />
+        <source>Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)</source>
+        <translation>Magic Pad: Son yüze kadar: gövde profilin önünde değil (Ters yön'ü dene)</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Magic Pad: nothing to cut (the Body is empty)</source>
+        <translation>Magic Pad: kesilecek bir şey yok (Body boş)</translation>
+    </message>
+    <message>
+        <location line="+19" />
+        <source>Magic Pad: the boolean with the Body failed (%s)</source>
+        <translation>Magic Pad: gövdeyle boolean başarısız (%s)</translation>
+    </message>
+    <message>
+        <location line="+31" />
+        <location filename="../../magicpad_gui.py" line="-1" />
+        <source>Up to body</source>
+        <translation>Gövdeye kadar</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <location line="+26" />
+        <location filename="../../magicpad_gui.py" line="+0" />
+        <source>Up to first face</source>
+        <translation>İlk yüze kadar</translation>
+    </message>
+    <message>
+        <location line="-26" />
+        <location filename="../../magicpad_gui.py" line="+0" />
+        <source>Up to last face</source>
+        <translation>Son yüze kadar</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location filename="../../magicpad_gui.py" line="+1" />
+        <source>Up to shape</source>
+        <translation>Şekle kadar</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Magic Pad: select the target (Up to face / Up to shape)</source>
+        <translation>Magic Pad: hedefi seç (Yüze kadar / Şekle kadar)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Magic Pad: Up to shape: the target has no solid; use Up to face</source>
+        <translation>Magic Pad: Şekle kadar: hedefte katı yok; Yüze kadar'ı kullan</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Magic Pad: Up to face: the target is not a face</source>
+        <translation>Magic Pad: Yüze kadar: hedef bir yüz değil</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Magic Pad: %s needs a solid in the Body</source>
+        <translation>Magic Pad: %s için gövdede bir katı olmalı</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Magic Pad: Up to first: the Body is not in front of the profile (try Reversed)</source>
+        <translation>Magic Pad: İlk yüze kadar: gövde profilin önünde değil (Ters yön'ü dene)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Magic Pad: %s failed (%s)</source>
+        <translation>Magic Pad: %s başarısız (%s)</translation>
+    </message>
+    <message>
+        <location filename="../../magicpad_gui.py" line="-2" />
+        <location line="+772" />
+        <source>Length</source>
+        <translation>Uzunluk</translation>
+    </message>
+    <message>
+        <location line="-772" />
+        <source>Two lengths</source>
+        <translation>İki uzunluk</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Symmetric</source>
+        <translation>Simetrik</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Through all</source>
+        <translation>Sonuna kadar</translation>
+    </message>
+    <message>
+        <location line="+414" />
+        <source>Edit Magic Pad</source>
+        <translation>Magic Pad'i düzenle</translation>
+    </message>
+    <message>
+        <location line="+344" />
+        <source>Drag the arrow: out of the solid adds, into it cuts.</source>
+        <translation>Oku sürükleyin: katının dışına çekmek ekler, içine itmek keser.</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Double-click the arrow to flip the direction.</source>
+        <translation>Yönü çevirmek için oka çift tıklayın.</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Extent</source>
+        <translation>Uzunluk ayarı</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Type</source>
+        <translation>Tür</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Second length</source>
+        <translation>İkinci uzunluk</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Cut off</source>
+        <translation>Kes</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Go to Length</source>
+        <translation>Uzunluğa kadar git</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Missed part</source>
+        <translation>Değmeyen kısım</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Up to body: what happens to the part of the profile that does not meet the Body</source>
+        <translation>Gövdeye kadar: profilin gövdeye değmeyen kısmına ne olacağı</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Shifts where the feature stops: positive goes past the target, negative stops before it</source>
+        <translation>Özelliğin durduğu yeri kaydırır: artı hedefin ötesine geçer, eksi hedeften önce durur</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Offset to the target</source>
+        <translation>Hedefe ofset</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <location line="+15" />
+        <location line="+29" />
+        <source>Select...</source>
+        <translation>Seç...</translation>
+    </message>
+    <message>
+        <location line="-42" />
+        <source>Then click the face (Up to face) or the solid (Up to shape) in the 3D view</source>
+        <translation>Sonra 3B görünümde yüzü (Yüze kadar) ya da katıyı (Şekle kadar) tıkla</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Target</source>
+        <translation>Hedef</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Solid the profile belongs to (not changed): gives the outward side and where the Up to modes stop</source>
+        <translation>Profilin ait olduğu katı (değişmez): dışarı yönünü ve "kadar" modlarının durduğu yeri belirler</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Reference</source>
+        <translation>Referans</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../railpipe_gui.py" line="-6" />
+        <source>Reversed</source>
+        <translation>Ters</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Auto (by direction)</source>
+        <translation>Otomatik (yöne göre)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <location line="+198" />
+        <source>Add</source>
+        <translation>Ekle</translation>
+    </message>
+    <message>
+        <location line="-197" />
+        <location line="+196" />
+        <source>Cut</source>
+        <translation>Kes</translation>
+    </message>
+    <message>
+        <location line="-195" />
+        <source>Auto: into the solid cuts, out of it adds. Choose Add or Cut when the direction does not tell it right.</source>
+        <translation>Otomatik: katının içine doğru keser, dışına doğru ekler. Yön doğru sonucu vermediğinde Ekle ya da Kes'i seç.</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Operation</source>
+        <translation>İşlem</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Face normal</source>
+        <translation>Yüz normali</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Average of the faces</source>
+        <translation>Yüzlerin ortalaması</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Custom (edge, face or axis)</source>
+        <translation>Özel (kenar, yüz ya da eksen)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Direction</source>
+        <translation>Yön</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Then click a straight edge, a flat face or a datum axis in the 3D view</source>
+        <translation>Sonra 3B görünümde düz bir kenarı, düz bir yüzü ya da bir datum eksenini tıklayın</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Axis</source>
+        <translation>Eksen</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Follow the neighbouring faces</source>
+        <translation>Komşu yüzleri izle</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Perpendicular (like Pad)</source>
+        <translation>Dik (Pad gibi)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Side walls</source>
+        <translation>Yan duvarlar</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../stepcheck.py" line="+80" />
+        <source>Shape</source>
+        <translation>Şekil</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Taper angle</source>
+        <translation>Eğim açısı</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Profile center</source>
+        <translation>Profil merkezi</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Sketch origin</source>
+        <translation>Sketch orijini</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Twist axis</source>
+        <translation>Twist ekseni</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Ease in / out</source>
+        <translation>Yumuşak başla / bitir</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Refine</source>
+        <translation>Sadeleştir (refine)</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Twist and taper rebuild the side faces: turning them on or off, or changing the profile of a twisted feature, can break fillets and sketches attached to it.</source>
+        <translation>Twist ve eğim yan yüzleri yeniden kurar: bunları açıp kapatmak ya da twistli bir özelliğin profilini değiştirmek, ona bağlı fillet ve sketch'leri koparabilir.</translation>
+    </message>
+    <message>
+        <location line="+111" />
+        <location line="+48" />
+        <location line="+11" />
+        <source>(none)</source>
+        <translation>(yok)</translation>
+    </message>
+    <message>
+        <location line="+15" />
+        <source>Click the target in the 3D view</source>
+        <translation>Hedefi 3B görünümde tıkla</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Click the axis in the 3D view</source>
+        <translation>Ekseni 3B görünümde tıklayın</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>Pick the solid in the 3D view</source>
+        <translation>Katıyı 3B görünümde tıklayın</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>Select a solid</source>
+        <translation>Bir katı seçin</translation>
+    </message>
+    <message>
+        <location line="+59" />
+        <source>Select a straight edge, a flat face or a datum axis</source>
+        <translation>Düz bir kenar, düz bir yüz ya da datum ekseni seçin</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Select a face</source>
+        <translation>Bir yüz seç</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Select another solid (for this Body use Up to body)</source>
+        <translation>Başka bir katı seç (bu gövde için Gövdeye kadar'ı kullan)</translation>
+    </message>
+    <message>
+        <location filename="../../matcap.py" line="+465" />
+        <source>Draft analysis</source>
+        <translation>Kalıp açısı analizi</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Pull direction</source>
+        <translation>Açılma yönü</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Minimum draft</source>
+        <translation>En küçük açı</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Green: enough draft. Yellow: too little. Red: undercut</source>
+        <translation>Yeşil: açı yeterli. Sarı: açı az. Kırmızı: ters açı</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="-88" />
+        <location line="+2" />
+        <source>Rail Pipe: the closed edges must lie in one plane</source>
+        <translation>Raylı boru: kapalı kenarlar tek bir düzlemde olmalı</translation>
+    </message>
+    <message>
+        <location line="+27" />
+        <location line="+32" />
+        <location line="+545" />
+        <location line="+69" />
+        <source>Rail Pipe: the start face is missing</source>
+        <translation>Raylı boru: başlangıç yüzü bulunamadı</translation>
+    </message>
+    <message>
+        <location line="-640" />
+        <source>Rail Pipe: the sketch has no closed profile</source>
+        <translation>Raylı boru: sketch'te kapalı profil yok</translation>
+    </message>
+    <message>
+        <location line="+28" />
+        <source>Rail Pipe: the start face must be flat</source>
+        <translation>Raylı boru: başlangıç yüzü düz olmalı</translation>
+    </message>
+    <message>
+        <location line="+604" />
+        <location line="+147" />
+        <source>Rail Pipe: the sweep gave no solid</source>
+        <translation>Raylı boru: süpürmeden katı çıkmadı</translation>
+    </message>
+    <message>
+        <location line="-128" />
+        <source>Rail Pipe: a free end needs at least one guide point</source>
+        <translation>Raylı boru: serbest uç için en az bir kılavuz noktası gerekir</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>Rail Pipe: two guide points are on top of each other</source>
+        <translation>Raylı boru: iki kılavuz noktası üst üste</translation>
+    </message>
+    <message>
+        <location line="+150" />
+        <source>Rail Pipe: the sweep failed (%s)</source>
+        <translation>Raylı boru: süpürme başarısız (%s)</translation>
+    </message>
+    <message>
+        <location line="+25" />
+        <source>Rail Pipe: the wall is too thick for the profile</source>
+        <translation>Raylı boru: et kalınlığı profil için fazla</translation>
+    </message>
+    <message>
+        <location line="+292" />
+        <source>Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile (%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend</source>
+        <translation>Raylı boru: kılavuz profilden dar kıvrılıyor (yarıçap %.1f mm, profil %.1f mm), boru kendi üstüne katlanıyor. Kıvrımı genişletmek için kılavuz noktalarını taşıyın</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Rail Pipe: the sweep gave an invalid solid</source>
+        <translation>Raylı boru: süpürme geçersiz bir katı verdi (eğri çok dar kıvrılıyor olabilir)</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe_gui.py" line="-476" />
+        <source>Edit Rail Pipe</source>
+        <translation>Raylı boruyu düzenle</translation>
+    </message>
+    <message>
+        <location line="+402" />
+        <source>Click a guide point in the 3D view and move it with the gizmo (arrows: along an axis, squares: in a plane, cube: free) or drag the point itself. The white end points belong to the profiles and stay put. Click the curve to pick a span: Add point puts the new point where you clicked.</source>
+        <translation>3B görünümde bir kılavuz noktasına tıklayın ve gizmo ile taşıyın (oklar: eksen boyunca, kareler: düzlemde, küp: serbest) ya da noktanın kendisini sürükleyin. Beyaz uç noktalar profillere aittir, yerinde kalır. Bir eğri parçası seçmek için eğriye tıklayın: Nokta ekle yeni noktayı tıkladığınız yere koyar.</translation>
+    </message>
+    <message>
+        <location line="+22" />
+        <source>Guide</source>
+        <translation>Kılavuz</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Curve type</source>
+        <translation>Eğri tipi</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Hermite (C1)</source>
+        <translation>Hermite (C1)</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Smooth (C2)</source>
+        <translation>Düzgün (C2)</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>B-spline (control points)</source>
+        <translation>B-spline (kontrol noktalı)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Hermite: the older curve through the points, shaped by Tension. Smooth: curve through the points without curvature jumps. B-spline: the points are control points; the curve stays inside their polygon (no bulges or loops) but does not pass through them</source>
+        <translation>Hermite: noktalardan geçen eski eğri, Gerginlik ile biçimlenir. Düzgün: noktalardan geçen, eğriliği sıçramayan eğri. B-spline: noktalar kontrol noktasıdır; eğri onların çokgeninin içinde kalır (şişme ya da döngü yapmaz) ama üzerlerinden geçmez</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Tension</source>
+        <translation>Gerginlik</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Pulls the guide toward the straight lines between the points. Higher: less bulge between the points</source>
+        <translation>Kılavuzu noktalar arasındaki düz çizgilere doğru çeker. Yükseldikçe noktalar arasındaki şişme azalır</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>End scale</source>
+        <translation>Uç ölçeği</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>End angle</source>
+        <translation>Uç açısı</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Free end: turns the end direction (and the end face) by this angle. Positive: bends further the way the guide already bends. 0: the end follows the last span</source>
+        <translation>Serbest uç: uç yönünü (ve uç yüzünü) bu açı kadar döndürür. Pozitif: kılavuzun zaten kıvrıldığı yöne doğru daha çok kıvırır. 0: uç, son aralığı izler</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>End pitch</source>
+        <translation>Uç eğimi</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Free end: tilts the end direction out of the plane the guide bends in. Use it with End angle to aim the end in any direction</source>
+        <translation>Serbest uç: uç yönünü kılavuzun kıvrıldığı düzlemden dışarı yatırır. Uç açısıyla birlikte ucu istenen yöne çevirir</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>New Rail Pipes in their own Body</source>
+        <translation>Yeni raylı borular kendi Body'sinde</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: each new Rail Pipe gets its own Body, so pipes don't recompute and fuse together (faster). Applies to the next pipe; in the Part workbench pipes are always separate solids</source>
+        <translation>PartDesign: her yeni raylı boru kendi Body'sinde olur, borular birlikte yeniden hesaplanmaz ve birleştirilmez (daha hızlı). Sonraki boruya uygulanır; Part workbench'te borular her zaman ayrı katıdır</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Shell (hollow pipe, open ends)</source>
+        <translation>Kabuk (içi boş, uçları açık boru)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Makes the pipe hollow with the wall thickness below; computed when you press OK</source>
+        <translation>Boruyu aşağıdaki et kalınlığıyla içi boş yapar; OK'e basınca hesaplanır</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Wall thickness</source>
+        <translation>Et kalınlığı</translation>
+    </message>
+    <message>
+        <location filename="../../relink.py" line="+45" />
+        <source>... and %d more</source>
+        <translation>... ve %d tane daha</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>These objects look like Pimp My FreeCAD objects but are not linked to it:</source>
+        <translation>Bu nesneler Pimp My FreeCAD nesnelerine benziyor ama ona bağlı değil:</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Link them to Pimp My FreeCAD? If one of them belongs to another add-on, that add-on will no longer control it. You can undo this step.</source>
+        <translation>Pimp My FreeCAD'e bağlansın mı? Bunlardan biri başka bir eklentiye aitse o eklenti artık onu yönetemez. Bu adımı geri alabilirsiniz.</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <location line="+17" />
+        <source>Relink objects</source>
+        <translation>Nesneleri yeniden bağla</translation>
+    </message>
+    <message>
+        <location line="-4" />
+        <source>Relink objects: nothing to relink in %s.
+</source>
+        <translation>Nesneleri yeniden bağla: %s içinde bağlanacak nesne yok.
+</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Relink objects: %d object(s) linked to Pimp My FreeCAD (save the document to keep it).
+</source>
+        <translation>Nesneleri yeniden bağla: %d nesne Pimp My FreeCAD'e bağlandı (kalıcı olması için belgeyi kaydedin).
+</translation>
+    </message>
+    <message>
+        <location filename="../../stepcheck.py" line="-49" />
+        <source>the check failed</source>
+        <translation>denetim başarısız</translation>
+    </message>
+    <message>
+        <location line="+24" />
+        <location line="+2" />
+        <source>Read back</source>
+        <translation>Geri okuma</translation>
+    </message>
+    <message>
+        <location line="-2" />
+        <source>the shape read from STEP is not valid</source>
+        <translation>STEP'ten okunan şekil geçerli değil</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>the shape read from STEP is valid</source>
+        <translation>STEP'ten okunan şekil geçerli</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Solids after STEP</source>
+        <translation>STEP sonrası katılar</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Faces after STEP</source>
+        <translation>STEP sonrası yüzler</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Edges after STEP</source>
+        <translation>STEP sonrası kenarlar</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Volume after STEP</source>
+        <translation>STEP sonrası hacim</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Bounding box after STEP</source>
+        <translation>STEP sonrası sınır kutusu</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>no faces to export</source>
+        <translation>aktarılacak yüz yok</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+2" />
+        <source>Valid shape</source>
+        <translation>Geçerli şekil</translation>
+    </message>
+    <message>
+        <location line="-2" />
+        <location line="+9" />
+        <source>yes</source>
+        <translation>evet</translation>
+    </message>
+    <message>
+        <location line="-7" />
+        <source>no</source>
+        <translation>hayır</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Strict check</source>
+        <translation>Sıkı denetim</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>no problems</source>
+        <translation>sorun yok</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <location line="+2" />
+        <source>Solids</source>
+        <translation>Katılar</translation>
+    </message>
+    <message>
+        <location line="-2" />
+        <source>none: this is a surface, not a solid</source>
+        <translation>yok: bu bir yüzey, katı değil</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Closed</source>
+        <translation>Kapalı</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>an open shell</source>
+        <translation>açık kabuk var</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Largest tolerance</source>
+        <translation>En büyük tolerans</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Very short edges</source>
+        <translation>Çok kısa kenarlar</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Faces</source>
+        <translation>Yüzler</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <location line="+2" />
+        <source>Export to STEP</source>
+        <translation>STEP'e aktarım</translation>
+    </message>
+    <message>
+        <location line="+22" />
+        <source>STEP check</source>
+        <translation>STEP kontrolü</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Check</source>
+        <translation>Denetim</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Result</source>
+        <translation>Sonuç</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Details</source>
+        <translation>Ayrıntı</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>OK</source>
+        <translation>Tamam</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Info</source>
+        <translation>Bilgi</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Warning</source>
+        <translation>Uyarı</translation>
+    </message>
+    <message>
+        <location line="+0" />
+        <source>Error</source>
+        <translation>Hata</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_BodySweep</name>
+    <message>
+        <location filename="../../commands.py" line="-295" />
+        <source>Body Sweep</source>
+        <translation>Gövde Süpürme</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Sweep a solid tool along a path and cut one or more Bodies with the swept volume. Select the tool, the path (edges or a sketch) and the Bodies to cut, in this order</source>
+        <translation>Bir alet katısını yol boyunca süpürür ve süpürülen hacimle bir ya da birden fazla gövdeyi keser. Sırayla aleti, yolu (kenarlar ya da sketch) ve kesilecek gövdeleri seçin</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_CoreToolbars</name>
+    <message>
+        <location line="+248" />
+        <source>Show the tools in the PartDesign and Part toolbars</source>
+        <translation>Araçları PartDesign ve Part araç çubuklarında da göster</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. Takes effect after switching workbenches</source>
+        <translation>Pimp My FreeCAD araçlarını PartDesign ve Part workbench'lerinin araç çubuklarına ekler. Workbench değiştirince geçerli olur</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Dome</name>
+    <message>
+        <location line="-220" />
+        <source>Dome</source>
+        <translation>Kubbe</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: raise a flat face into a dome that meets its edges tangent to the neighbouring faces, filleted edges and vertical walls alike</source>
+        <translation>PartDesign: düz bir yüzü, kenarlarda komşu yüzlere teğet bir kubbeye dönüştürür; fillet'li kenarda da dik duvarda da</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicLoft</name>
+    <message>
+        <location line="-145" />
+        <source>Magic Loft</source>
+        <translation>Sihirli Loft</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: add a clean loft through two or more closed profiles (also 3D edge loops), with selected or automatic guides. Open curves in the selection become guides</source>
+        <translation>PartDesign: iki ya da daha fazla kapalı profilden (3B kenar halkaları da) temiz loft ekler; rehberler seçilir ya da otomatik oluşur. Seçimdeki açık eğriler rehber olur</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicLoftCut</name>
+    <message>
+        <location line="-4" />
+        <source>Magic Loft Cut</source>
+        <translation>Sihirli Loft Oyma</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: cut a loft through two or more closed profiles, with selected or automatic guides</source>
+        <translation>PartDesign: iki ya da daha fazla kapalı profilden loft oyar; rehberler seçilir ya da otomatik oluşur</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicPad</name>
+    <message>
+        <location line="+61" />
+        <source>Magic Pad</source>
+        <translation>Magic Pad</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Pad and Pocket in one tool. Pull the arrow out of the solid to add, push it in to cut. Up to body stops where the profile first meets the Body; twist and taper. In the Part workbench it makes the pulled solid only, like Extrude</source>
+        <translation>Pad ve Pocket tek araçta. Oku katının dışına çekmek ekler, içine itmek keser. Gövdeye kadar, profilin gövdeye ilk değdiği yerde durur; burulma ve eğim. Part tezgâhında Extrude gibi yalnız çekilen katıyı üretir</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap</name>
+    <message>
+        <location line="+233" />
+        <source>Matcap</source>
+        <translation>Matcap</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Matcap, zebra or draft view of Part and PartDesign shapes: choose one or turn it off</source>
+        <translation>Part ve PartDesign şekillerinde matcap, zebra ya da kalıp açısı görünümü: birini seçin ya da kapatın</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MatcapLights</name>
+    <message>
+        <location line="+11" />
+        <source>Matcap with FreeCAD lights</source>
+        <translation>Matcap FreeCAD ışıklarıyla</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Light the matcap with FreeCAD's headlight, backlight and fill light (Preferences &gt; Display &gt; 3D View). Off: the matcap's own studio light. Zebra, Metal and Draft are not affected</source>
+        <translation>Matcap'i FreeCAD'in ana, arka ve dolgu ışığıyla aydınlatır (Tercihler &gt; Görüntü &gt; 3B Görünüm). Kapalı: matcap'in kendi stüdyo ışığı. Zebra, Metal ve Kalıp açısı etkilenmez</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_black</name>
+    <message>
+        <location line="-55" />
+        <source>Black plastic</source>
+        <translation>Siyah plastik</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_ceramic</name>
+    <message>
+        <location line="+1" />
+        <source>Ceramic</source>
+        <translation>Seramik</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_clay</name>
+    <message>
+        <location line="-3" />
+        <source>Clay</source>
+        <translation>Kil</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_draft</name>
+    <message>
+        <location line="+6" />
+        <source>Draft analysis</source>
+        <translation>Kalıp açısı analizi</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_metal</name>
+    <message>
+        <location line="-2" />
+        <source>Metal</source>
+        <translation>Metal</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_off</name>
+    <message>
+        <location line="-5" />
+        <source>Matcap off</source>
+        <translation>Matcap kapalı</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_plastic</name>
+    <message>
+        <location line="+2" />
+        <source>Plastic</source>
+        <translation>Plastik</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Matcap_zebra</name>
+    <message>
+        <location line="+4" />
+        <source>Zebra</source>
+        <translation>Zebra</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_RailGroove</name>
+    <message>
+        <location line="-340" />
+        <source>Rail Groove</source>
+        <translation>Raylı kanal</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: cut a groove along a guide curve from a flat face or closed sketch (and to a second one). Edit GuidePoints, Tension and EndScale in the property view</source>
+        <translation>PartDesign: düz bir yüzden ya da kapalı sketch'ten (ve ikincisine) kılavuz eğri boyunca kanal oyar. GuidePoints, Tension ve EndScale özellik panelinden düzenlenir</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_RailPipe</name>
+    <message>
+        <location line="+2" />
+        <source>Rail Pipe</source>
+        <translation>Raylı boru</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
+        <translation>PartDesign: düz bir yüzden ya da kapalı sketch'ten ikincisine ya da serbest uca, kılavuz eğri boyunca boru ekler. GuidePoints, Tension ve EndScale özellik panelinden düzenlenir</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_RailPipeOwnBody</name>
+    <message>
+        <location line="+317" />
+        <source>Rail Pipe in its own Body</source>
+        <translation>Raylı boru kendi Body'sinde</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with SubShapeBinders), so pipes don't recompute and fuse together. Fuse the Bodies later if you need one solid</source>
+        <translation>PartDesign: her yeni raylı boru kendi Body'sinde olur (profilleri SubShapeBinder ile bağlanır), borular birlikte yeniden hesaplanmaz ve birleştirilmez. Tek katı gerekirse Body'leri sonra birleştirin</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_Relink</name>
+    <message>
+        <location line="+110" />
+        <source>Relink objects to Pimp My FreeCAD...</source>
+        <translation>Nesneleri Pimp My FreeCAD'e yeniden bağla...</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an older version, or with SubD Modeler's Rail Pipe) and link them after you confirm</source>
+        <translation>Pimp My FreeCAD nesnelerine benzeyen ama ona bağlı olmayan nesneleri bulur (eski bir sürümle ya da SubD Modeler'ın Rail Pipe'ıyla yapılmış) ve onayınızdan sonra bağlar</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_StepCheck</name>
+    <message>
+        <location line="-23" />
+        <source>STEP check</source>
+        <translation>STEP kontrolü</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Check the selected shapes for STEP export: valid, closed, tolerances, and what comes back after a test export. The shapes do not change</source>
+        <translation>Seçili şekilleri STEP için denetler: geçerlilik, kapalılık, toleranslar ve deneme aktarımından dönen sonuç. Şekiller değişmez</translation>
+    </message>
+</context>
+<context>
+    <name>Workbench</name>
+    <message>
+        <location filename="../../init_gui.py" line="+21" />
+        <location line="+8" />
+        <location line="+1" />
+        <source>Pimp My FreeCAD</source>
+        <translation>Pimp My FreeCAD</translation>
+    </message>
+    <message>
+        <location line="-8" />
+        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep</source>
+        <translation>PartDesign ve Part için ek modelleme araçları: düzenlenebilir bir kılavuz eğri boyunca Raylı boru / Raylı kanal, Magic Pad, Sihirli Loft, Kubbe, Gövde Süpürme</translation>
+    </message>
+</context>
+</TS>

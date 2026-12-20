@@ -17,7 +17,7 @@ from PySide import QtCore, QtWidgets
 
 from . import common as sm
 from . import railpipe as rp
-from .i18n import T
+from .i18n import translate
 
 V = App.Vector
 _editor = None
@@ -76,7 +76,7 @@ class Editor(object):
         self.drag = None
         self.cable = False
         self.elastic = 0.1
-        self.doc.openTransaction(T("Edit Rail Pipe"))
+        self.doc.openTransaction(translate("PimpMyFreeCAD", "Edit Rail Pipe"))
         # cizim: egri, sabit uclar, tasinabilir noktalar, secili nokta (derinlik testi olmadan: govdenin icinde de)
         self.c_coord, self.c_line = coin.SoCoordinate3(), coin.SoLineSet()
         self.f_coord, self.f_pts = coin.SoCoordinate3(), coin.SoPointSet()
@@ -476,15 +476,15 @@ class Panel(object):
     def __init__(self, ed):
         self.ed = ed
         self.form = w = QtWidgets.QWidget()
-        w.setWindowTitle(T("Rail Pipe"))
+        w.setWindowTitle(translate("PimpMyFreeCAD", "Rail Pipe"))
         lay = QtWidgets.QVBoxLayout(w)
-        tip = QtWidgets.QLabel(T("Click a guide point in the 3D view and move it with the gizmo (arrows: along an "
+        tip = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Click a guide point in the 3D view and move it with the gizmo (arrows: along an "
                                  "axis, squares: in a plane, cube: free) or drag the point itself. The white end "
                                  "points belong to the profiles and stay put. Click the curve to pick a span: Add "
                                  "point puts the new point where you clicked."))
         tip.setWordWrap(True)
         lay.addWidget(tip)
-        g = QtWidgets.QGroupBox(T("Selected point"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Selected point"))
         grid = QtWidgets.QGridLayout(g)
         self.xyz = []
         for k, a in enumerate("XYZ"):
@@ -494,74 +494,74 @@ class Panel(object):
             grid.addWidget(b, k, 1)
             self.xyz.append(b)
         row = QtWidgets.QHBoxLayout()
-        for text, fn in ((T("Add point"), ed.add_point), (T("Delete point"), ed.delete_point)):
+        for text, fn in ((translate("PimpMyFreeCAD", "Add point"), ed.add_point), (translate("PimpMyFreeCAD", "Delete point"), ed.delete_point)):
             b = QtWidgets.QPushButton(text)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             row.addWidget(b)
         grid.addLayout(row, 3, 0, 1, 2)
         lay.addWidget(g)
-        g = QtWidgets.QGroupBox(T("Guide"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Guide"))
         grid = QtWidgets.QGridLayout(g)
-        self.cable = QtWidgets.QCheckBox(T("Move neighbors"))
-        self.cable.setToolTip(T("The guide follows the dragged point like a cable"))
+        self.cable = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Move neighbors"))
+        self.cable.setToolTip(translate("PimpMyFreeCAD", "The guide follows the dragged point like a cable"))
         self.cable.toggled.connect(lambda on: setattr(self.ed, "cable", bool(on)))
         grid.addWidget(self.cable, 0, 0, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Elasticity")), 1, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Elasticity")), 1, 0)
         self.elastic = self._spin(0.0, 1.0, 2, "", 0.05)
         self.elastic.setValue(ed.elastic)
         self.elastic.valueChanged.connect(lambda v: setattr(self.ed, "elastic", float(v)))
         grid.addWidget(self.elastic, 1, 1)
-        grid.addWidget(QtWidgets.QLabel(T("Curve type")), 2, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Curve type")), 2, 0)
         self.gtype = QtWidgets.QComboBox()
         self.gtypes = ("Hermite", "Smooth", "BSpline")
-        for name in (T("Hermite (C1)"), T("Smooth (C2)"), T("B-spline (control points)")):
+        for name in (translate("PimpMyFreeCAD", "Hermite (C1)"), translate("PimpMyFreeCAD", "Smooth (C2)"), translate("PimpMyFreeCAD", "B-spline (control points)")):
             self.gtype.addItem(name)
-        self.gtype.setToolTip(T("Hermite: the older curve through the points, shaped by Tension. Smooth: curve through "
+        self.gtype.setToolTip(translate("PimpMyFreeCAD", "Hermite: the older curve through the points, shaped by Tension. Smooth: curve through "
                                 "the points without curvature jumps. B-spline: the points are control points; the "
                                 "curve stays inside their polygon (no bulges or loops) but does not pass through them"))
         self.gtype.setCurrentIndex(self.gtypes.index(rp.guide_type(ed.obj)))
         self.gtype.currentIndexChanged.connect(self._gtype_changed)
         grid.addWidget(self.gtype, 2, 1)
-        grid.addWidget(QtWidgets.QLabel(T("Tension")), 3, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Tension")), 3, 0)
         self.tension = self._spin(0.0, 1.0, 2, "", 0.05)
-        self.tension.setToolTip(T("Pulls the guide toward the straight lines between the points. Higher: less bulge "
+        self.tension.setToolTip(translate("PimpMyFreeCAD", "Pulls the guide toward the straight lines between the points. Higher: less bulge "
                                   "between the points"))
         self.tension.setValue(ed.obj.Tension)
         self.tension.setEnabled(rp.guide_type(ed.obj) != "BSpline")
         self.tension.valueChanged.connect(lambda v: self.ed.set_prop("Tension", float(v)))
         grid.addWidget(self.tension, 3, 1)
-        grid.addWidget(QtWidgets.QLabel(T("End scale")), 4, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "End scale")), 4, 0)
         self.scale = self._spin(0.01, 100.0, 3, " x", 0.05)
         self.scale.setValue(ed.obj.EndScale)
         self.scale.setEnabled(ed.free_end())
         self.scale.valueChanged.connect(lambda v: self.ed.set_prop("EndScale", float(v)))
         grid.addWidget(self.scale, 4, 1)
-        grid.addWidget(QtWidgets.QLabel(T("End angle")), 5, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "End angle")), 5, 0)
         self.endang = self._spin(-180.0, 180.0, 2, " \u00b0", 1.0)
-        self.endang.setToolTip(T("Free end: turns the end direction (and the end face) by this angle. Positive: bends "
+        self.endang.setToolTip(translate("PimpMyFreeCAD", "Free end: turns the end direction (and the end face) by this angle. Positive: bends "
                                  "further the way the guide already bends. 0: the end follows the last span"))
         self.endang.setValue(float(ed.obj.EndAngle))
         self.endang.setEnabled(ed.free_end())
         self.endang.valueChanged.connect(lambda v: self.ed.set_prop("EndAngle", float(v)))
         grid.addWidget(self.endang, 5, 1)
-        grid.addWidget(QtWidgets.QLabel(T("End pitch")), 6, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "End pitch")), 6, 0)
         self.endpitch = self._spin(-180.0, 180.0, 2, " \u00b0", 1.0)
-        self.endpitch.setToolTip(T("Free end: tilts the end direction out of the plane the guide bends in. Use it with "
+        self.endpitch.setToolTip(translate("PimpMyFreeCAD", "Free end: tilts the end direction out of the plane the guide bends in. Use it with "
                                    "End angle to aim the end in any direction"))
         self.endpitch.setValue(float(getattr(ed.obj, "EndPitch", 0.0)))
         self.endpitch.setEnabled(ed.free_end())
         self.endpitch.valueChanged.connect(lambda v: self.ed.set_prop("EndPitch", float(v)))
         grid.addWidget(self.endpitch, 6, 1)
-        self.rev = QtWidgets.QCheckBox(T("Reversed"))
+        self.rev = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Reversed"))
         self.rev.setChecked(bool(ed.obj.Reversed))
         self.rev.toggled.connect(lambda on: self.ed.set_prop("Reversed", bool(on)))
         grid.addWidget(self.rev, 7, 0, 1, 2)
         lay.addWidget(g)
         from . import commands                                # secenek: sonraki Rail Pipe'lar (bu boruyu degistirmez)
-        g = QtWidgets.QGroupBox(T("Options"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Options"))
         grid = QtWidgets.QGridLayout(g)
-        own = QtWidgets.QCheckBox(T("New Rail Pipes in their own Body"))
-        own.setToolTip(T("PartDesign: each new Rail Pipe gets its own Body, so pipes don't recompute and fuse "
+        own = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "New Rail Pipes in their own Body"))
+        own.setToolTip(translate("PimpMyFreeCAD", "PartDesign: each new Rail Pipe gets its own Body, so pipes don't recompute and fuse "
                          "together (faster). Applies to the next pipe; in the Part workbench pipes are always "
                          "separate solids"))
         own.setChecked(commands.own_body())
@@ -569,13 +569,13 @@ class Panel(object):
         grid.addWidget(own, 0, 0, 1, 2)
         o = ed.obj                                         # bu boru: ici bos (Shell) ve et kalinligi
         pipe = o.TypeId != "PartDesign::FeatureSubtractivePython" and "Shell" in o.PropertiesList
-        shell = QtWidgets.QCheckBox(T("Shell (hollow pipe, open ends)"))
-        shell.setToolTip(T("Makes the pipe hollow with the wall thickness below; computed when you press OK"))
+        shell = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Shell (hollow pipe, open ends)"))
+        shell.setToolTip(translate("PimpMyFreeCAD", "Makes the pipe hollow with the wall thickness below; computed when you press OK"))
         shell.setChecked(bool(getattr(o, "Shell", False)))
         shell.setEnabled(pipe)
         shell.toggled.connect(lambda on: self.ed.set_prop("Shell", bool(on)))
         grid.addWidget(shell, 1, 0, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Wall thickness")), 2, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Wall thickness")), 2, 0)
         wall = self._spin(0.01, 1000.0, 3, " mm", 0.5)
         wall.setValue(float(getattr(o, "WallThickness", 2.0)))
         wall.setEnabled(pipe)

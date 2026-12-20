@@ -15,16 +15,16 @@ from PySide import QtCore, QtWidgets
 
 from . import common as sm
 from . import magicpad as mp
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 
 V = App.Vector
 _editor = None
 fresh = None                                               # komutun yeni olusturdugu nesne: Cancel onu da geri alir
 ADD_RGB, CUT_RGB = (0.15, 0.80, 0.45), (0.90, 0.20, 0.20)
 GIZMO_PX = 80.0                                            # ok boyu (ekranda piksel, yaklasik)
-MODE_TEXT = {"Length": "Length", "TwoLengths": "Two lengths", "Symmetric": "Symmetric", "ThroughAll": "Through all",
-             "UpToBody": "Up to body", "UpToFirst": "Up to first face", "UpToLast": "Up to last face",
-             "UpToFace": "Up to face", "UpToShape": "Up to shape"}
+MODE_TEXT = {"Length": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Length"), "TwoLengths": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Two lengths"), "Symmetric": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Symmetric"), "ThroughAll": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Through all"),
+             "UpToBody": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to body"), "UpToFirst": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to first face"), "UpToLast": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to last face"),
+             "UpToFace": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to face"), "UpToShape": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to shape")}
 
 
 def start(obj):
@@ -436,7 +436,7 @@ class Editor(object):
         self.axis = None                                   # (merkez, yon) yerel
         self.error = None
         self.prof = None
-        sm.edit_transaction(self.fresh, T("Edit Magic Pad"), self.doc)   # yeni nesne: olusturma adimina devam
+        sm.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Magic Pad"), self.doc)   # yeni nesne: olusturma adimina devam
         mp.miss_prop(obj)                                  # eski surumle yapilmis nesnelere yeni ozellikler (Offset)
         self.parent = sm._scene_parent(self.view)
         self._nodes()
@@ -519,7 +519,7 @@ class Editor(object):
             self.prof = mp.profile(obj)
         prof = self.prof
         if isinstance(prof, str):
-            self._show(None, T(prof))
+            self._show(None, translate("PimpMyFreeCAD", prof))
             return
         face, c, n, origin, on_body = prof[:5]
         n = mp.direction(obj, prof, n)
@@ -772,7 +772,7 @@ class Panel(object):
         obj = ed.obj
         self.syncing = False
         self.form = w = QtWidgets.QWidget()
-        w.setWindowTitle(T("Magic Pad"))
+        w.setWindowTitle(translate("PimpMyFreeCAD", "Magic Pad"))
         lay = QtWidgets.QVBoxLayout(w)
         self.err = QtWidgets.QLabel()
         self.err.setWordWrap(True)
@@ -780,38 +780,38 @@ class Panel(object):
         lay.addWidget(self.err)
         self.op = QtWidgets.QLabel()
         lay.addWidget(self.op)
-        hint = QtWidgets.QLabel(T("Drag the arrow: out of the solid adds, into it cuts."))
+        hint = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Drag the arrow: out of the solid adds, into it cuts."))
         hint.setWordWrap(True)
         lay.addWidget(hint)
-        tip = QtWidgets.QLabel("\u21c5  " + T("Double-click the arrow to flip the direction."))
+        tip = QtWidgets.QLabel("\u21c5  " + translate("PimpMyFreeCAD", "Double-click the arrow to flip the direction."))
         tip.setWordWrap(True)
         tip.setStyleSheet("color: #e0a040;")               # okun yazisiyla ayni turuncu ton
         lay.addWidget(tip)
-        g = QtWidgets.QGroupBox(T("Extent"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Extent"))
         f = QtWidgets.QFormLayout(g)
         self.mode = QtWidgets.QComboBox()
         for m in mp.MODES:
-            self.mode.addItem(T(MODE_TEXT[m]), m)
-        f.addRow(T("Type"), self.mode)
+            self.mode.addItem(translate("PimpMyFreeCAD", MODE_TEXT[m]), m)
+        f.addRow(translate("PimpMyFreeCAD", "Type"), self.mode)
         self.length = self._qspin("Length", "mm", -1e6, 1e6)
-        f.addRow(T("Length"), self.length)
+        f.addRow(translate("PimpMyFreeCAD", "Length"), self.length)
         self.length2 = self._qspin("Length2", "mm", 0.0, 1e6)
-        self.l2_label = QtWidgets.QLabel(T("Second length"))
+        self.l2_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Second length"))
         f.addRow(self.l2_label, self.length2)
         self.miss = QtWidgets.QComboBox()
-        self.miss.addItem(T("Cut off"), "Cut")
-        self.miss.addItem(T("Go to Length"), "Length")
-        self.miss_label = QtWidgets.QLabel(T("Missed part"))
-        self.miss.setToolTip(T("Up to body: what happens to the part of the profile that does not meet the Body"))
+        self.miss.addItem(translate("PimpMyFreeCAD", "Cut off"), "Cut")
+        self.miss.addItem(translate("PimpMyFreeCAD", "Go to Length"), "Length")
+        self.miss_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Missed part"))
+        self.miss.setToolTip(translate("PimpMyFreeCAD", "Up to body: what happens to the part of the profile that does not meet the Body"))
         f.addRow(self.miss_label, self.miss)
         self.offset = self._qspin("Offset", "mm", -1e6, 1e6)
-        self.offset.setToolTip(T("Shifts where the feature stops: positive goes past the target, negative stops "
+        self.offset.setToolTip(translate("PimpMyFreeCAD", "Shifts where the feature stops: positive goes past the target, negative stops "
                                  "before it"))
-        self.off_label = QtWidgets.QLabel(T("Offset to the target"))
+        self.off_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Offset to the target"))
         f.addRow(self.off_label, self.offset)
-        self.pick = QtWidgets.QPushButton(T("Select..."))
+        self.pick = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Select..."))
         self.pick.setCheckable(True)
-        self.pick.setToolTip(T("Then click the face (Up to face) or the solid (Up to shape) in the 3D view"))
+        self.pick.setToolTip(translate("PimpMyFreeCAD", "Then click the face (Up to face) or the solid (Up to shape) in the 3D view"))
         self.target = QtWidgets.QLabel()
         self.target.setWordWrap(True)
         tw = QtWidgets.QWidget()
@@ -819,14 +819,14 @@ class Panel(object):
         tl.setContentsMargins(0, 0, 0, 0)
         tl.addWidget(self.pick)
         tl.addWidget(self.target, 1)
-        self.t_label = QtWidgets.QLabel(T("Target"))
+        self.t_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Target"))
         f.addRow(self.t_label, tw)
         self.pick.toggled.connect(self._pick_toggled)
         self.observer = None
         self.pick_kind = None
-        self.bpick = QtWidgets.QPushButton(T("Select..."))
+        self.bpick = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Select..."))
         self.bpick.setCheckable(True)
-        self.bpick.setToolTip(T("Solid the profile belongs to (not changed): gives the outward side and where the Up "
+        self.bpick.setToolTip(translate("PimpMyFreeCAD", "Solid the profile belongs to (not changed): gives the outward side and where the Up "
                                 "to modes stop"))
         self.blabel = QtWidgets.QLabel()
         self.blabel.setWordWrap(True)
@@ -835,27 +835,27 @@ class Panel(object):
         bl.setContentsMargins(0, 0, 0, 0)
         bl.addWidget(self.bpick)
         bl.addWidget(self.blabel, 1)
-        self.b_label = QtWidgets.QLabel(T("Reference"))
+        self.b_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Reference"))
         f.addRow(self.b_label, bw)
         self.bpick.toggled.connect(self._bpick_toggled)
-        self.rev = QtWidgets.QCheckBox(T("Reversed"))
+        self.rev = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Reversed"))
         f.addRow(self.rev)
         self.opmode = QtWidgets.QComboBox()
-        self.opmode.addItem(T("Auto (by direction)"), "Auto")
-        self.opmode.addItem(T("Add"), "Add")
-        self.opmode.addItem(T("Cut"), "Cut")
-        self.opmode.setToolTip(T("Auto: into the solid cuts, out of it adds. Choose Add or Cut when the direction "
+        self.opmode.addItem(translate("PimpMyFreeCAD", "Auto (by direction)"), "Auto")
+        self.opmode.addItem(translate("PimpMyFreeCAD", "Add"), "Add")
+        self.opmode.addItem(translate("PimpMyFreeCAD", "Cut"), "Cut")
+        self.opmode.setToolTip(translate("PimpMyFreeCAD", "Auto: into the solid cuts, out of it adds. Choose Add or Cut when the direction "
                                  "does not tell it right."))
-        self.opmode_label = QtWidgets.QLabel(T("Operation"))
+        self.opmode_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Operation"))
         f.addRow(self.opmode_label, self.opmode)
         self.dirmode = QtWidgets.QComboBox()
-        self.dirmode.addItem(T("Face normal"), "Normal")
-        self.dirmode.addItem(T("Average of the faces"), "Average")
-        self.dirmode.addItem(T("Custom (edge, face or axis)"), "Custom")
-        f.addRow(T("Direction"), self.dirmode)
-        self.dpick = QtWidgets.QPushButton(T("Select..."))
+        self.dirmode.addItem(translate("PimpMyFreeCAD", "Face normal"), "Normal")
+        self.dirmode.addItem(translate("PimpMyFreeCAD", "Average of the faces"), "Average")
+        self.dirmode.addItem(translate("PimpMyFreeCAD", "Custom (edge, face or axis)"), "Custom")
+        f.addRow(translate("PimpMyFreeCAD", "Direction"), self.dirmode)
+        self.dpick = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Select..."))
         self.dpick.setCheckable(True)
-        self.dpick.setToolTip(T("Then click a straight edge, a flat face or a datum axis in the 3D view"))
+        self.dpick.setToolTip(translate("PimpMyFreeCAD", "Then click a straight edge, a flat face or a datum axis in the 3D view"))
         self.dref = QtWidgets.QLabel()
         self.dref.setWordWrap(True)
         dw = QtWidgets.QWidget()
@@ -863,31 +863,31 @@ class Panel(object):
         dl.setContentsMargins(0, 0, 0, 0)
         dl.addWidget(self.dpick)
         dl.addWidget(self.dref, 1)
-        self.d_label = QtWidgets.QLabel(T("Axis"))
+        self.d_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Axis"))
         f.addRow(self.d_label, dw)
         self.dpick.toggled.connect(self._dpick_toggled)
         self.sides = QtWidgets.QComboBox()
-        self.sides.addItem(T("Follow the neighbouring faces"), "Neighbours")
-        self.sides.addItem(T("Perpendicular (like Pad)"), "Perpendicular")
-        self.sides_label = QtWidgets.QLabel(T("Side walls"))
+        self.sides.addItem(translate("PimpMyFreeCAD", "Follow the neighbouring faces"), "Neighbours")
+        self.sides.addItem(translate("PimpMyFreeCAD", "Perpendicular (like Pad)"), "Perpendicular")
+        self.sides_label = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Side walls"))
         f.addRow(self.sides_label, self.sides)
         lay.addWidget(g)
-        g = QtWidgets.QGroupBox(T("Shape"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Shape"))
         f = QtWidgets.QFormLayout(g)
         self.taper = self._qspin("TaperAngle", "°", -89.0, 89.0)
-        f.addRow(T("Taper angle"), self.taper)
+        f.addRow(translate("PimpMyFreeCAD", "Taper angle"), self.taper)
         self.twist = self._qspin("Twist", "°", -3600.0, 3600.0)
-        f.addRow(T("Twist"), self.twist)
+        f.addRow(translate("PimpMyFreeCAD", "Twist"), self.twist)
         self.center = QtWidgets.QComboBox()
-        self.center.addItem(T("Profile center"), "Profile center")
-        self.center.addItem(T("Sketch origin"), "Sketch origin")
-        f.addRow(T("Twist axis"), self.center)
-        self.ease = QtWidgets.QCheckBox(T("Ease in / out"))
+        self.center.addItem(translate("PimpMyFreeCAD", "Profile center"), "Profile center")
+        self.center.addItem(translate("PimpMyFreeCAD", "Sketch origin"), "Sketch origin")
+        f.addRow(translate("PimpMyFreeCAD", "Twist axis"), self.center)
+        self.ease = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Ease in / out"))
         f.addRow(self.ease)
-        self.refine = QtWidgets.QCheckBox(T("Refine"))
+        self.refine = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Refine"))
         f.addRow(self.refine)
         lay.addWidget(g)
-        note = QtWidgets.QLabel(T("Twist and taper rebuild the side faces: turning them on or off, or changing the "
+        note = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Twist and taper rebuild the side faces: turning them on or off, or changing the "
                                   "profile of a twisted feature, can break fillets and sketches attached to it."))
         note.setWordWrap(True)
         note.setStyleSheet("color: gray;")
@@ -998,7 +998,7 @@ class Panel(object):
             self.mode.model().item(k).setEnabled(not part)
         b = getattr(o, "Reference", None)
         if self.pick_kind != "base":
-            self.blabel.setText(b.Label if b is not None else T("(none)"))
+            self.blabel.setText(b.Label if b is not None else translate("PimpMyFreeCAD", "(none)"))
         faces = self._face_profile()
         custom = getattr(o, "ExtrudeDir", "Normal") == "Custom"
         self.dpick.setVisible(custom)
@@ -1039,14 +1039,14 @@ class Panel(object):
     def status(self, err):
         self.err.setText(err or "")
         self.err.setVisible(bool(err))
-        self.op.setText("<b>%s</b>" % (T("Cut") if mp.operation(self.ed.obj, self.ed.prof) == "Subtraction"
-                                       else T("Add")))
+        self.op.setText("<b>%s</b>" % (translate("PimpMyFreeCAD", "Cut") if mp.operation(self.ed.obj, self.ed.prof) == "Subtraction"
+                                       else translate("PimpMyFreeCAD", "Add")))
 
     # --- hedef secimi (Yuze / sekle kadar) ---
     def _target_text(self):
         link = getattr(self.ed.obj, "UpToTarget", None)
         if not link or link[0] is None:
-            return T("(none)")
+            return translate("PimpMyFreeCAD", "(none)")
         subs = [x for x in (link[1] or []) if x]
         return link[0].Label + (" : " + subs[0] if subs else "")
 
@@ -1057,7 +1057,7 @@ class Panel(object):
     def _dir_text(self):
         link = getattr(self.ed.obj, "DirRef", None)
         if not link or link[0] is None:
-            return T("(none)")
+            return translate("PimpMyFreeCAD", "(none)")
         subs = [x for x in (link[1] or []) if x]
         return link[0].Label + (" : " + subs[0] if subs else "")
 
@@ -1072,7 +1072,7 @@ class Panel(object):
         Gui.Selection.addObserver(self.observer)
         Gui.Selection.clearSelection()
         self.ed.picking(True)
-        label.setText(T("Click the target in the 3D view") if kind == "target" else T("Click the axis in the 3D view"))
+        label.setText(translate("PimpMyFreeCAD", "Click the target in the 3D view") if kind == "target" else translate("PimpMyFreeCAD", "Click the axis in the 3D view"))
 
     def _pick_toggled(self, on):
         if on:
@@ -1084,7 +1084,7 @@ class Panel(object):
     def _bpick_toggled(self, on):
         if on:
             self._start_pick("base", self.blabel)
-            self.blabel.setText(T("Pick the solid in the 3D view"))
+            self.blabel.setText(translate("PimpMyFreeCAD", "Pick the solid in the 3D view"))
         else:
             self.pick_off()
             self.sync()
@@ -1096,7 +1096,7 @@ class Panel(object):
             o = g
         obj = self.ed.obj
         if o == obj or not hasattr(o, "Shape") or not o.Shape.Solids:
-            self.blabel.setText(T("Select a solid"))
+            self.blabel.setText(translate("PimpMyFreeCAD", "Select a solid"))
             return
         try:
             obj.Reference = o
@@ -1155,7 +1155,7 @@ class Panel(object):
             return
         if mp.custom_dir(obj) is None:
             obj.DirRef = None
-            self.dref.setText(T("Select a straight edge, a flat face or a datum axis"))
+            self.dref.setText(translate("PimpMyFreeCAD", "Select a straight edge, a flat face or a datum axis"))
             return
         self.pick_off()
         Gui.Selection.clearSelection()
@@ -1169,7 +1169,7 @@ class Panel(object):
         mode = obj.Mode
         if mode == "UpToFace":
             if not sub or not sub.startswith("Face"):
-                self.target.setText(T("Select a face"))
+                self.target.setText(translate("PimpMyFreeCAD", "Select a face"))
                 return
             link = (o, [sub])
         else:
@@ -1177,7 +1177,7 @@ class Panel(object):
             if g is not None and g.isDerivedFrom("PartDesign::Body"):
                 o = g
             if o == obj.getParentGeoFeatureGroup():
-                self.target.setText(T("Select another solid (for this Body use Up to body)"))
+                self.target.setText(translate("PimpMyFreeCAD", "Select another solid (for this Body use Up to body)"))
                 return
             link = (o, [])
         try:

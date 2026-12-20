@@ -8,7 +8,7 @@ import traceback
 
 import FreeCAD as App
 
-from .i18n import T
+from .i18n import translate
 
 _KINDS = (("railpipe", "Rail Pipe / Groove"), ("magicloft", "Magic Loft"), ("dome", "Dome"),
           ("magicpad", "Magic Pad"), ("bodysweep_feature", "Body Sweep"))
@@ -42,12 +42,12 @@ def _confirm(items):
         owner = _module_of(o)
         lines.append("%s (%s)%s" % (o.Label, label, " - " + owner if owner else ""))
     if len(items) > 30:
-        lines.append(T("... and %d more") % (len(items) - 30))
-    text = (T("These objects look like Pimp My FreeCAD objects but are not linked to it:") + "\n\n"
+        lines.append(translate("PimpMyFreeCAD", "... and %d more") % (len(items) - 30))
+    text = (translate("PimpMyFreeCAD", "These objects look like Pimp My FreeCAD objects but are not linked to it:") + "\n\n"
             + "\n".join(lines) + "\n\n"
-            + T("Link them to Pimp My FreeCAD? If one of them belongs to another add-on, that add-on will no longer "
+            + translate("PimpMyFreeCAD", "Link them to Pimp My FreeCAD? If one of them belongs to another add-on, that add-on will no longer "
                 "control it. You can undo this step."))
-    res = QtWidgets.QMessageBox.question(Gui.getMainWindow(), T("Relink objects"), text,
+    res = QtWidgets.QMessageBox.question(Gui.getMainWindow(), translate("PimpMyFreeCAD", "Relink objects"), text,
                                          QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
                                          QtWidgets.QMessageBox.No)
     return res == QtWidgets.QMessageBox.Yes
@@ -60,11 +60,11 @@ def run(doc, ask=None):
         return 0
     items = candidates(doc)
     if not items:
-        App.Console.PrintMessage(T("Relink objects: nothing to relink in %s.\n") % doc.Label)
+        App.Console.PrintMessage(translate("PimpMyFreeCAD", "Relink objects: nothing to relink in %s.\n") % doc.Label)
         return 0
     if not (ask or _confirm)(items):
         return 0
-    doc.openTransaction(T("Relink objects"))
+    doc.openTransaction(translate("PimpMyFreeCAD", "Relink objects"))
     try:
         for o, _label, mod in items:
             mod.relink(o)
@@ -74,6 +74,6 @@ def run(doc, ask=None):
         App.Console.PrintError("Pimp My FreeCAD: Relink objects failed\n%s" % traceback.format_exc())
         return 0
     doc.commitTransaction()
-    App.Console.PrintMessage(T("Relink objects: %d object(s) linked to Pimp My FreeCAD (save the document to keep "
+    App.Console.PrintMessage(translate("PimpMyFreeCAD", "Relink objects: %d object(s) linked to Pimp My FreeCAD (save the document to keep "
                                "it).\n") % len(items))
     return len(items)

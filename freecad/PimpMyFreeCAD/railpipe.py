@@ -14,7 +14,7 @@ import math
 import FreeCAD as App
 import Part
 
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 V = App.Vector
@@ -99,14 +99,14 @@ def _edge_profile(sh, subs):
     edges = [sh.getElement(s) for s in subs]
     loops = edge_loops(edges)
     if len(loops) != 1 or sum(len(w.Edges) for w in loops) != len(edges):
-        return "Rail Pipe: the selected edges must form one closed loop"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the selected edges must form one closed loop")
     w = loops[0]
     try:
         pf = Part.Face(w)
     except Exception:
-        return "Rail Pipe: the closed edges must lie in one plane"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the closed edges must lie in one plane")
     if not (pf.isPlanar() if hasattr(pf, "isPlanar") else pf.Surface.TypeId == "Part::GeomPlane"):
-        return "Rail Pipe: the closed edges must lie in one plane"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the closed edges must lie in one plane")
     c, n = face_frame(pf)
     size = max(w.BoundBox.DiagonalLength, 1.0)
     for f in sh.ancestorsOfType(edges[0], Part.Face):
@@ -133,13 +133,13 @@ def profile(link, glob=False):
     if _is_sketch(o) and subs and subs[0].startswith("InternalFace"):
         f = _internal_face(o, subs[0])
         if f is None:
-            return "Rail Pipe: the start face is missing"
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face is missing")
         pl = o.getGlobalPlacement() if glob else o.Placement
         return f.OuterWire, Part.Face(f.OuterWire).CenterOfMass, pl.Rotation.multVec(V(0, 0, 1)), False
     if _is_sketch(o):
         w = _closed_wire(_shape(o, None, glob))
         if w is None:
-            return "Rail Pipe: the sketch has no closed profile"
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the sketch has no closed profile")
         pl = o.getGlobalPlacement() if glob else o.Placement
         return w, Part.Face(w).CenterOfMass, pl.Rotation.multVec(V(0, 0, 1)), False
     f = None
@@ -165,9 +165,9 @@ def profile(link, glob=False):
     except Exception:
         f = None
     if f is None or f.ShapeType != "Face":
-        return "Rail Pipe: the start face is missing"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face is missing")
     if not (f.isPlanar() if hasattr(f, "isPlanar") else f.Surface.TypeId == "Part::GeomPlane"):
-        return "Rail Pipe: the start face must be flat"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face must be flat")
     c, n = face_frame(f)
     return f.OuterWire, c, n, bool(sh.Solids)
 
@@ -189,10 +189,10 @@ def _sketch_loop_profile(o, subs, glob):
     try:
         edges = [sh.getElement(s) for s in subs]
     except Exception:
-        return "Rail Pipe: the selected edges must form one closed loop"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the selected edges must form one closed loop")
     loops = edge_loops(edges)
     if len(loops) != 1 or sum(len(w.Edges) for w in loops) != len(edges):
-        return "Rail Pipe: the selected edges must form one closed loop"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the selected edges must form one closed loop")
     w = loops[0]
     pl = o.getGlobalPlacement() if glob else o.Placement
     return w, Part.Face(w).CenterOfMass, pl.Rotation.multVec(V(0, 0, 1)), False
@@ -710,7 +710,7 @@ def edit_profiles(obj):
     g = is_part(obj)
     pa = profile(obj.StartFace, g)
     if pa is None or isinstance(pa, str):
-        return pa or "Rail Pipe: the start face is missing"
+        return pa or QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face is missing")
     pb = profile(obj.EndFace, g)
     if isinstance(pb, str):
         return pb
@@ -771,7 +771,7 @@ def build_tool(obj):
     """Supurulen ilk uygun kati (Body koordinatinda) ya da hata metni."""
     for t in build_tools(obj):
         return t
-    return "Rail Pipe: the sweep gave no solid"
+    return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the sweep gave no solid")
 
 
 def build_tools(obj):
@@ -779,7 +779,7 @@ def build_tools(obj):
     g = is_part(obj)
     pa = profile(obj.StartFace, g)
     if pa is None:
-        yield "Rail Pipe: the start face is missing"
+        yield QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face is missing")
         return
     if isinstance(pa, str):
         yield pa
@@ -790,7 +790,7 @@ def build_tools(obj):
         return
     pts = list(obj.GuidePoints)
     if pb is None and not pts:
-        yield "Rail Pipe: a free end needs at least one guide point"
+        yield QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: a free end needs at least one guide point")
         return
     base = _base(obj)
     pa, pb = _on_body(pa, base), _on_body(pb, base)
@@ -800,7 +800,7 @@ def build_tools(obj):
     tb = _end_dir(obj, N, ta, tb)                          # serbest uc: EndAngle kadar dondurulmus uc yonu
     for i in range(len(N) - 1):
         if (N[i + 1] - N[i]).Length < 1e-6:
-            yield "Rail Pipe: two guide points are on top of each other"
+            yield QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: two guide points are on top of each other")
             return
     # yuz uclari yuzun obur yanindan baslar / biter (Pipe: govdenin icinden, Groove: disindan): supurmenin yaklasik
     # ucu yuzle tam cakisinca boolean cok kucuk kenar / kendini kesen kose birakiyor, sonraki adimlar bozuluyordu.
@@ -918,7 +918,7 @@ def build_tools(obj):
     specs += [(m, a, cq, c1) for (m, a, cq), c1 in tries]
     if binormal is not None:
         specs += rmf
-    err = ["Rail Pipe: the sweep gave no solid"]
+    err = [QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the sweep gave no solid")]
 
     def make(spec, wa_, wb_, probe=None):
         """Bir yontemle (spec) wa_ -> wb_ katisi: gecerli, disari donuk ve egrinin cevresinde; olmazsa None.
@@ -950,7 +950,7 @@ def build_tools(obj):
                 ps.makeSolid()
                 tool = ps.shape()
         except Exception as e:
-            err[0] = T("Rail Pipe: the sweep failed (%s)") % e
+            err[0] = translate("PimpMyFreeCAD", "Rail Pipe: the sweep failed (%s)") % e
             return None
         if tool is None or tool.isNull() or not tool.Solids:
             return None
@@ -975,7 +975,7 @@ def build_tools(obj):
             ib = _start_near(ib, R.multVec(f0 - ca) * (obj.EndScale if fb is None else 1.0) + end)
             inner = (ia, ib)
         except Exception:
-            yield "Rail Pipe: the wall is too thick for the profile"
+            yield QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the wall is too thick for the profile")
             return
     cuts = ([(inner[0], inner[1], None)] if inner is not None else []) + holes
     # C1 yaklasimi hedef toleransi tutturamazsa (olculdu: 3B kilavuzda kivrimda kenar toleransi 0.37 mm, hacim 0.025 %
@@ -1247,7 +1247,7 @@ class RailPipe:
         done = False
         for tool in build_tools(obj):
             if isinstance(tool, str):
-                raise RuntimeError(T(tool))
+                raise RuntimeError(translate("PimpMyFreeCAD", tool))
             # kivrimda ic duvar govdeye teget gibi degince toleranssiz boolean kararsiz (olculdu): 0.01 ile kurtarilabiliyor
             for fuzzy in (0.0, 0.01):
                 try:
@@ -1267,10 +1267,10 @@ class RailPipe:
         if first is None:
             tight = _tight_bend()
             if tight:
-                raise RuntimeError(T("Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile "
+                raise RuntimeError(translate("PimpMyFreeCAD", "Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile "
                                      "(%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend")
                                    % tight)
-            raise RuntimeError(T("Rail Pipe: the sweep gave an invalid solid"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Rail Pipe: the sweep gave an invalid solid"))
         if hasattr(obj, "AddSubShape"):
             obj.AddSubShape = first[0]
         obj.Shape = first[1]

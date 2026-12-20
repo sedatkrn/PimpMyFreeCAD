@@ -13,7 +13,7 @@ import FreeCAD as App
 import Part
 
 from . import railpipe as rp
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 V = App.Vector
@@ -101,7 +101,7 @@ def profile(obj):
     kapali tellerinden (delikler dahil) ya da secilen duz yuzden; govde koordinatinda."""
     link = obj.Profile
     if not link or link[0] is None:
-        return "Magic Pad: select a closed sketch or a flat face"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: select a closed sketch or a flat face")
     o, subs = link[0], [s for s in (link[1] or []) if s]
     pl = _to_local(obj, o)
     fsubs = [s for s in subs if s.startswith("Face")]
@@ -119,18 +119,18 @@ def profile(obj):
         else:
             wires = [w for w in o.Shape.Wires if w.isClosed()]
             if not wires:
-                return "Magic Pad: the sketch has no closed profile"
+                return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: the sketch has no closed profile")
             face = Part.makeFace(wires, "Part::FaceMakerBullseye")
             origin = o.Placement.Base if _sketch(o) else _centroid(face)
         face = _moved_by(face, pl)
         origin = pl.multVec(origin)
     except Exception as e:
-        return T("Magic Pad: the profile could not be read (%s)") % e
+        return translate("PimpMyFreeCAD", "Magic Pad: the profile could not be read (%s)") % e
     if face.isNull() or not face.Faces or face.Area <= 1e-12:
-        return "Magic Pad: the profile has no area"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: the profile has no area")
     f0 = max(face.Faces, key=lambda f: f.Area)              # birden cok ayri bolge: en buyugu yonu verir
     if any(not isinstance(f.Surface, Part.Plane) for f in face.Faces):
-        return "Magic Pad: the profile must be flat"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: the profile must be flat")
     if subs and subs[0].startswith("Face"):
         u0, u1, v0, v1 = f0.ParameterRange
         n = f0.normalAt((u0 + u1) / 2, (v0 + v1) / 2)      # kati yuzu: yonelimi disari
@@ -165,7 +165,7 @@ def _multi_profile(o, fsubs, pl=None, obj=None):
             c = _centroid(f) if _flat(f) else f.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
             parts.append((f, c, n))
     except Exception as e:
-        return T("Magic Pad: the profile could not be read (%s)") % e
+        return translate("PimpMyFreeCAD", "Magic Pad: the profile could not be read (%s)") % e
     f0, c0, n0 = parts[0]
     return Part.makeCompound([p[0] for p in parts]), c0, n0, V(c0), True, parts
 
@@ -238,17 +238,17 @@ def _bent(obj, d, n, face=None):
     """Yon normalden farkliysa: egim / twist ve golgeye dayali modlar (govdeye / sekle kadar) kullanilamaz. Ozel yon
     secilmemisse ya da yuzun duzleminde kaliyorsa hata."""
     if getattr(obj, "ExtrudeDir", "Normal") == "Custom" and custom_dir(obj) is None:
-        return "Magic Pad: select the direction (a straight edge, a flat face or a datum axis)"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: select the direction (a straight edge, a flat face or a datum axis)")
     if face is not None and not _flat(face) and (abs(float(obj.TaperAngle)) > 1e-9 or abs(float(obj.Twist)) > 1e-9):
-        return "Magic Pad: taper and twist need a flat profile"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: taper and twist need a flat profile")
     if abs(d.dot(n)) < 0.02:
-        return "Magic Pad: the direction lies in the plane of the face"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: the direction lies in the plane of the face")
     if (d - n).Length < 1e-7:
         return None
     if abs(float(obj.TaperAngle)) > 1e-9 or abs(float(obj.Twist)) > 1e-9:
-        return "Magic Pad: taper and twist need the face normal as the direction"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: taper and twist need the face normal as the direction")
     if obj.Mode in ("UpToBody", "UpToShape"):
-        return "Magic Pad: Up to body / Up to shape need the face normal as the direction"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to body / Up to shape need the face normal as the direction")
     return None
 
 
@@ -351,7 +351,7 @@ def _multi_tool(obj, prof, base, mode, trim):
         else:
             t = build_tool(obj, sub, base)
         if isinstance(t, str):
-            return ("%s (%s %d)" % (T(t), T("face"), k + 1)) if len(prof[5]) > 1 else t
+            return ("%s (%s %d)" % (translate("PimpMyFreeCAD", t), translate("PimpMyFreeCAD", "face"), k + 1)) if len(prof[5]) > 1 else t
         tools.append(t)
     plain = mode in ("Length", "TwoLengths", "Symmetric") and abs(float(obj.TaperAngle)) < 1e-9 \
         and abs(float(obj.Twist)) < 1e-9
@@ -504,7 +504,7 @@ def _section(wire, k, outer, z, t, obj, n, center):
         off = -math.tan(math.radians(taper)) * abs(z) * (1 if outer else -1)
         w = wire.makeOffset2D(off, 2, False, False, False)  # join 2: keskin koseler
         if len(w.Wires) != 1:
-            raise ValueError(T("Magic Pad: the taper is too large for the profile"))
+            raise ValueError(translate("PimpMyFreeCAD", "Magic Pad: the taper is too large for the profile"))
         w = w.Wires[0]
     else:
         w = wire.copy()
@@ -528,11 +528,11 @@ def build_tool(obj, prof, base):
         n = -n
     z0, z1 = interval(obj, base, n, c)
     if z1 - z0 < 1e-7:
-        return "Magic Pad: the length is zero"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: the length is zero")
     try:
         return _solid(obj, face, c, n, origin, z0, z1)
     except Exception as e:
-        return T("Magic Pad: the shape failed (%s)") % e
+        return translate("PimpMyFreeCAD", "Magic Pad: the shape failed (%s)") % e
 
 
 def _solid(obj, face, c, n, origin, z0, z1, span=None):
@@ -635,7 +635,7 @@ def _pipe_part(wire, outer, za, zb, Z0, Z1, obj, n, center, N=48):
     mk.makeSolid()
     s = mk.shape()
     if not s.Solids:
-        raise ValueError(T("Magic Pad: the twist gave no solid"))
+        raise ValueError(translate("PimpMyFreeCAD", "Magic Pad: the twist gave no solid"))
     return s.Solids[0]
 
 
@@ -693,11 +693,11 @@ def up_to_body(obj, face, c, n, base, origin=None):
     tol = min(0.05, max(1e-3, 2e-4 * size))
     sil, u, w = silhouette(base, c, n, tol)
     if sil is None:
-        return "Magic Pad: Up to body: the Body is not in front of the profile"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to body: the Body is not in front of the profile")
     sil = sil.buffer(-2 * tol)
     sf = _face_from(sil, c, u, w) if not sil.is_empty else None
     if sf is None:
-        return "Magic Pad: Up to body: the profile does not reach the Body"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to body: the profile does not reach the Body")
     hit = face.common(sf)
     miss = face.cut(sf)
     parts = []
@@ -714,7 +714,7 @@ def up_to_body(obj, face, c, n, base, origin=None):
     if getattr(obj, "Miss", "Cut") == "Length" and miss.Faces and miss.Area > 1e-9 and L > 1e-9:
         parts.append(_solid(obj, miss, c, n, origin, 0.0, L))
     if not parts:
-        return "Magic Pad: Up to body: the profile does not reach the Body"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to body: the profile does not reach the Body")
     tool = parts[0]
     for p in parts[1:]:
         tool = tool.fuse(p)
@@ -941,14 +941,14 @@ def _upto_split(obj, face, c, n, origin, far, split, what):
     tool, reach = _long(obj, face, c, n, origin, None, far, split)
     parts = _touching(split(tool), face)
     if not parts or _depth(parts, c, n) >= far - 1e-3:
-        return T("Magic Pad: %s: the target is not in front of the profile (try Reversed)") % T(what)
+        return translate("PimpMyFreeCAD", "Magic Pad: %s: the target is not in front of the profile (try Reversed)") % translate("PimpMyFreeCAD", what)
     tool = parts[0]
     for p in parts[1:]:
         tool = tool.fuse(p)
     return tool
 
 
-def up_to_face(obj, face, c, n, base, origin, tf, what="Up to face"):
+def up_to_face(obj, face, c, n, base, origin, tf, what=QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to face")):
     """Secilen (uzatilmis) yuzeye kadar: profilden cikan arac yuzeyle bolunur, profile bagli parca tutulur."""
     far = max(_far(base, c, n), _far(tf, c, n))
     sheet = extended(tf, 4 * far, c, n)
@@ -991,11 +991,11 @@ def up_to_last(obj, face, c, n, base, origin):
     tool, reach = _long(obj, face, c, n, origin, base, far, lambda t: t.common(base))
     beyond = [s for s in split(tool).Solids if _depth([s], c, n) >= far - 1e-3]
     if len(beyond) and all(abs(s.Volume - tool.Volume) < 1e-6 * max(tool.Volume, 1.0) for s in beyond):
-        return "Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)")
     for s in beyond:
         tool = tool.cut(s)
     if not tool.Solids:
-        return "Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)")
     return tool
 
 
@@ -1003,7 +1003,7 @@ def combine(base, tool, op, refine):
     """Govde + arac: (sonuc) ya da hata metni. Kopyalanmaz, bolunmez: element map korunur."""
     if base is None or base.isNull():
         if op == "Subtraction":
-            return "Magic Pad: nothing to cut (the Body is empty)"
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: nothing to cut (the Body is empty)")
         return tool
     last = None
     # tam gecerlilik denetimi (isValid) yok: PartDesign Pad de yapmiyor, 400 delikli plakada 0.7 s suruyordu (Part'in
@@ -1022,7 +1022,7 @@ def combine(base, tool, op, refine):
             last = "invalid result"
         except Exception as e:
             last = str(e)
-    return T("Magic Pad: the boolean with the Body failed (%s)") % last
+    return translate("PimpMyFreeCAD", "Magic Pad: the boolean with the Body failed (%s)") % last
 
 
 def compute(obj, trim=True, prof=None):
@@ -1031,7 +1031,7 @@ def compute(obj, trim=True, prof=None):
     if prof is None:
         prof = profile(obj)
     if isinstance(prof, str):
-        return T(prof)
+        return translate("PimpMyFreeCAD", prof)
     base = _base(obj)
     op = operation(obj, prof)
     mode = obj.Mode
@@ -1042,7 +1042,7 @@ def compute(obj, trim=True, prof=None):
     else:
         tool = build_tool(obj, prof, base)
     if isinstance(tool, str):
-        return T(tool)
+        return translate("PimpMyFreeCAD", tool)
     return tool, base, op
 
 
@@ -1053,35 +1053,35 @@ def _upto(obj, prof, base, mode):
     if err:
         return err
     n = -d if obj.Reversed else d
-    names = {"UpToBody": "Up to body", "UpToFirst": "Up to first face", "UpToLast": "Up to last face",
-             "UpToFace": "Up to face", "UpToShape": "Up to shape"}
+    names = {"UpToBody": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to body"), "UpToFirst": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to first face"), "UpToLast": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to last face"),
+             "UpToFace": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to face"), "UpToShape": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to shape")}
     off = offset(obj)
     sh = (lambda s: _shifted(s, n, off)) if abs(off) > 1e-9 else (lambda s: s)
     try:
         if mode in TARGET:
             tgt = target_shape(obj)
             if tgt is None or tgt.isNull():
-                return "Magic Pad: select the target (Up to face / Up to shape)"
+                return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: select the target (Up to face / Up to shape)")
             if mode == "UpToShape":
                 if not tgt.Solids:
-                    return "Magic Pad: Up to shape: the target has no solid; use Up to face"
+                    return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to shape: the target has no solid; use Up to face")
                 return up_to_body(obj, face, c, n, sh(tgt), origin)
             tf = tgt.Faces[0] if tgt.Faces else None
             if tf is None:
-                return "Magic Pad: Up to face: the target is not a face"
+                return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to face: the target is not a face")
             return up_to_face(obj, face, c, n, base, origin, sh(tf))
         if base is None or base.isNull():
-            return T("Magic Pad: %s needs a solid in the Body") % T(names[mode])
+            return translate("PimpMyFreeCAD", "Magic Pad: %s needs a solid in the Body") % translate("PimpMyFreeCAD", names[mode])
         if mode == "UpToBody":
             return up_to_body(obj, face, c, n, sh(base), origin)
         if mode == "UpToLast":
             return up_to_last(obj, face, c, n, sh(base), origin)
         ff = first_face(face, c, n, base)
         if ff is None:
-            return "Magic Pad: Up to first: the Body is not in front of the profile (try Reversed)"
-        return up_to_face(obj, face, c, n, base, origin, sh(ff), "Up to first face")
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Pad: Up to first: the Body is not in front of the profile (try Reversed)")
+        return up_to_face(obj, face, c, n, base, origin, sh(ff), QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Up to first face"))
     except Exception as e:
-        return T("Magic Pad: %s failed (%s)") % (T(names[mode]), e)
+        return translate("PimpMyFreeCAD", "Magic Pad: %s failed (%s)") % (translate("PimpMyFreeCAD", names[mode]), e)
 
 
 def offset(obj):

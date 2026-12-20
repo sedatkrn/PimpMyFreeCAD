@@ -15,7 +15,7 @@ import FreeCAD as App
 import Part
 
 from . import railpipe as rp
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 V = App.Vector
@@ -977,13 +977,13 @@ def ellipse_error(face, shape, patches):
 def read_face(link):
     """(nesne, yuz) ya da hata metni."""
     if not link or link[0] is None or not link[1]:
-        return "Dome: the face is missing"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Dome: the face is missing")
     try:
         f = link[0].Shape.getElement(link[1][0])
     except Exception:
-        return "Dome: the face is missing"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Dome: the face is missing")
     if f.ShapeType != "Face" or f.Surface.TypeId != "Part::GeomPlane":
-        return "Dome: the face must be flat"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Dome: the face must be flat")
     return link[0], f
 
 
@@ -1110,22 +1110,22 @@ class Dome:
     def execute(self, obj):
         got = read_face(obj.Face)
         if isinstance(got, str):
-            raise RuntimeError(T(got))
+            raise RuntimeError(translate("PimpMyFreeCAD", got))
         base = rp._base(obj)
         if base is None or not base.Solids:
-            raise RuntimeError(T("Dome: the Body has no solid yet"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the Body has no solid yet"))
         face = same_face(base, got[1])
         if face is None:
-            raise RuntimeError(T("Dome: the face is not on the previous solid; select it again on the last feature"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the face is not on the previous solid; select it again on the last feature"))
         height = float(obj.Height)
         if height <= 0:
-            raise RuntimeError(T("Dome: the height must be above zero"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the height must be above zero"))
         sign = -1.0 if obj.Reversed else 1.0
         center = can_ellipse(face, base) if obj.Elliptical else None
         if center is not None:
             if self.ellipse(obj, base, face, center, height, sign):
                 return
-            App.Console.PrintWarning(T("Dome: can't follow the walls here, using a smooth bump with sharp edges.\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Dome: can't follow the walls here, using a smooth bump with sharp edges.\n"))
         # kopya: pcurve ve tolerans kenarlara yerinde yazilir, onceki adimin sekli bozulmasin (Rail Pipe'taki gibi)
         work = base.copy()
         wface = work.Faces[next(i for i, f in enumerate(base.Faces) if f.isSame(face))]
@@ -1138,11 +1138,11 @@ class Dome:
             # buldugunun altina indirince delikli yuzde kati gecersiz oluyordu
             dome.limitTolerance(max(4.0 * gap, 1e-5), 1.0, Part.Edge)
         except Exception as e:
-            raise RuntimeError(T("Dome: the surface failed (%s)") % e)
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the surface failed (%s)") % e)
         if not dome.isValid():
-            raise RuntimeError(T("Dome: the surface failed (%s)") % "invalid face")
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the surface failed (%s)") % "invalid face")
         if gap > GAP_MAX * max(height, 1.0):
-            raise RuntimeError(T("Dome: the outline has parts too narrow for the surface"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the outline has parts too narrow for the surface"))
         tool = lens(dome, wface)
         res = None
         if not collides(base, dome, face, sign, fld):
@@ -1157,7 +1157,7 @@ class Dome:
                     res = r[0]
                     break
         if res is None:
-            raise RuntimeError(T("Dome: the dome runs into another part of the solid; lower the height"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Dome: the dome runs into another part of the solid; lower the height"))
         err, steep = tangent_error(dome, face, base, fld)
         obj.TangentError = err
         obj.SteepEdges = steep
