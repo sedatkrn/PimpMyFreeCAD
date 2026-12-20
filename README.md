@@ -6,4 +6,4 @@ This branch holds files that are not part of the add-on, so the Addon Manager do
 - `prototypes/sdf/`: research prototype scripts for an SDF-based Body Sweep method (see `docs/SDF_NOTES.md` on the
   main branch). Not loaded by the add-on.
 
-The add-on itself is on the main branch.
+The add-on itself is on the main branch. The pictures are MIT licensed, see LICENSE-Assets.
