@@ -6,7 +6,6 @@
 # only when a tool runs or a saved object is opened. No document observer stays installed.
 import os
 
-import FreeCAD as App
 import FreeCADGui as Gui
 
 from . import ICONPATH, TRANSLATIONSPATH
@@ -59,37 +58,11 @@ class _CoreToolbars:
                 + [{"append": c, "toolBar": "Part Tools"} for c in commands.PART_TOOLS])
 
 
-class _MatcapRestore:
-    """Son secilen matcap gorunumunu, ilk belge etkinlesince bir kez geri yukler ve kendini kaldirir. Sonrasini matcap
-    modulunun kendi gozlemcisi yapar (yalniz matcap acikken kurulu). Matcap kapaliyken hic kurulmaz."""
-
-    def __init__(self):
-        self.done = False
-
-    def slotActivateDocument(self, doc):
-        if self.done:
-            return
-        self.done = True
-        from PySide import QtCore
-        QtCore.QTimer.singleShot(0, lambda: _restore_matcap(self))   # gozlemci kendi olayinin icinde kaldirilmaz
-
-
-def _restore_matcap(observer):
-    App.removeDocumentObserver(observer)
-    try:
-        from . import matcap
-        matcap.restore()
-    except Exception as e:
-        App.Console.PrintWarning("Pimp My FreeCAD: matcap could not be restored: %s\n" % e)
-
-
 def _setup():
-    from . import prefs
     Gui.addWorkbench(PimpMyPartDesignWorkbench())
     if hasattr(Gui, "addWorkbenchManipulator"):
         Gui.addWorkbenchManipulator(_CoreToolbars())
-    if prefs.param().GetString("Matcap", ""):
-        App.addDocumentObserver(_MatcapRestore())
+    # Baska hicbir sey kurulmaz: belge gozlemcisi yok, matcap kapali baslar, hicbir belgeye dokunulmaz.
 
 
 _setup()

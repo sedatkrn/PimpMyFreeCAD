@@ -184,9 +184,9 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
 ## Matcap
 
 The *Matcap* drop-down button shows Part and PartDesign shapes in a Clay, Plastic, Black plastic, Ceramic or Metal look, or turns
-the look off. It is display only: the document does not change and STEP export is not affected. The choice comes back after a
-restart. A matcap replaces the object's own colour; selected and preselected faces still show FreeCAD's highlight colours.
-Meshes are not included.
+the look off. It is display only: the document does not change and STEP export is not affected. It is off every time FreeCAD
+starts, so the add-on never touches a document's scene graph on its own. A matcap replaces the object's own colour;
+selected and preselected faces still show FreeCAD's highlight colours. Meshes are not included.
 
 *Matcap with FreeCAD lights* (a check button next to it) lights the matcap with FreeCAD's own headlight, backlight and fill
 light (direction, colour, intensity, on / off, from Preferences > Display > 3D View) instead of the matcap's studio light.
