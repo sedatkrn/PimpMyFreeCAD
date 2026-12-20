@@ -7,7 +7,7 @@ import tempfile
 
 import Part
 
-from .i18n import T
+from .i18n import translate
 
 OK, INFO, WARNING, ERROR = "ok", "info", "warning", "error"
 TOL_WARN, TOL_ERROR = 0.01, 0.1
@@ -28,7 +28,7 @@ def _strict(sh):
         # ilk satir yalniz baslik ("BOP check found the following errors:"): asil bilgi sonraki satirlarda
         lines = [x.strip() for x in str(e).splitlines() if x.strip() and x.strip() != "No error"]
         lines = [x.replace("Error in ", "") for x in lines if not x.startswith("BOP check found")]
-        return "; ".join("%d x %s" % (lines.count(x), x) for x in dict.fromkeys(lines)) if lines else T("the check failed")
+        return "; ".join("%d x %s" % (lines.count(x), x) for x in dict.fromkeys(lines)) if lines else translate("PimpMyFreeCAD", "the check failed")
     return None
 
 
@@ -52,60 +52,60 @@ def compare(sh, back):
     """Geri okunan sekli karsilastirir: (durum, baslik, ayrinti) listesi."""
     out = []
     if not back.isValid():
-        out.append((ERROR, T("Read back"), T("the shape read from STEP is not valid")))
+        out.append((ERROR, translate("PimpMyFreeCAD", "Read back"), translate("PimpMyFreeCAD", "the shape read from STEP is not valid")))
     else:
-        out.append((OK, T("Read back"), T("the shape read from STEP is valid")))
+        out.append((OK, translate("PimpMyFreeCAD", "Read back"), translate("PimpMyFreeCAD", "the shape read from STEP is valid")))
     a, b = len(sh.Solids), len(back.Solids)
-    out.append((OK if a == b else ERROR, T("Solids after STEP"), "%d -> %d" % (a, b)))
+    out.append((OK if a == b else ERROR, translate("PimpMyFreeCAD", "Solids after STEP"), "%d -> %d" % (a, b)))
     a, b = len(sh.Faces), len(back.Faces)
-    out.append((OK if a == b else WARNING, T("Faces after STEP"), "%d -> %d" % (a, b)))
+    out.append((OK if a == b else WARNING, translate("PimpMyFreeCAD", "Faces after STEP"), "%d -> %d" % (a, b)))
     a, b = len(sh.Edges), len(back.Edges)
-    out.append((OK if a == b else INFO, T("Edges after STEP"), "%d -> %d" % (a, b)))
+    out.append((OK if a == b else INFO, translate("PimpMyFreeCAD", "Edges after STEP"), "%d -> %d" % (a, b)))
     if sh.Solids and back.Solids:
         v = abs(back.Volume - sh.Volume) / max(abs(sh.Volume), 1e-9)
         st = ERROR if v > VOLUME_ERROR else (WARNING if v > VOLUME_WARN else OK)
-        out.append((st, T("Volume after STEP"), "%.2f -> %.2f mm3 (%.4f %%)" % (sh.Volume, back.Volume, 100 * v)))
+        out.append((st, translate("PimpMyFreeCAD", "Volume after STEP"), "%.2f -> %.2f mm3 (%.4f %%)" % (sh.Volume, back.Volume, 100 * v)))
     if back.Faces:
         # BoundBox kontrol noktalarina, varsayilan optimalBoundingBox gorunum mesh'ine bakar: hacim ayniyken B-spline yuzeyde
         # 2.3 ve 0.17 mm fark gosterdiler (olculdu). Mesh'siz: iki sekil ayni yoldan olculur.
         a, b = sh.optimalBoundingBox(False, False), back.optimalBoundingBox(False, False)
         d = max(abs(getattr(a, n) - getattr(b, n)) for n in ("XMin", "XMax", "YMin", "YMax", "ZMin", "ZMax"))
-        out.append((WARNING if d > BOX_WARN else OK, T("Bounding box after STEP"), "%.4f mm" % d))
+        out.append((WARNING if d > BOX_WARN else OK, translate("PimpMyFreeCAD", "Bounding box after STEP"), "%.4f mm" % d))
     return out
 
 
 def check(sh):
     """Rapor: (durum, baslik, ayrinti) listesi."""
     if sh is None or sh.isNull() or not sh.Faces:
-        return [(ERROR, T("Shape"), T("no faces to export"))]
+        return [(ERROR, translate("PimpMyFreeCAD", "Shape"), translate("PimpMyFreeCAD", "no faces to export"))]
     out = []
     if sh.isValid():
-        out.append((OK, T("Valid shape"), T("yes")))
+        out.append((OK, translate("PimpMyFreeCAD", "Valid shape"), translate("PimpMyFreeCAD", "yes")))
     else:
-        out.append((ERROR, T("Valid shape"), T("no")))
+        out.append((ERROR, translate("PimpMyFreeCAD", "Valid shape"), translate("PimpMyFreeCAD", "no")))
     msg = _strict(sh)
-    out.append((WARNING, T("Strict check"), msg[:200]) if msg else (OK, T("Strict check"), T("no problems")))
+    out.append((WARNING, translate("PimpMyFreeCAD", "Strict check"), msg[:200]) if msg else (OK, translate("PimpMyFreeCAD", "Strict check"), translate("PimpMyFreeCAD", "no problems")))
     if not sh.Solids:
-        out.append((WARNING, T("Solids"), T("none: this is a surface, not a solid")))
+        out.append((WARNING, translate("PimpMyFreeCAD", "Solids"), translate("PimpMyFreeCAD", "none: this is a surface, not a solid")))
     else:
-        out.append((OK if len(sh.Solids) == 1 else INFO, T("Solids"), str(len(sh.Solids))))
-        out.append((OK, T("Closed"), T("yes")) if _closed(sh) else (ERROR, T("Closed"), T("an open shell")))
+        out.append((OK if len(sh.Solids) == 1 else INFO, translate("PimpMyFreeCAD", "Solids"), str(len(sh.Solids))))
+        out.append((OK, translate("PimpMyFreeCAD", "Closed"), translate("PimpMyFreeCAD", "yes")) if _closed(sh) else (ERROR, translate("PimpMyFreeCAD", "Closed"), translate("PimpMyFreeCAD", "an open shell")))
     tol = max(sh.getTolerance(1, t) for t in (Part.Vertex, Part.Edge, Part.Face))
     st = ERROR if tol > TOL_ERROR else (WARNING if tol > TOL_WARN else OK)
-    out.append((st, T("Largest tolerance"), "%.6f mm" % tol))
+    out.append((st, translate("PimpMyFreeCAD", "Largest tolerance"), "%.6f mm" % tol))
     short = sum(1 for e in sh.Edges if e.Length < SHORT_EDGE)
-    out.append((WARNING if short else OK, T("Very short edges"), "%d (< %g mm)" % (short, SHORT_EDGE)))
+    out.append((WARNING if short else OK, translate("PimpMyFreeCAD", "Very short edges"), "%d (< %g mm)" % (short, SHORT_EDGE)))
     kinds = {}
     for f in sh.Faces:
         n = f.Surface.TypeId.split("::")[-1].replace("Geom", "")
         kinds[n] = kinds.get(n, 0) + 1
-    out.append((INFO, T("Faces"), "%d: " % len(sh.Faces) + ", ".join("%d %s" % (c, n) for n, c in sorted(kinds.items()))))
+    out.append((INFO, translate("PimpMyFreeCAD", "Faces"), "%d: " % len(sh.Faces) + ", ".join("%d %s" % (c, n) for n, c in sorted(kinds.items()))))
     try:
         back, size = _roundtrip(sh)
     except Exception as e:
-        out.append((ERROR, T("Export to STEP"), str(e)[:200]))
+        out.append((ERROR, translate("PimpMyFreeCAD", "Export to STEP"), str(e)[:200]))
         return out
-    out.append((OK, T("Export to STEP"), "%.1f kB" % (size / 1024.0)))
+    out.append((OK, translate("PimpMyFreeCAD", "Export to STEP"), "%.1f kB" % (size / 1024.0)))
     return out + compare(sh, back)
 
 
@@ -127,13 +127,13 @@ def show(objs):
         QtWidgets.QApplication.restoreOverrideCursor()
     dlg = QtWidgets.QDialog(Gui.getMainWindow(), QtCore.Qt.Tool)
     dlg.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-    dlg.setWindowTitle(T("STEP check"))
+    dlg.setWindowTitle(translate("PimpMyFreeCAD", "STEP check"))
     dlg.resize(620, 420)
     lay = QtWidgets.QVBoxLayout(dlg)
     tree = QtWidgets.QTreeWidget()
     tree.setColumnCount(3)
-    tree.setHeaderLabels([T("Check"), T("Result"), T("Details")])
-    names = {OK: T("OK"), INFO: T("Info"), WARNING: T("Warning"), ERROR: T("Error")}
+    tree.setHeaderLabels([translate("PimpMyFreeCAD", "Check"), translate("PimpMyFreeCAD", "Result"), translate("PimpMyFreeCAD", "Details")])
+    names = {OK: translate("PimpMyFreeCAD", "OK"), INFO: translate("PimpMyFreeCAD", "Info"), WARNING: translate("PimpMyFreeCAD", "Warning"), ERROR: translate("PimpMyFreeCAD", "Error")}
     colors = {OK: "#3aa655", INFO: "#7f8c9b", WARNING: "#d9a400", ERROR: "#d9403a"}
     for o, rows in reports:
         st = worst(rows)

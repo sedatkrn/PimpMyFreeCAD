@@ -14,7 +14,7 @@ import FreeCAD as App
 import Part
 
 from . import railpipe as rp
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 ORIENT = ["Follow path", "World Z"]
@@ -28,15 +28,15 @@ ICONS = ICONPATH
 def tool_shape(obj):
     o = obj.Tool
     if o is None:
-        return "Body Sweep: select the tool solid"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: select the tool solid")
     try:
         sh = Part.getShape(o)
     except Exception:
         sh = None
     if sh is None or sh.isNull() or not sh.Solids:
-        return "Body Sweep: the tool has no solid"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the tool has no solid")
     if len(sh.Solids) != 1:
-        return "Body Sweep: the tool must be one solid"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the tool must be one solid")
     sol = sh.Solids[0]
     off = float(getattr(obj, "Offset", 0.0))
     if abs(off) > 1e-9:
@@ -50,7 +50,7 @@ def tool_shape(obj):
         except Exception:
             o2 = None
         if o2 is None or o2.isNull() or not o2.isValid() or o2.Volume <= 0:
-            return T("Body Sweep: the tool could not be offset by %.3f mm") % off
+            return translate("PimpMyFreeCAD", "Body Sweep: the tool could not be offset by %.3f mm") % off
         sol = o2
     return sol
 
@@ -67,11 +67,11 @@ def path_edges(obj):
             else:
                 edges += Part.getShape(o).Edges
         except Exception:
-            return "Body Sweep: the path could not be read"
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the path could not be read")
     if not edges:
-        return "Body Sweep: select the path (edges or a sketch)"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: select the path (edges or a sketch)")
     if len(Part.sortEdges(edges)) != 1:
-        return "Body Sweep: the path edges must form one chain"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the path edges must form one chain")
     return edges
 
 
@@ -155,9 +155,9 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
         if not isinstance(r, str) or r == "cancelled" or (cancel is not None and cancel.is_set()):
             return r
         App.Console.PrintWarning("Body Sweep: the ray-traced method failed (%s); continuing with the Exact method\n" % r)
-        LAST_NOTES.append("Ray-traced failed, made with the Exact method")
+        LAST_NOTES.append(QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced failed, made with the Exact method"))
         if progress:
-            progress(T("Ray-traced failed, using the Exact method..."))
+            progress(translate("PimpMyFreeCAD", "Ray-traced failed, using the Exact method..."))
         meth = "exact"
     from . import bodysweep as bs
     out = bs.run(None, tool, edges, None, sup, show=False, verify=False, progress=progress, cancel=cancel, **p) or {}
@@ -165,7 +165,7 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
         return out["error"]
     res = out.get("res")
     if res is None or res.isNull() or not res.Solids:
-        return "Body Sweep: the sweep gave no solid"
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the sweep gave no solid")
     return res.Solids[0] if len(res.Solids) == 1 else res
 
 
@@ -185,7 +185,7 @@ def compute_raytraced(tool, edges, p, cancel=None, progress=None, timeout=900):
     import json, shutil, subprocess, tempfile, time
     exe = _freecadcmd()
     if exe is None:
-        return T("Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python")
+        return translate("PimpMyFreeCAD", "Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python")
     work = tempfile.mkdtemp(prefix="pda_rt_")
     try:
         tool.exportBrep(os.path.join(work, "tool.brep"))
@@ -203,25 +203,27 @@ def compute_raytraced(tool, edges, p, cancel=None, progress=None, timeout=900):
                 return "cancelled"
             if time.time() - t0 > timeout:
                 proc.kill()
-                return T("Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits")
+                return translate("PimpMyFreeCAD", "Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits")
             if progress:
-                progress(T("Ray-traced sweep (experimental)... %d s") % (time.time() - t0))
+                progress(translate("PimpMyFreeCAD", "Ray-traced sweep (experimental)... %d s") % (time.time() - t0))
             time.sleep(0.3)
         try:
             with open(os.path.join(work, "out.json"), encoding="utf-8") as f:
                 res = json.load(f)
         except Exception:
-            return T("Body Sweep (experimental): the calculation stopped without a result")
+            return translate("PimpMyFreeCAD", "Body Sweep (experimental): the calculation stopped without a result")
         if not res.get("ok"):
             if res.get("code") == "outside_limits":
                 App.Console.PrintWarning("Body Sweep (experimental): %s\n" % res.get("error", ""))
-                return T("Body Sweep (experimental): this shape is outside the tool's limits, the operation could not be completed")
-            return res.get("error") or T("Body Sweep (experimental): failed")
+                return translate("PimpMyFreeCAD", "Body Sweep (experimental): this shape is outside the tool's limits, the operation could not be completed")
+            return res.get("error") or translate("PimpMyFreeCAD", "Body Sweep (experimental): failed")
         for w in res.get("warnings", []):
             App.Console.PrintWarning("Body Sweep (experimental): %s\n" % w)
-        LAST_NOTES.append("Ray-traced: %s" % {"fast": "shadow caps", "standard": "fused ends (slower)",
-                                              "coarse": "coarse fused ends",
-                                              "closed": "closed path, no caps"}.get(res.get("method"), res.get("method") or "?"))
+        notes = {"fast": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced: shadow caps"),     # tam metinler: cevrilebilir
+                 "standard": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced: fused ends (slower)"),
+                 "coarse": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced: coarse fused ends"),
+                 "closed": QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced: closed path, no caps")}
+        LAST_NOTES.append(notes.get(res.get("method"), "Ray-traced: %s" % (res.get("method") or "?")))
         return Part.read(os.path.join(work, "out.brep"))
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -269,13 +271,13 @@ class BodySweep:
             return
         got = inputs(obj)
         if isinstance(got, str):
-            raise RuntimeError(T(got))
+            raise RuntimeError(translate("PimpMyFreeCAD", got))
         tool, edges, sup, p, key = got
         if key != obj.InputKey or obj.SweptShape.isNull():
-            App.Console.PrintMessage(T("Body Sweep: the inputs changed, computing the sweep (this can take minutes)...\n"))
+            App.Console.PrintMessage(translate("PimpMyFreeCAD", "Body Sweep: the inputs changed, computing the sweep (this can take minutes)...\n"))
             swept = compute(tool, edges, sup, p)
             if isinstance(swept, str):
-                raise RuntimeError(T("Body Sweep: the sweep failed (%s)") % swept)
+                raise RuntimeError(translate("PimpMyFreeCAD", "Body Sweep: the sweep failed (%s)") % swept)
             obj.SweptShape = swept
             obj.InputKey = key
         obj.Shape = obj.SweptShape.copy()
@@ -355,7 +357,7 @@ class BodySweepCut:
         base = rp._base(obj)
         sw = obj.Sweep
         if base is None:
-            raise RuntimeError(T("Body Sweep: the Body has no solid to cut"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Body Sweep: the Body has no solid to cut"))
         if sw is None or sw.Shape.isNull() or not sw.Shape.Solids:
             obj.Shape = base                               # zarf henuz hesaplanmadi: govde degismez
             return
@@ -380,7 +382,7 @@ class BodySweepCut:
                 res = r.Solids[0] if len(r.Solids) == 1 else r
                 break
         if res is None:
-            raise RuntimeError(T("Body Sweep: the cut from the Body failed"))
+            raise RuntimeError(translate("PimpMyFreeCAD", "Body Sweep: the cut from the Body failed"))
         obj.AddSubShape = swept
         obj.Shape = res
 

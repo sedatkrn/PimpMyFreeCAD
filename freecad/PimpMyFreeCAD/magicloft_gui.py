@@ -19,7 +19,7 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from . import common as sm
 from . import magicloft as ml
-from .i18n import T
+from .i18n import translate
 
 V = App.Vector
 _editor = None
@@ -104,7 +104,7 @@ class Editor(object):
         self.error = None
         self.fresh = obj.Name if fresh is obj else None
         ml.spread_prop(obj)
-        sm.edit_transaction(self.fresh, T("Edit Magic Loft"), self.doc)  # yeni nesne: olusturma adimina devam
+        sm.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Magic Loft"), self.doc)  # yeni nesne: olusturma adimina devam
         self.r_coord, self.r_line = coin.SoCoordinate3(), coin.SoLineSet()
         self.f_coord, self.f_pts = coin.SoCoordinate3(), coin.SoPointSet()
         self.m_coord, self.m_pts = coin.SoCoordinate3(), coin.SoPointSet()
@@ -417,21 +417,21 @@ class Editor(object):
         try:
             surfs = self.skin.surfaces()
         except Exception as e:
-            App.Console.PrintWarning(T("Magic Loft: the surface failed (%s)") % e + "\n")
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: the surface failed (%s)") % e + "\n")
             return
         sub = self.obj.TypeId == "PartDesign::FeatureSubtractivePython"
         for h in self.skin.holes:                          # delik loftlari
             try:
                 surfs = surfs + h.surfaces()
             except Exception as e:
-                App.Console.PrintWarning(T("Magic Loft: the surface failed (%s)") % e + "\n")
+                App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: the surface failed (%s)") % e + "\n")
         for s in surfs:
             self.real.addChild(self._surface_node(s, sub))
         try:                                               # kapaklar: katidaki yuzlerin aynisi (delikler kesilmis)
             for f in self.skin.cap_faces():
                 self.real.addChild(self._cap_node(f, sub))
         except Exception as e:
-            App.Console.PrintWarning(T("Magic Loft: the surface failed (%s)") % e + "\n")
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: the surface failed (%s)") % e + "\n")
 
     def _cap_node(self, face, sub):
         pts, tris = face.tessellate(0.05)
@@ -915,73 +915,73 @@ class Panel(object):
     def __init__(self, ed):
         self.ed = ed
         self.form = w = QtWidgets.QWidget()
-        w.setWindowTitle(T("Magic Loft"))
+        w.setWindowTitle(translate("PimpMyFreeCAD", "Magic Loft"))
         lay = QtWidgets.QVBoxLayout(w)
         self.err = QtWidgets.QLabel()
         self.err.setWordWrap(True)
         self.err.setStyleSheet("color: #d9534f;")
         lay.addWidget(self.err)
         row = QtWidgets.QHBoxLayout()                      # duzenleyicinin kendi geri alma adimlari
-        self.b_undo = QtWidgets.QPushButton(T("Undo"))
-        self.b_undo.setToolTip(T("Undo the last edit in this panel (Ctrl+Z)"))
+        self.b_undo = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Undo"))
+        self.b_undo.setToolTip(translate("PimpMyFreeCAD", "Undo the last edit in this panel (Ctrl+Z)"))
         self.b_undo.clicked.connect(lambda checked=False: self.ed.undo())
-        self.b_redo = QtWidgets.QPushButton(T("Redo"))
-        self.b_redo.setToolTip(T("Redo (Ctrl+Shift+Z or Ctrl+Y)"))
+        self.b_redo = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Redo"))
+        self.b_redo.setToolTip(translate("PimpMyFreeCAD", "Redo (Ctrl+Shift+Z or Ctrl+Y)"))
         self.b_redo.clicked.connect(lambda checked=False: self.ed.redo())
         row.addWidget(self.b_undo)
         row.addWidget(self.b_redo)
         lay.addLayout(row)
         # profiller
-        g = QtWidgets.QGroupBox(T("Profiles"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Profiles"))
         grid = QtWidgets.QGridLayout(g)
         self.profiles = QtWidgets.QListWidget()
         self.profiles.setMaximumHeight(90)
         grid.addWidget(self.profiles, 0, 0, 1, 4)
-        for c, (text, fn) in enumerate(((T("Up"), lambda: self.move_profile(-1)), (T("Down"), lambda: self.move_profile(1)),
-                                        (T("Add selection"), self.add_profiles), (T("Remove"), self.remove_profile))):
+        for c, (text, fn) in enumerate(((translate("PimpMyFreeCAD", "Up"), lambda: self.move_profile(-1)), (translate("PimpMyFreeCAD", "Down"), lambda: self.move_profile(1)),
+                                        (translate("PimpMyFreeCAD", "Add selection"), self.add_profiles), (translate("PimpMyFreeCAD", "Remove"), self.remove_profile))):
             b = QtWidgets.QPushButton(text)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             grid.addWidget(b, 1, c)
         lay.addWidget(g)
         # uclar
-        g = QtWidgets.QGroupBox(T("Start / end constraints"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Start / end constraints"))
         grid = QtWidgets.QGridLayout(g)
         self.ends = {}
-        for r, (name, label) in enumerate((("Start", T("Start")), ("End", T("End")))):
+        for r, (name, label) in enumerate((("Start", translate("PimpMyFreeCAD", "Start")), ("End", translate("PimpMyFreeCAD", "End")))):
             grid.addWidget(QtWidgets.QLabel(label), r, 0)
             c = QtWidgets.QComboBox()
-            for e, text in zip(ml.ENDS, (T("Free"), T("Normal to profile"), T("Tangent to face"))):
+            for e, text in zip(ml.ENDS, (translate("PimpMyFreeCAD", "Free"), translate("PimpMyFreeCAD", "Normal to profile"), translate("PimpMyFreeCAD", "Tangent to face"))):
                 c.addItem(text, e)
             c.setCurrentIndex(ml.ENDS.index(getattr(ed.obj, name + "Constraint")))
             c.currentIndexChanged.connect(lambda i, name=name: self.ed.set_prop(name + "Constraint", ml.ENDS[i]))
             grid.addWidget(c, r, 1)
             s = self._spin(0.05, 10.0, 2, " x", 0.1)
             s.setValue(getattr(ed.obj, name + "Strength"))
-            s.setToolTip(T("Tangent strength"))
+            s.setToolTip(translate("PimpMyFreeCAD", "Tangent strength"))
             s.valueChanged.connect(lambda v, name=name: self.ed.set_prop(name + "Strength", float(v)))
             grid.addWidget(s, r, 2)
             self.ends[name] = (c, s)
         lay.addWidget(g)
         # rehberler
-        g = QtWidgets.QGroupBox(T("Guides"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Guides"))
         grid = QtWidgets.QGridLayout(g)
-        self.auto = QtWidgets.QCheckBox(T("Draw ready guides"))
-        self.auto.setToolTip(T("Automatic guides you edit on screen. The selected guides are kept but not used while "
+        self.auto = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Draw ready guides"))
+        self.auto.setToolTip(translate("PimpMyFreeCAD", "Automatic guides you edit on screen. The selected guides are kept but not used while "
                                "this is on"))
         self.auto.setChecked(bool(ed.obj.AutoGuides))
         self.auto.toggled.connect(lambda on: self.ed.set_prop("AutoGuides", bool(on)))
         grid.addWidget(self.auto, 0, 0, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Number of guides")), 0, 2)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Number of guides")), 0, 2)
         self.count = QtWidgets.QSpinBox()
         self.count.setRange(1, 32)
         self.count.setKeyboardTracking(False)
         self.count.setValue(int(ed.obj.GuideCount))
-        self.count.setToolTip(T("Changing the number rebuilds the automatic guides; edits on them are lost"))
+        self.count.setToolTip(translate("PimpMyFreeCAD", "Changing the number rebuilds the automatic guides; edits on them are lost"))
         self.count.valueChanged.connect(lambda v: self.ed.set_guide_count(v))
         grid.addWidget(self.count, 0, 3)
-        grid.addWidget(QtWidgets.QLabel(T("Guide influence")), 1, 0, 1, 2)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Guide influence")), 1, 0, 1, 2)
         self.spread = self._spin(0.5, 4.0, 2, " x", 0.25)
-        self.spread.setToolTip(T("How far a guide acts sideways: larger gives a broader, smoother surface between "
+        self.spread.setToolTip(translate("PimpMyFreeCAD", "How far a guide acts sideways: larger gives a broader, smoother surface between "
                                  "guides, smaller a narrower ridge"))
         self.spread.setValue(float(ed.obj.GuideSpread))
         self.spread.valueChanged.connect(lambda v: self.ed.set_prop("GuideSpread", float(v)))
@@ -989,16 +989,16 @@ class Panel(object):
         self.guides = QtWidgets.QListWidget()
         self.guides.setMaximumHeight(70)
         grid.addWidget(self.guides, 2, 0, 1, 4)
-        self.g_add = QtWidgets.QPushButton(T("Add selection"))
+        self.g_add = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Add selection"))
         self.g_add.clicked.connect(lambda checked=False: self.add_guides())
         grid.addWidget(self.g_add, 3, 0, 1, 2)
-        self.g_del = QtWidgets.QPushButton(T("Remove"))
+        self.g_del = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Remove"))
         self.g_del.clicked.connect(lambda checked=False: self.remove_guide())
         grid.addWidget(self.g_del, 3, 2, 1, 2)
         lay.addWidget(g)
         # secili nokta
-        g = QtWidgets.QGroupBox(T("Selected point"))
-        g.setToolTip(T("Ctrl+click guide points to select several: they move and delete together"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Selected point"))
+        g.setToolTip(translate("PimpMyFreeCAD", "Ctrl+click guide points to select several: they move and delete together"))
         self.point_box = g
         grid = QtWidgets.QGridLayout(g)
         self.xyz = []
@@ -1009,22 +1009,22 @@ class Panel(object):
             grid.addWidget(b, k, 1)
             self.xyz.append(b)
         row = QtWidgets.QHBoxLayout()
-        for text, fn in ((T("Add point"), ed.add_point), (T("Delete point"), ed.delete_point)):
+        for text, fn in ((translate("PimpMyFreeCAD", "Add point"), ed.add_point), (translate("PimpMyFreeCAD", "Delete point"), ed.delete_point)):
             b = QtWidgets.QPushButton(text)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             row.addWidget(b)
         grid.addLayout(row, 3, 0, 1, 2)
-        self.cable = QtWidgets.QCheckBox(T("Move neighbors"))
-        self.cable.setToolTip(T("The guide follows the dragged point like a cable"))
+        self.cable = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Move neighbors"))
+        self.cable.setToolTip(translate("PimpMyFreeCAD", "The guide follows the dragged point like a cable"))
         self.cable.toggled.connect(lambda on: setattr(self.ed, "cable", bool(on)))
         grid.addWidget(self.cable, 4, 0, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Elasticity")), 5, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Elasticity")), 5, 0)
         self.elastic = self._spin(0.0, 1.0, 2, "", 0.05)
         self.elastic.setValue(ed.elastic)
         self.elastic.valueChanged.connect(lambda v: setattr(self.ed, "elastic", float(v)))
         grid.addWidget(self.elastic, 5, 1)
-        self.mirror = QtWidgets.QCheckBox(T("Mirror move"))
-        self.mirror.setToolTip(T("Two selected points move symmetrically. The first selected point is the base: the "
+        self.mirror = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Mirror move"))
+        self.mirror.setToolTip(translate("PimpMyFreeCAD", "Two selected points move symmetrically. The first selected point is the base: the "
                                  "other snaps to its mirror about the loft axis, perpendicular to the view. "
                                  "Rotating the view turns it off"))
         self.mirror.toggled.connect(lambda on: self.ed.set_mirror(bool(on)))
@@ -1032,32 +1032,32 @@ class Panel(object):
         lay.addWidget(g)
         # secenekler
         from . import commands
-        g = QtWidgets.QGroupBox(T("Options"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Options"))
         grid = QtWidgets.QGridLayout(g)
-        prev = QtWidgets.QCheckBox(T("Show preview"))
+        prev = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Show preview"))
         prev.setChecked(ed.show_preview)
         prev.toggled.connect(lambda on: self.ed.set_view("MagicLoftPreview", on))
         grid.addWidget(prev, 0, 0)
-        zeb = QtWidgets.QCheckBox(T("Zebra"))
-        zeb.setToolTip(T("Reflection stripes on the surface, to judge its quality. Shown when you release the mouse"))
+        zeb = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Zebra"))
+        zeb.setToolTip(translate("PimpMyFreeCAD", "Reflection stripes on the surface, to judge its quality. Shown when you release the mouse"))
         zeb.setChecked(ed.zebra)
         zeb.toggled.connect(lambda on: self.ed.set_view("MagicLoftZebra", on))
         grid.addWidget(zeb, 0, 1)
-        grid.addWidget(QtWidgets.QLabel(T("Fit tolerance")), 1, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Fit tolerance")), 1, 0)
         tol = self._spin(0.001, 1.0, 3, " mm", 0.005)
-        tol.setToolTip(T("Largest deviation of the surface fit: smaller is more exact, larger has fewer control points"))
+        tol.setToolTip(translate("PimpMyFreeCAD", "Largest deviation of the surface fit: smaller is more exact, larger has fewer control points"))
         tol.setValue(float(ed.obj.FitTolerance))
         tol.valueChanged.connect(lambda v: self.ed.set_prop("FitTolerance", float(v)))
         self.tol = tol
         grid.addWidget(tol, 1, 1)
-        grid.addWidget(QtWidgets.QLabel(T("Section smoothing")), 2, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Section smoothing")), 2, 0)
         smooth = self._spin(0.0, 5.0, 3, " mm", 0.05)
-        smooth.setToolTip(T("Smooths line-to-arc joints in a profile, up to this deviation from the sketch; 0 follows it exactly"))
+        smooth.setToolTip(translate("PimpMyFreeCAD", "Smooths line-to-arc joints in a profile, up to this deviation from the sketch; 0 follows it exactly"))
         smooth.setValue(float(ed.obj.SectionSmoothing))
         smooth.valueChanged.connect(lambda v: self.ed.set_prop("SectionSmoothing", float(v)))
         self.smooth = smooth
         grid.addWidget(smooth, 2, 1)
-        own = QtWidgets.QCheckBox(T("New Magic Lofts in their own Body"))
+        own = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "New Magic Lofts in their own Body"))
         own.setChecked(commands.own_body("MagicLoftOwnBody"))
         own.toggled.connect(lambda on: commands.set_own_body(on, "MagicLoftOwnBody"))
         grid.addWidget(own, 3, 0, 1, 2)
@@ -1107,7 +1107,7 @@ class Panel(object):
         try:
             ml.set_items(self.ed.obj, name, items)
         except Exception as e:                             # or. baska Body'den baglanti
-            App.Console.PrintWarning(T("Magic Loft: can't use that selection (%s)") % e + "\n")
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: can't use that selection (%s)") % e + "\n")
             return
         self.fill_lists()
         if row is not None:

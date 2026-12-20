@@ -13,7 +13,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import bodysweep_feature as bf
-from .i18n import T
+from .i18n import translate
 
 _panel = None
 fresh = None                                               # komutun yeni olusturdugu nesne: Cancel onu da geri alir
@@ -48,116 +48,116 @@ class Panel(object):
         self.job = None                                    # arka plan hesabi: dict(thread, cancel, msg, result, t0)
         self.after_ok = False
         from . import common
-        common.edit_transaction(self.fresh, T("Edit Body Sweep"), self.doc)   # yeni nesne: olusturma adimina devam
+        common.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Body Sweep"), self.doc)   # yeni nesne: olusturma adimina devam
         self.keys = common.UndoKeys(lambda: common.click_task_cancel(self.reject))   # panel acikken Ctrl+Z = Cancel
         self.form = w = QtWidgets.QWidget()
-        w.setWindowTitle(T("Body Sweep"))
+        w.setWindowTitle(translate("PimpMyFreeCAD", "Body Sweep"))
         lay = QtWidgets.QVBoxLayout(w)
-        warn = QtWidgets.QLabel(T("Experimental tool"))   # deneysel arac uyarisi, baslik altinda
+        warn = QtWidgets.QLabel(translate("PimpMyFreeCAD", "Experimental tool"))   # deneysel arac uyarisi, baslik altinda
         warn.setStyleSheet("color: #ff8c1a; font-weight: bold; font-size: 13pt;")
         warn.setAlignment(QtCore.Qt.AlignCenter)
         lay.addWidget(warn)
         # girdiler
-        g = QtWidgets.QGroupBox(T("Tool and path"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Tool and path"))
         grid = QtWidgets.QGridLayout(g)
         self.tool_lbl, self.path_lbl, self.sup_lbl = QtWidgets.QLabel(), QtWidgets.QLabel(), QtWidgets.QLabel()
         for r, (text, lbl, fn, tip) in enumerate((
-                (T("Tool"), self.tool_lbl, self.take_tool, T("The solid that moves along the path (any Body / Part)")),
-                (T("Path"), self.path_lbl, self.take_path, T("Edges, a wire or a sketch; one chain")))):
+                (translate("PimpMyFreeCAD", "Tool"), self.tool_lbl, self.take_tool, translate("PimpMyFreeCAD", "The solid that moves along the path (any Body / Part)")),
+                (translate("PimpMyFreeCAD", "Path"), self.path_lbl, self.take_path, translate("PimpMyFreeCAD", "Edges, a wire or a sketch; one chain")))):
             grid.addWidget(QtWidgets.QLabel(text), r, 0)
             lbl.setWordWrap(True)
             grid.addWidget(lbl, r, 1)
-            b = QtWidgets.QPushButton(T("From selection"))
+            b = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "From selection"))
             b.setToolTip(tip)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             grid.addWidget(b, r, 2)
         lay.addWidget(g)
         # kesilecekler
-        g = QtWidgets.QGroupBox(T("Bodies to cut"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Bodies to cut"))
         grid = QtWidgets.QGridLayout(g)
         self.targets = QtWidgets.QListWidget()
         self.targets.setMaximumHeight(90)
         grid.addWidget(self.targets, 0, 0, 1, 2)
-        b = QtWidgets.QPushButton(T("Add selection"))
-        b.setToolTip(T("PartDesign Bodies get a Body Sweep Cut step, other solids a Part Cut"))
+        b = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Add selection"))
+        b.setToolTip(translate("PimpMyFreeCAD", "PartDesign Bodies get a Body Sweep Cut step, other solids a Part Cut"))
         b.clicked.connect(lambda checked=False: self.add_targets())
         grid.addWidget(b, 1, 0)
-        b = QtWidgets.QPushButton(T("Remove"))
+        b = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Remove"))
         b.clicked.connect(lambda checked=False: self.remove_target())
         grid.addWidget(b, 1, 1)
         lay.addWidget(g)
         # hareket
-        g = QtWidgets.QGroupBox(T("Motion"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Motion"))
         grid = QtWidgets.QGridLayout(g)
-        grid.addWidget(QtWidgets.QLabel(T("Orientation")), 0, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Orientation")), 0, 0)
         self.orient = QtWidgets.QComboBox()
-        for v, text in zip(bf.ORIENT, (T("Follow path"), T("World Z up"))):
+        for v, text in zip(bf.ORIENT, (translate("PimpMyFreeCAD", "Follow path"), translate("PimpMyFreeCAD", "World Z up"))):
             self.orient.addItem(text, v)
-        self.orient.setToolTip(T("Follow path: the tool turns with the path without twisting (rotation-minimizing "
+        self.orient.setToolTip(translate("PimpMyFreeCAD", "Follow path: the tool turns with the path without twisting (rotation-minimizing "
                                  "frame), also on vertical and 3D paths. World Z up: the tool's top stays toward Z"))
         self.orient.setCurrentIndex(bf.ORIENT.index(obj.Orientation))
         self.orient.currentIndexChanged.connect(lambda i: self.set_prop("Orientation", bf.ORIENT[i]))
         grid.addWidget(self.orient, 0, 1, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Support face")), 1, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Support face")), 1, 0)
         self.sup_lbl.setWordWrap(True)
-        self.sup_lbl.setToolTip(T("Optional: the tool stays normal to this face (overrides Orientation)"))
+        self.sup_lbl.setToolTip(translate("PimpMyFreeCAD", "Optional: the tool stays normal to this face (overrides Orientation)"))
         grid.addWidget(self.sup_lbl, 1, 1)
         row = QtWidgets.QHBoxLayout()
-        for text, fn in ((T("From selection"), self.take_support), (T("Clear"), self.clear_support)):
+        for text, fn in ((translate("PimpMyFreeCAD", "From selection"), self.take_support), (translate("PimpMyFreeCAD", "Clear"), self.clear_support)):
             b = QtWidgets.QPushButton(text)
             b.clicked.connect(lambda checked=False, fn=fn: fn())
             row.addWidget(b)
         grid.addLayout(row, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Twist")), 2, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Twist")), 2, 0)
         self.twist = QtWidgets.QDoubleSpinBox()
         self.twist.setRange(-bf.TWIST_MAX, bf.TWIST_MAX)
         self.twist.setDecimals(1)
         self.twist.setSuffix(" °")
         self.twist.setKeyboardTracking(False)
-        self.twist.setToolTip(T("Total turn of the tool about the path along its length; the sign sets the direction"))
+        self.twist.setToolTip(translate("PimpMyFreeCAD", "Total turn of the tool about the path along its length; the sign sets the direction"))
         self.twist.setValue(float(obj.Twist))
         self.twist.valueChanged.connect(lambda v: self.set_prop("Twist", float(v)))
         grid.addWidget(self.twist, 2, 1, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Method")), 4, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Method")), 4, 0)
         bf.method_prop(obj)
         self.method = QtWidgets.QComboBox()
-        for v, text in zip(bf.METHODS, (T("Ray-traced (experimental)"), T("Exact"))):
+        for v, text in zip(bf.METHODS, (translate("PimpMyFreeCAD", "Ray-traced (experimental)"), translate("PimpMyFreeCAD", "Exact"))):
             self.method.addItem(text, v)
-        self.method.setToolTip(T("Ray-traced (experimental, default): works for most solids, tries a shadow-cap method "
+        self.method.setToolTip(translate("PimpMyFreeCAD", "Ray-traced (experimental, default): works for most solids, tries a shadow-cap method "
                                  "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
                                  "sections and corner tracks (convex tools, minutes)"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())
         grid.addWidget(self.method, 4, 1, 1, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Offset")), 5, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Offset")), 5, 0)
         self.off = QtWidgets.QDoubleSpinBox()
         self.off.setRange(-50.0, 100.0)
         self.off.setDecimals(3)
         self.off.setSingleStep(0.1)
         self.off.setSuffix(" mm")
         self.off.setKeyboardTracking(False)
-        self.off.setToolTip(T("Clearance: the swept volume grows by this much on every side (e.g. a channel wider than "
+        self.off.setToolTip(translate("PimpMyFreeCAD", "Clearance: the swept volume grows by this much on every side (e.g. a channel wider than "
                               "the part that runs through it); negative shrinks it"))
         self.off.setValue(float(obj.Offset))
         self.off.valueChanged.connect(lambda v: self.set_prop("Offset", float(v)))
         grid.addWidget(self.off, 5, 1)
         self.join = QtWidgets.QComboBox()
-        for v, text in (("Round", T("Round")), ("Sharp", T("Sharp"))):
+        for v, text in (("Round", translate("PimpMyFreeCAD", "Round")), ("Sharp", translate("PimpMyFreeCAD", "Sharp"))):
             self.join.addItem(text, v)
-        self.join.setToolTip(T("Round: edges and corners of the clearance are rounded (exact distance everywhere). "
+        self.join.setToolTip(translate("PimpMyFreeCAD", "Round: edges and corners of the clearance are rounded (exact distance everywhere). "
                                "Sharp: the faces are moved and intersected (sharp corners)"))
         self.join.setCurrentIndex(0 if obj.OffsetJoin == "Round" else 1)
         self.join.currentIndexChanged.connect(lambda i: self.set_prop("OffsetJoin", ("Round", "Sharp")[i]))
         grid.addWidget(self.join, 5, 2)
-        grid.addWidget(QtWidgets.QLabel(T("Tolerance")), 3, 0)
+        grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Tolerance")), 3, 0)
         self.tol = QtWidgets.QDoubleSpinBox()
         self.tol.setRange(0.001, 1.0)
         self.tol.setDecimals(3)
         self.tol.setSingleStep(0.01)
         self.tol.setSuffix(" mm")
         self.tol.setKeyboardTracking(False)
-        self.tol.setToolTip(T("Largest deviation of the envelope: smaller is more exact and slower (0.2 mm for a quick "
+        self.tol.setToolTip(translate("PimpMyFreeCAD", "Largest deviation of the envelope: smaller is more exact and slower (0.2 mm for a quick "
                               "draft)"))
         self.tol.setValue(float(obj.Tolerance))
         self.tol.valueChanged.connect(lambda v: self.set_prop("Tolerance", float(v)))
@@ -166,9 +166,9 @@ class Panel(object):
         lay.addWidget(g)
         # hesap
         row = QtWidgets.QHBoxLayout()
-        self.b_run = QtWidgets.QPushButton(T("Compute"))
+        self.b_run = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Compute"))
         self.b_run.clicked.connect(lambda checked=False: self.run())
-        self.b_stop = QtWidgets.QPushButton(T("Stop"))
+        self.b_stop = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Stop"))
         self.b_stop.clicked.connect(lambda checked=False: self.halt())
         row.addWidget(self.b_run)
         row.addWidget(self.b_stop)
@@ -203,11 +203,11 @@ class Panel(object):
             return
         got = bf.inputs(o)
         if isinstance(got, str):
-            self.status.setText(T(got))
+            self.status.setText(translate("PimpMyFreeCAD", got))
         elif got[4] == o.InputKey and not o.SweptShape.isNull():
-            self.status.setText(T("Up to date"))
+            self.status.setText(translate("PimpMyFreeCAD", "Up to date"))
         else:
-            self.status.setText(T("Press Compute (or OK) to build the sweep"))
+            self.status.setText(translate("PimpMyFreeCAD", "Press Compute (or OK) to build the sweep"))
 
     def set_prop(self, name, val):
         if getattr(self.obj, name) != val:
@@ -218,7 +218,7 @@ class Panel(object):
     def take_tool(self):
         tool, _, _ = bf.classify(Gui.Selection.getSelectionEx())
         if tool is None:
-            App.Console.PrintWarning(T("Body Sweep: select the tool solid\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep: select the tool solid\n"))
             return
         if tool in self.obj.Targets:
             self._set_targets([t for t in self.obj.Targets if t is not tool])
@@ -228,7 +228,7 @@ class Panel(object):
     def take_path(self):
         _, path, _ = bf.classify(Gui.Selection.getSelectionEx())
         if not path:
-            App.Console.PrintWarning(T("Body Sweep: select the path (edges or a sketch)\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep: select the path (edges or a sketch)\n"))
             return
         self.obj.Path = path
         self.refresh()
@@ -240,7 +240,7 @@ class Panel(object):
                 self.obj.SupportFace = (so.Object, [faces[0]])
                 self.refresh()
                 return
-        App.Console.PrintWarning(T("Body Sweep: select a face\n"))
+        App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep: select a face\n"))
 
     def clear_support(self):
         self.obj.SupportFace = None
@@ -274,10 +274,10 @@ class Panel(object):
             return
         got = bf.inputs(self.obj)
         if isinstance(got, str):
-            self.status.setText(T(got))
+            self.status.setText(translate("PimpMyFreeCAD", got))
             return
         tool, edges, sup, p, key = got
-        job = dict(cancel=threading.Event(), msg=T("Starting..."), result=None, key=key, t0=time.time())
+        job = dict(cancel=threading.Event(), msg=translate("PimpMyFreeCAD", "Starting..."), result=None, key=key, t0=time.time())
 
         def work():
             try:
@@ -290,13 +290,13 @@ class Panel(object):
         job["thread"].start()
         self.timer.start()
         self.refresh()
-        self.status.setText(T("Computing..."))
+        self.status.setText(translate("PimpMyFreeCAD", "Computing..."))
 
     def halt(self):
         if self.job is not None:
             self.job["cancel"].set()
             self.after_ok = False
-            self.status.setText(T("Stopping..."))
+            self.status.setText(translate("PimpMyFreeCAD", "Stopping..."))
 
     def poll(self):
         job = self.job
@@ -304,7 +304,7 @@ class Panel(object):
             self.timer.stop()
             return
         if job["thread"].is_alive():
-            self.status.setText("%s (%d s)\n%s" % (T("Computing..."), time.time() - job["t0"], job["msg"]))
+            self.status.setText("%s (%d s)\n%s" % (translate("PimpMyFreeCAD", "Computing..."), time.time() - job["t0"], job["msg"]))
             return
         self.timer.stop()
         self.job = None
@@ -314,7 +314,7 @@ class Panel(object):
         if isinstance(res, str) or res is None:
             self.after_ok = False
             self.refresh()
-            self.status.setText(T("Stopped") if res == "cancelled" else T("Body Sweep: the sweep failed (%s)") % res)
+            self.status.setText(translate("PimpMyFreeCAD", "Stopped") if res == "cancelled" else translate("PimpMyFreeCAD", "Body Sweep: the sweep failed (%s)") % res)
             return
         o = self.obj
         o.SweptShape = res
@@ -322,8 +322,8 @@ class Panel(object):
         o.Pending = False
         self.apply_targets()
         self.refresh()
-        self.status.setText(T("Up to date") + " (%d s)" % (time.time() - job["t0"])
-                            + "".join("\n" + T(n) for n in bf.LAST_NOTES))
+        self.status.setText(translate("PimpMyFreeCAD", "Up to date") + " (%d s)" % (time.time() - job["t0"])
+                            + "".join("\n" + translate("PimpMyFreeCAD", n) for n in bf.LAST_NOTES))
         if self.after_ok:                                  # OK hesap bekliyordu: zarf artik guncel
             self.after_ok = False
             self.accept()
@@ -355,7 +355,7 @@ class Panel(object):
         if bf.is_stale(self.obj):
             got = bf.inputs(self.obj)
             if isinstance(got, str):
-                self.status.setText(T(got))
+                self.status.setText(translate("PimpMyFreeCAD", got))
                 return False
             self.after_ok = True
             self.run()

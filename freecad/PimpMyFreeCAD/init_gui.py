@@ -9,23 +9,26 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import ICONPATH
+from . import ICONPATH, TRANSLATIONSPATH
+from .i18n import translate, QT_TRANSLATE_NOOP
 
 Gui.addIconPath(ICONPATH)
+Gui.addLanguagePath(TRANSLATIONSPATH)      # resources/translations/PimpMyFreeCAD_<dil>.qm, FreeCAD'in diline gore
+Gui.updateLocale()
 
 
 class PimpMyPartDesignWorkbench(Gui.Workbench):
-    MenuText = "Pimp My FreeCAD"
-    ToolTip = ("Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, "
-               "Magic Pad, Magic Loft, Dome, Body Sweep")
+    MenuText = translate("Workbench", "Pimp My FreeCAD")
+    ToolTip = translate("Workbench", "Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an "
+                                     "editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep")
     Icon = os.path.join(ICONPATH, "pda_addins.svg")
 
     def Initialize(self):
         from . import commands
         commands.register()
-        self.appendToolbar("Pimp My FreeCAD", commands.COMMANDS + commands.OPTIONS)
-        self.appendMenu("Pimp My FreeCAD", commands.COMMANDS + ["Separator"] + commands.OPTIONS + ["Separator"]
-                        + commands.MENU_ONLY)
+        self.appendToolbar(QT_TRANSLATE_NOOP("Workbench", "Pimp My FreeCAD"), commands.COMMANDS + commands.OPTIONS)
+        self.appendMenu(QT_TRANSLATE_NOOP("Workbench", "Pimp My FreeCAD"),
+                        commands.COMMANDS + ["Separator"] + commands.OPTIONS + ["Separator"] + commands.MENU_ONLY)
 
     def Activated(self):
         from PySide import QtCore

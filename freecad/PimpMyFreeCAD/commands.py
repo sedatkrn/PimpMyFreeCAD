@@ -6,7 +6,7 @@ import traceback
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from .i18n import T
+from .i18n import translate, QT_TRANSLATE_NOOP
 from . import ICONPATH
 
 ICON = os.path.join(ICONPATH, "pda_addins.svg")
@@ -28,7 +28,7 @@ def _create(doc, title, build, finish=None, keep_open=False):
         new = build()
         if isinstance(new, str):
             doc.abortTransaction()
-            App.Console.PrintWarning(T(new) + "\n")
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", new) + "\n")
             return None
         doc.recompute()
         if finish is not None:
@@ -79,11 +79,11 @@ class _RailPipe(_Tool):
 
     def resources(self):
         if self.sub:
-            return {"Pixmap": "pda_railgroove.svg", "MenuText": T("Rail Groove"),
-                    "ToolTip": T("PartDesign: cut a groove along a guide curve from a flat face or closed sketch (and "
+            return {"Pixmap": "pda_railgroove.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailGroove", "Rail Groove"),
+                    "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailGroove", "PartDesign: cut a groove along a guide curve from a flat face or closed sketch (and "
                                  "to a second one). Edit GuidePoints, Tension and EndScale in the property view")}
-        return {"Pixmap": "pda_railpipe.svg", "MenuText": T("Rail Pipe"),
-                "ToolTip": T("PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a "
+        return {"Pixmap": "pda_railpipe.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipe", "Rail Pipe"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipe", "PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a "
                              "second one or a free end. Edit GuidePoints, Tension and EndScale in the property "
                              "view")}
 
@@ -109,7 +109,7 @@ class _RailPipe(_Tool):
             elif hasattr(so.Object, "Shape") and len(so.Object.Shape.Faces) == 1:
                 prof.append((so.Object, "Face1"))           # agacta secilen tek yuzlu nesne (or. Binder)
         if not 1 <= len(prof) <= 2:
-            App.Console.PrintWarning(T("Rail Pipe: select one or two flat faces, closed edges or closed "
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Rail Pipe: select one or two flat faces, closed edges or closed "
                                        "sketches of a PartDesign Body.\n"))
             return
         obj = prof[0][0]
@@ -124,7 +124,7 @@ class _RailPipe(_Tool):
             body = bodies[0]
             if any(b is None or b.TypeId != "PartDesign::Body" or b is not body for b in bodies):
                 if self.sub:
-                    App.Console.PrintWarning(T("Rail Pipe: the faces must belong to a PartDesign Body.\n"))
+                    App.Console.PrintWarning(translate("PimpMyFreeCAD", "Rail Pipe: the faces must belong to a PartDesign Body.\n"))
                     return
                 own = True                                 # profiller ayri nesnelerde: boru kendi Body'sinde
 
@@ -143,11 +143,11 @@ class _RailPipe(_Tool):
                 new.BaseFeature.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Rail Groove") if self.sub else T("Rail Pipe"), build, finish)
+        new = _create(doc, translate("PimpMyFreeCAD", "Rail Groove") if self.sub else translate("PimpMyFreeCAD", "Rail Pipe"), build, finish)
         if new is None:
             return
         if "Invalid" in new.State:
-            App.Console.PrintWarning(T("Rail Pipe: the first sweep failed; adjust GuidePoints in the property "
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Rail Pipe: the first sweep failed; adjust GuidePoints in the property "
                                        "view.\n"))
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(new)
@@ -162,11 +162,11 @@ class _MagicLoft(_Tool):
 
     def resources(self):
         if self.sub:
-            return {"Pixmap": "pda_magicloftcut.svg", "MenuText": T("Magic Loft Cut"),
-                    "ToolTip": T("PartDesign: cut a loft through two or more closed profiles, with selected or "
+            return {"Pixmap": "pda_magicloftcut.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicLoftCut", "Magic Loft Cut"),
+                    "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicLoftCut", "PartDesign: cut a loft through two or more closed profiles, with selected or "
                                  "automatic guides")}
-        return {"Pixmap": "pda_magicloft.svg", "MenuText": T("Magic Loft"),
-                "ToolTip": T("PartDesign: add a clean loft through two or more closed profiles (also 3D edge loops), "
+        return {"Pixmap": "pda_magicloft.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicLoft", "Magic Loft"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicLoft", "PartDesign: add a clean loft through two or more closed profiles (also 3D edge loops), "
                              "with selected or automatic guides. Open curves in the selection become guides")}
 
     def IsActive(self):
@@ -176,7 +176,7 @@ class _MagicLoft(_Tool):
         from . import magicloft
         prof, guides = magicloft.classify(Gui.Selection.getSelectionEx())
         if len(prof) < 2:
-            App.Console.PrintWarning(T("Magic Loft: select at least two closed profiles (flat faces, closed edge "
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: select at least two closed profiles (flat faces, closed edge "
                                        "loops or closed sketches); open curves become guides.\n"))
             return
         doc = prof[0][0].Document
@@ -189,7 +189,7 @@ class _MagicLoft(_Tool):
             body = bodies[0]
             if any(b is None or b.TypeId != "PartDesign::Body" or b is not body for b in bodies):
                 if self.sub:
-                    App.Console.PrintWarning(T("Magic Loft: the profiles must belong to a PartDesign Body.\n"))
+                    App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Loft: the profiles must belong to a PartDesign Body.\n"))
                     return
                 own = True
 
@@ -210,7 +210,7 @@ class _MagicLoft(_Tool):
                 base.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Magic Loft Cut") if self.sub else T("Magic Loft"), build, finish, keep_open=True)
+        new = _create(doc, translate("PimpMyFreeCAD", "Magic Loft Cut") if self.sub else translate("PimpMyFreeCAD", "Magic Loft"), build, finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -224,8 +224,8 @@ class _MagicPad(_Tool):
     iceri itilince keser. Gorev paneli hemen acilir."""
 
     def resources(self):
-        return {"Pixmap": "pda_magicpad.svg", "MenuText": T("Magic Pad"),
-                "ToolTip": T("Pad and Pocket in one tool. Pull the arrow out of the solid to add, push it in to cut. "
+        return {"Pixmap": "pda_magicpad.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicPad", "Magic Pad"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicPad", "Pad and Pocket in one tool. Pull the arrow out of the solid to add, push it in to cut. "
                              "Up to body stops where the profile first meets the Body; twist and taper. In the Part "
                              "workbench it makes the pulled solid only, like Extrude")}
 
@@ -246,7 +246,7 @@ class _MagicPad(_Tool):
                 subs = [s for s in so.SubElementNames if s.startswith("InternalFace")]
                 break
         if prof is None:
-            App.Console.PrintWarning(T("Magic Pad: select a closed sketch or a flat face.\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Pad: select a closed sketch or a flat face.\n"))
             return
         body = prof.getParentGeoFeatureGroup()
         in_body = body is not None and body.TypeId == "PartDesign::Body"
@@ -266,7 +266,7 @@ class _MagicPad(_Tool):
                 base.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Magic Pad"), build, finish, keep_open=True)
+        new = _create(doc, translate("PimpMyFreeCAD", "Magic Pad"), build, finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -279,8 +279,8 @@ class _BodySweep(_Tool):
     Secim sirasi: alet katisi, yol (sketch / kenarlar), kesilecek govdeler; eksikler panelde secilir."""
 
     def resources(self):
-        return {"Pixmap": "pda_bodysweep.svg", "MenuText": T("Body Sweep"),
-                "ToolTip": T("Sweep a solid tool along a path and cut one or more Bodies with the swept volume. Select "
+        return {"Pixmap": "pda_bodysweep.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_BodySweep", "Body Sweep"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_BodySweep", "Sweep a solid tool along a path and cut one or more Bodies with the swept volume. Select "
                              "the tool, the path (edges or a sketch) and the Bodies to cut, in this order")}
 
     def IsActive(self):
@@ -290,14 +290,14 @@ class _BodySweep(_Tool):
         from . import bodysweep_feature as bf
         missing = bf.missing_packages()
         if missing:
-            App.Console.PrintWarning(T("Body Sweep needs the Python packages %s. Install them with the Addon "
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep needs the Python packages %s. Install them with the Addon "
                                        "Manager (Pimp My FreeCAD > dependencies) and restart FreeCAD.\n")
                                      % ", ".join(missing))
             return
         # Bos ya da eksik secim gecerli: eksik alet / yol / hedefler panelde secilir.
         tool, path, targets = bf.classify(Gui.Selection.getSelectionEx())
         doc = App.ActiveDocument
-        new = _create(doc, T("Body Sweep"), lambda: bf.make(doc, tool, path, targets), keep_open=True)
+        new = _create(doc, translate("PimpMyFreeCAD", "Body Sweep"), lambda: bf.make(doc, tool, path, targets), keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -309,8 +309,8 @@ class _Dome(_Tool):
     """Dome: secili duz yuzden kenarlarda komsu yuzlere teget kubbe (dome). Gorev paneli hemen acilir."""
 
     def resources(self):
-        return {"Pixmap": "pda_dome.svg", "MenuText": T("Dome"),
-                "ToolTip": T("PartDesign: raise a flat face into a dome that meets its edges tangent to the neighbouring "
+        return {"Pixmap": "pda_dome.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Dome", "Dome"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Dome", "PartDesign: raise a flat face into a dome that meets its edges tangent to the neighbouring "
                              "faces, filleted edges and vertical walls alike")}
 
     def IsActive(self):
@@ -321,14 +321,14 @@ class _Dome(_Tool):
         faces = [(so.Object, sub) for so in Gui.Selection.getSelectionEx()
                  for sub in so.SubElementNames if sub.split(".")[-1].startswith("Face")]
         if len(faces) != 1:
-            App.Console.PrintWarning(T("Dome: select one flat face of a PartDesign Body.\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Dome: select one flat face of a PartDesign Body.\n"))
             return
         obj, sub = faces[0]
         if obj.TypeId == "PartDesign::Body":
             obj, sub = obj.Tip, sub.split(".")[-1]
         body = obj.getParentGeoFeatureGroup() if obj is not None and hasattr(obj, "getParentGeoFeatureGroup") else None
         if body is None or body.TypeId != "PartDesign::Body":
-            App.Console.PrintWarning(T("Dome: select one flat face of a PartDesign Body.\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Dome: select one flat face of a PartDesign Body.\n"))
             return
         doc = obj.Document
 
@@ -337,7 +337,7 @@ class _Dome(_Tool):
                 new.BaseFeature.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Dome"), lambda: dome.make(body, obj, sub), finish, keep_open=True)
+        new = _create(doc, translate("PimpMyFreeCAD", "Dome"), lambda: dome.make(body, obj, sub), finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -400,8 +400,8 @@ class _OwnBody(_ViewCommand):
     borular her degisiklikte birlikte yeniden hesaplanmaz, boolean'a girmez (hizli)."""
 
     def resources(self):
-        return {"Pixmap": "pda_railpipe.svg", "MenuText": T("Rail Pipe in its own Body"),
-                "ToolTip": T("PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with "
+        return {"Pixmap": "pda_railpipe.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipeOwnBody", "Rail Pipe in its own Body"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipeOwnBody", "PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with "
                              "SubShapeBinders), so pipes don't recompute and fuse together. Fuse the Bodies later "
                              "if you need one solid"),
                 "Checkable": own_body()}
@@ -413,9 +413,14 @@ class _OwnBody(_ViewCommand):
         set_own_body(bool(checked) if checked is not None else not own_body())
 
 
-MATCAPS = (("", "off", "Matcap off"), ("Clay", "clay", "Clay"), ("Plastic", "plastic", "Plastic"),
-           ("Black plastic", "black", "Black plastic"), ("Ceramic", "ceramic", "Ceramic"), ("Metal", "metal", "Metal"),
-           ("Zebra", "zebra", "Zebra"), ("Draft", "draft", "Draft analysis"))
+MATCAPS = (("", "off", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_off", "Matcap off")),
+           ("Clay", "clay", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_clay", "Clay")),
+           ("Plastic", "plastic", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_plastic", "Plastic")),
+           ("Black plastic", "black", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_black", "Black plastic")),
+           ("Ceramic", "ceramic", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_ceramic", "Ceramic")),
+           ("Metal", "metal", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_metal", "Metal")),
+           ("Zebra", "zebra", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_zebra", "Zebra")),
+           ("Draft", "draft", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_draft", "Draft analysis")))
 
 
 def _matcap_setting():
@@ -430,8 +435,8 @@ class _MatcapChoice(_ViewCommand):
         self.name, self.icon, self.text = name, icon, text
 
     def resources(self):
-        return {"Pixmap": "pda_matcap_%s.svg" % self.icon, "MenuText": T(self.text),
-                "ToolTip": T("Show shapes in this look; display only, the document does not change")}
+        return {"Pixmap": "pda_matcap_%s.svg" % self.icon, "MenuText": self.text,               # FreeCAD translates it (context: command name)
+                "ToolTip": translate("PimpMyFreeCAD", "Show shapes in this look; display only, the document does not change")}
 
     def IsActive(self):
         return True
@@ -453,8 +458,8 @@ class _MatcapMenu(_ViewCommand):
         return next((i for i, m in enumerate(MATCAPS) if m[0] == _matcap_setting()), 0)
 
     def resources(self):
-        return {"MenuText": T("Matcap"), "DropDownMenu": True, "Exclusive": False,
-                "ToolTip": T("Matcap, zebra or draft view of Part and PartDesign shapes: choose one or turn it off")}
+        return {"MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap", "Matcap"), "DropDownMenu": True, "Exclusive": False,
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap", "Matcap, zebra or draft view of Part and PartDesign shapes: choose one or turn it off")}
 
     def IsActive(self):
         return True
@@ -465,8 +470,8 @@ class _MatcapLights(_ViewCommand):
 
     def resources(self):
         from . import prefs
-        return {"Pixmap": "pda_matcap_lights.svg", "MenuText": T("Matcap with FreeCAD lights"),
-                "ToolTip": T("Light the matcap with FreeCAD's headlight, backlight and fill light (Preferences > Display > "
+        return {"Pixmap": "pda_matcap_lights.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MatcapLights", "Matcap with FreeCAD lights"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MatcapLights", "Light the matcap with FreeCAD's headlight, backlight and fill light (Preferences > Display > "
                              "3D View). Off: the matcap's own studio light. Zebra, Metal and Draft are not affected"),
                 "Checkable": prefs.param().GetBool("MatcapFreeCADLights", False)}
 
@@ -484,8 +489,8 @@ class _StepCheck(_ViewCommand):
     """STEP kontrolu: secili kati disa aktarmaya uygun mu (stepcheck). Sekle dokunmaz."""
 
     def resources(self):
-        return {"Pixmap": "pda_stepcheck.svg", "MenuText": T("STEP check"),
-                "ToolTip": T("Check the selected shapes for STEP export: valid, closed, tolerances, and what comes back "
+        return {"Pixmap": "pda_stepcheck.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_StepCheck", "STEP check"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_StepCheck", "Check the selected shapes for STEP export: valid, closed, tolerances, and what comes back "
                              "after a test export. The shapes do not change")}
 
     def IsActive(self):
@@ -494,7 +499,7 @@ class _StepCheck(_ViewCommand):
     def Activated(self):
         objs = [o for o in Gui.Selection.getSelection() if getattr(o, "Shape", None) is not None]
         if not objs:
-            App.Console.PrintWarning(T("STEP check: select a shape first.\n"))
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "STEP check: select a shape first.\n"))
             return
         from . import stepcheck
         stepcheck.show(objs)
@@ -506,8 +511,8 @@ class _Relink:
     Belge acilirken kendiliginden hicbir sey yapilmaz."""
 
     def GetResources(self):
-        return {"MenuText": T("Relink objects to Pimp My FreeCAD..."), "CmdType": TOOL_TYPE,
-                "ToolTip": T("Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an "
+        return {"MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Relink", "Relink objects to Pimp My FreeCAD..."), "CmdType": TOOL_TYPE,
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_Relink", "Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an "
                              "older version, or with SubD Modeler's Rail Pipe) and link them after you confirm")}
 
     def IsActive(self):
@@ -523,8 +528,8 @@ class _CoreToolbars:
     kendiliginden dokunmaz); workbench ilk acildiginda kullaniciya sorulur. Workbench degisince gecerli."""
 
     def GetResources(self):
-        return {"MenuText": T("Show the tools in the PartDesign and Part toolbars"), "CmdType": VIEW_TYPE,
-                "ToolTip": T("Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. "
+        return {"MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_CoreToolbars", "Show the tools in the PartDesign and Part toolbars"), "CmdType": VIEW_TYPE,
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_CoreToolbars", "Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. "
                              "Takes effect after switching workbenches"),
                 "Checkable": core_toolbars()}
 
@@ -560,16 +565,16 @@ def ask_core_toolbars():
     box = QtWidgets.QMessageBox(Gui.getMainWindow())
     box.setIcon(QtWidgets.QMessageBox.Question)
     box.setWindowTitle("Pimp My FreeCAD")
-    box.setText(T("Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?"))
-    box.setInformativeText(T("Then you can use them without switching to this workbench. You can change this later in "
+    box.setText(translate("PimpMyFreeCAD", "Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?"))
+    box.setInformativeText(translate("PimpMyFreeCAD", "Then you can use them without switching to this workbench. You can change this later in "
                              "the Pimp My FreeCAD menu: \"Show the tools in the PartDesign and Part toolbars\"."))
-    yes = box.addButton(T("Yes, show them there too"), QtWidgets.QMessageBox.YesRole)
-    box.addButton(T("No, only in this workbench"), QtWidgets.QMessageBox.NoRole)
+    yes = box.addButton(translate("PimpMyFreeCAD", "Yes, show them there too"), QtWidgets.QMessageBox.YesRole)
+    box.addButton(translate("PimpMyFreeCAD", "No, only in this workbench"), QtWidgets.QMessageBox.NoRole)
     box.exec_() if hasattr(box, "exec_") else box.exec()
     on = box.clickedButton() is yes
     set_core_toolbars(on)
     if on:
-        App.Console.PrintMessage(T("Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time "
+        App.Console.PrintMessage(translate("PimpMyFreeCAD", "Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time "
                                    "you switch to those workbenches.\n"))
 
 COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep")]

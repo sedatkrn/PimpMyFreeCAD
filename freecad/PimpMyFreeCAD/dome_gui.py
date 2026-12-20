@@ -8,7 +8,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from .i18n import T
+from .i18n import translate
 
 _panel = None
 fresh = None                                               # komutun yeni olusturdugu nesne: Cancel onu da geri alir
@@ -34,22 +34,22 @@ class Panel(object):
         self.fresh = obj.Name if fresh is obj else None
         self.finished = False
         from . import common
-        common.edit_transaction(self.fresh, T("Edit Dome"), self.doc)   # yeni nesne: olusturma adimina devam
+        common.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Dome"), self.doc)   # yeni nesne: olusturma adimina devam
         self.keys = common.UndoKeys(lambda: common.click_task_cancel(self.reject))   # panel acikken Ctrl+Z = Cancel
         self.form = QtWidgets.QWidget()
-        self.form.setWindowTitle(T("Dome"))
+        self.form.setWindowTitle(translate("PimpMyFreeCAD", "Dome"))
         lay = QtWidgets.QFormLayout(self.form)
         self.height = QtWidgets.QDoubleSpinBox()
         self.height.setRange(0.01, 100000.0)
         self.height.setDecimals(3)
         self.height.setSuffix(" mm")
         self.height.setValue(float(obj.Height))
-        lay.addRow(T("Height"), self.height)
-        self.rev = QtWidgets.QCheckBox(T("Reversed (cut into the solid)"))
+        lay.addRow(translate("PimpMyFreeCAD", "Height"), self.height)
+        self.rev = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Reversed (cut into the solid)"))
         self.rev.setChecked(bool(obj.Reversed))
         lay.addRow(self.rev)
-        self.ell = QtWidgets.QCheckBox(T("Tangent to steep walls (bullet shape)"))
-        self.ell.setToolTip(T("Off: a smooth bump with a free slope at steep walls"))
+        self.ell = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Tangent to steep walls (bullet shape)"))
+        self.ell.setToolTip(translate("PimpMyFreeCAD", "Off: a smooth bump with a free slope at steep walls"))
         self.ell.setChecked(bool(obj.Elliptical))
         lay.addRow(self.ell)
         self.status = QtWidgets.QLabel()
@@ -71,7 +71,7 @@ class Panel(object):
     def apply(self):
         if not self.dirty:
             return
-        self.status.setText(T("Computing..."))
+        self.status.setText(translate("PimpMyFreeCAD", "Computing..."))
         self.status.setStyleSheet("")
         QtWidgets.QApplication.processEvents()
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
@@ -93,7 +93,7 @@ class Panel(object):
 
     def show_status(self):
         if self.dirty:
-            self.status.setText(T("Not applied yet: press Apply (or OK) to rebuild the dome"))
+            self.status.setText(translate("PimpMyFreeCAD", "Not applied yet: press Apply (or OK) to rebuild the dome"))
             self.status.setStyleSheet("color: #e8a33d;")
             return
         self.status.setStyleSheet("")
@@ -101,9 +101,9 @@ class Panel(object):
         if "Invalid" in o.State:
             self.status.setText(str(o.getStatusString()))
             return
-        lines = [T("Tangent error at the edges: %.3f degrees") % float(o.TangentError)]
+        lines = [translate("PimpMyFreeCAD", "Tangent error at the edges: %.3f degrees") % float(o.TangentError)]
         if o.SteepEdges:
-            lines.append(T("%d edge(s) next to a steep wall are not tangent") % o.SteepEdges)
+            lines.append(translate("PimpMyFreeCAD", "%d edge(s) next to a steep wall are not tangent") % o.SteepEdges)
         self.status.setText("\n".join(lines))
 
     def getStandardButtons(self):

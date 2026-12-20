@@ -12,7 +12,7 @@ import numpy as np
 from pivy import coin
 
 from . import common
-from .i18n import T
+from .i18n import translate
 
 PARAM = "Matcap"
 LIGHTS = "MatcapFreeCADLights"   # acik: doku FreeCAD'in headlight / backlight / fill light ayarindan aydinlatilir
@@ -462,21 +462,21 @@ def show_panel():
     if _panel is None:
         par = common._param()
         _panel = QtWidgets.QDialog(Gui.getMainWindow(), QtCore.Qt.Tool)
-        _panel.setWindowTitle(T("Draft analysis"))
+        _panel.setWindowTitle(translate("PimpMyFreeCAD", "Draft analysis"))
         form = QtWidgets.QFormLayout(_panel)
         box = QtWidgets.QComboBox()
         box.addItems(list(DIRECTIONS))
         box.setCurrentText(par.GetString("DraftDirection", "+Z"))
         box.currentTextChanged.connect(lambda d: set_draft(direction=d))
-        form.addRow(T("Pull direction"), box)
+        form.addRow(translate("PimpMyFreeCAD", "Pull direction"), box)
         spin = QtWidgets.QDoubleSpinBox()
         spin.setRange(0.0, 45.0)
         spin.setSingleStep(0.5)
         spin.setSuffix(" \u00b0")
         spin.setValue(par.GetFloat("DraftAngle", 1.0))
         spin.valueChanged.connect(lambda a: set_draft(angle=a))
-        form.addRow(T("Minimum draft"), spin)
-        form.addRow(QtWidgets.QLabel(T("Green: enough draft. Yellow: too little. Red: undercut")))
+        form.addRow(translate("PimpMyFreeCAD", "Minimum draft"), spin)
+        form.addRow(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Green: enough draft. Yellow: too little. Red: undercut")))
     _panel.show()
     _panel.raise_()
 
