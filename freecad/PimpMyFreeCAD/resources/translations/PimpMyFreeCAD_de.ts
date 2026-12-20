@@ -4,32 +4,190 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+31" />
+        <location filename="../../bodysweep_feature.py" line="+33" />
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: Werkzeug-Volumenkörper auswählen</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location filename="../../bodysweep_arcs.py" line="+163" />
+        <source>Body Sweep (Analytic): the path doubles back on itself at a corner</source>
+        <translation>Body Sweep (Analytisch): der Pfad läuft an einer Ecke in sich zurück</translation>
+    </message>
+    <message>
+        <location line="+498" />
+        <location line="+17" />
+        <source>Body Sweep (Analytic): an arc of the path is tighter than the round tool section</source>
+        <translation>Body Sweep (Analytisch): ein Bogen des Pfads ist enger als der runde Werkzeugquerschnitt</translation>
+    </message>
+    <message>
+        <location line="+45" />
+        <source>Body Sweep (Analytic): this tool needs the slice method, which handles at most %d arcs / lines; use another method</source>
+        <translation>Body Sweep (Analytisch): dieses Werkzeug braucht die Schnittmethode, die höchstens %d Bögen / Linien verarbeitet; eine andere Methode verwenden</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Analytic sweep: slicing the tool (%d of %d)...</source>
+        <translation>Analytische Austragung: Werkzeug wird geschnitten (%d von %d)...</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>Body Sweep (Analytic): the slice union failed (the result lost volume); use another method</source>
+        <translation>Body Sweep (Analytisch): die Vereinigung der Schnitte ist fehlgeschlagen (das Ergebnis hat Volumen verloren); eine andere Methode verwenden</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+2" />
+        <location line="+359" />
+        <source>Body Sweep (Analytic): the sweep failed (%s)</source>
+        <translation>Body Sweep (Analytisch): die Austragung ist fehlgeschlagen (%s)</translation>
+    </message>
+    <message>
+        <location line="-288" />
+        <source>Analytic sweep... %d s</source>
+        <translation>Analytische Austragung... %d s</translation>
+    </message>
+    <message>
+        <location line="+29" />
+        <source>Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method</source>
+        <translation>Body Sweep (Analytisch): diese Methode arbeitet nur mit 2D-Pfaden (ebenen Pfaden); dieser Pfad ist 3D. Die Methode Ray-traced oder Exakt verwenden</translation>
+    </message>
+    <message>
+        <location line="+70" />
+        <source>Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported</source>
+        <translation>Body Sweep (Analytisch): das Werkzeug hat ein Loch oder einen Hohlraum im Querschnitt; nicht unterstützt</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Body Sweep (Analytic): a conical tool must be centred on the path start</source>
+        <translation>Body Sweep (Analytisch): ein konisches Werkzeug muss am Pfadanfang zentriert sein</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)</source>
+        <translation>Body Sweep (Analytisch): der Werkzeugquerschnitt hat gekrümmte Kanten (nur gerade Kanten und ganze Kreise werden unterstützt)</translation>
+    </message>
+    <message>
+        <location line="+96" />
+        <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
+        <translation>Body Sweep (Analytisch): eine Stützfläche wird nicht unterstützt; entfernen Sie sie oder verwenden Sie eine andere Methode</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)</source>
+        <translation>Body Sweep (Analytisch): die Ausrichtung auf „Pfad folgen“ setzen (das Werkzeug dreht sich mit dem Pfad)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analytisch): Verdrehung wird nicht unterstützt; auf 0 setzen oder eine andere Methode verwenden</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): offset is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analytisch): Versatz wird nicht unterstützt; auf 0 setzen oder eine andere Methode verwenden</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <location line="+20" />
+        <source>Analytic sweep: fitting arcs...</source>
+        <translation>Analytische Austragung: Bögen werden angepasst...</translation>
+    </message>
+    <message>
+        <location line="-5" />
+        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
+        <translation>Analytisch: Schnittmethode (%d Schnitte je Bogen), Volumen nicht geprüft</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../bodysweep_feature.py" line="+6" />
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: Das Werkzeug hat keinen Volumenkörper</translation>
     </message>
     <message>
+        <location line="+6" />
+        <source>Analytic: %d arcs, %d layers</source>
+        <translation>Analytisch: %d Bögen, %d Schichten</translation>
+    </message>
+    <message>
         <location line="+2" />
+        <source>, tool with curved faces approximated by thin layers (%d per curved span)</source>
+        <translation>, Werkzeug mit gekrümmten Flächen durch dünne Schichten angenähert (%d je gekrümmter Spanne)</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Analytic sweep: layer %d of %d...</source>
+        <translation>Analytische Austragung: Schicht %d von %d...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Analytic sweep: joining the layers...</source>
+        <translation>Analytische Austragung: Schichten werden verbunden...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Body Sweep (Analytic): the result is not one valid solid; try another method</source>
+        <translation>Body Sweep (Analytisch): das Ergebnis ist kein einzelner gültiger Volumenkörper; eine andere Methode versuchen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is smaller than the tool; try another method</source>
+        <translation>Body Sweep (Analytisch): das Ergebnis ist kleiner als das Werkzeug; eine andere Methode versuchen</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <translation>Body Sweep (Analytisch): das Ergebnis ist nicht geschlossen; eine andere Methode versuchen</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: checking the volume...</source>
+        <translation>Analytische Austragung: Volumen wird geprüft...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
+        <translation>Body Sweep (Analytisch): die Volumenprüfung ist fehlgeschlagen (%.1f %% Abweichung); eine andere Methode versuchen</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>, volume check %+.2f %%</source>
+        <translation>, Volumenprüfung %+.2f %%</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: merging the wall strips...</source>
+        <translation>Analytische Austragung: Wandstreifen werden zusammengefasst...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>, wall merge skipped</source>
+        <translation>, Zusammenfassen der Wände übersprungen</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>, walls merged (%d -&gt; %d faces)</source>
+        <translation>, Wände zusammengefasst (%d -&gt; %d Flächen)</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_feature.py" line="+2" />
         <source>Body Sweep: the tool must be one solid</source>
         <translation>Body Sweep: Das Werkzeug muss ein einziger Volumenkörper sein</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+16" />
+        <location line="+213" />
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: Das Werkzeug konnte nicht um %.3f mm versetzt werden</translation>
     </message>
     <message>
-        <location line="+17" />
+        <location filename="../../bodysweep_arcs.py" line="-95" />
+        <location filename="../../bodysweep_feature.py" line="-196" />
+        <location line="+174" />
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: Der Pfad konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location filename="../../bodysweep_feature.py" line="-172" />
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: Pfad auswählen (Kanten oder eine Skizze)</translation>
     </message>
@@ -39,7 +197,7 @@
         <translation>Body Sweep: Die Pfadkanten müssen eine Kette bilden</translation>
     </message>
     <message>
-        <location line="+84" />
+        <location line="+145" />
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced fehlgeschlagen, mit der Methode Exakt erstellt</translation>
     </message>
@@ -54,12 +212,17 @@
         <translation>Body Sweep: Die Austragung ergab keinen Volumenkörper</translation>
     </message>
     <message>
-        <location line="+20" />
+        <location line="+22" />
+        <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
+        <translation>Body Sweep (Analytisch): ein negativer Versatz wird nicht unterstützt; einen positiven Versatz oder eine andere Methode verwenden</translation>
+    </message>
+    <message>
+        <location line="+38" />
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
         <translation>Body Sweep (experimentell): freecadcmd wurde neben FreeCADs Python nicht gefunden</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+19" />
         <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
         <translation>Body Sweep (experimentell): Zeitlimit überschritten; die Form liegt außerhalb der Grenzen des Werkzeugs</translation>
     </message>
@@ -112,7 +275,7 @@
     </message>
     <message>
         <location line="+3" />
-        <location filename="../../bodysweep_gui.py" line="+317" />
+        <location filename="../../bodysweep_gui.py" line="+387" />
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: Die Austragung ist fehlgeschlagen (%s)</translation>
     </message>
@@ -127,7 +290,7 @@
         <translation>Body Sweep: Der Schnitt aus dem Körper ist fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-266" />
+        <location filename="../../bodysweep_gui.py" line="-334" />
         <source>Edit Body Sweep</source>
         <translation>Body Sweep bearbeiten</translation>
     </message>
@@ -169,12 +332,12 @@
     </message>
     <message>
         <location line="+4" />
-        <location line="+36" />
+        <location line="+37" />
         <source>From selection</source>
         <translation>Aus Auswahl</translation>
     </message>
     <message>
-        <location line="-30" />
+        <location line="-31" />
         <source>Bodies to cut</source>
         <translation>Zu schneidende Körper</translation>
     </message>
@@ -233,13 +396,13 @@
         <translation>Optional: Das Werkzeug bleibt senkrecht zu dieser Fläche (überschreibt Ausrichtung)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+4" />
         <source>Clear</source>
         <translation>Leeren</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../magicpad_gui.py" line="+880" />
+        <location line="+6" />
+        <location filename="../../magicpad_gui.py" line="+879" />
         <source>Twist</source>
         <translation>Verdrehung</translation>
     </message>
@@ -264,12 +427,22 @@
         <translation>Exakt</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes)</source>
-        <translation>Ray-traced (experimentell, Standard): funktioniert für die meisten Volumenkörper, versucht zuerst eine Schattenkappen-Methode, dann langsamere und zuletzt die Methode Exakt, wenn es fehlschlägt. Exakt: exakte Schnitte und Eckspuren (konvexe Werkzeuge, Minuten)</translation>
+        <location line="+0" />
+        <source>Analytic (2D paths only)</source>
+        <translation>Analytisch (nur 2D-Pfade)</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+2" />
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
+        <translation>Ray-traced (experimentell, Standard): funktioniert für die meisten Volumenkörper, versucht zuerst eine Schattenkappen-Methode, dann langsamere und zuletzt die Methode Exakt, wenn es fehlschlägt. Exakt: exakte Schnitte und Eckspuren (konvexe Werkzeuge, Minuten). Analytisch: nur 2D-Pfade (ebene Pfade); der Pfad wird in Kreisbögen zerlegt und exakt ausgetragen (Sekunden); braucht Pfad folgen, keine Verdrehung, keinen Versatz und ein Werkzeug aus konstanten Querschnitten (Extrusionen, T- / Kreuzprofile, Zylinder)</translation>
+    </message>
+    <message>
+        <location line="+275" />
+        <source>Preview (press OK to apply)</source>
+        <translation>Vorschau (zum Anwenden OK drücken)</translation>
+    </message>
+    <message>
+        <location line="-265" />
         <source>Offset</source>
         <translation>Versatz</translation>
     </message>
@@ -304,6 +477,16 @@
         <translation>Größte Abweichung der Hülle: kleiner ist genauer und langsamer (0,2 mm für einen schnellen Entwurf)</translation>
     </message>
     <message>
+        <location line="+5" />
+        <source>Merge wall strips (Analytic)</source>
+        <translation>Wandstreifen zusammenfassen (Analytisch)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): fewer faces, same volume</source>
+        <translation>Analytische Methode: die schmalen Bogenstreifen jeder glatten Wand werden zu einer B-Spline-Fläche (innerhalb der Toleranz): weniger Flächen, gleiches Volumen</translation>
+    </message>
+    <message>
         <location line="+9" />
         <source>Compute</source>
         <translation>Berechnen</translation>
@@ -314,46 +497,47 @@
         <translation>Stopp</translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+43" />
         <location line="+117" />
+        <location line="+67" />
         <source>Up to date</source>
         <translation>Aktuell</translation>
     </message>
     <message>
-        <location line="-115" />
+        <location line="-182" />
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>Berechnen (oder OK) drücken, um die Austragung zu erstellen</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+12" />
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep: Werkzeug-Volumenkörper auswählen
 </translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+18" />
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep: Pfad auswählen (Kanten oder eine Skizze)
 </translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+14" />
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep: eine Fläche auswählen
 </translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+76" />
         <source>Starting...</source>
         <translation>Start...</translation>
     </message>
     <message>
-        <location line="+13" />
         <location line="+14" />
-        <location filename="../../dome_gui.py" line="+74" />
+        <location line="+14" />
+        <location filename="../../dome_gui.py" line="+73" />
         <source>Computing...</source>
         <translation>Berechnung...</translation>
     </message>
@@ -973,7 +1157,7 @@
     <message>
         <location line="+7" />
         <location line="+106" />
-        <location filename="../../magicpad_gui.py" line="-748" />
+        <location filename="../../magicpad_gui.py" line="-747" />
         <source>Up to face</source>
         <translation>Bis zur Fläche</translation>
     </message>
@@ -1050,12 +1234,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2" />
-        <location line="+772" />
+        <location line="+771" />
         <source>Length</source>
         <translation>Länge</translation>
     </message>
     <message>
-        <location line="-772" />
+        <location line="-771" />
         <source>Two lengths</source>
         <translation>Zwei Längen</translation>
     </message>
@@ -1075,7 +1259,7 @@
         <translation>Magic Pad bearbeiten</translation>
     </message>
     <message>
-        <location line="+344" />
+        <location line="+343" />
         <source>Drag the arrow: out of the solid adds, into it cuts.</source>
         <translation>Den Pfeil ziehen: aus dem Volumenkörper heraus fügt hinzu, hinein schneidet.</translation>
     </message>
@@ -1346,13 +1530,13 @@
     <message>
         <location line="+27" />
         <location line="+32" />
-        <location line="+545" />
+        <location line="+543" />
         <location line="+69" />
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: Die Startfläche fehlt</translation>
     </message>
     <message>
-        <location line="-640" />
+        <location line="-638" />
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: Die Skizze hat kein geschlossenes Profil</translation>
     </message>
@@ -1362,7 +1546,7 @@
         <translation>Rail Pipe: Die Startfläche muss eben sein</translation>
     </message>
     <message>
-        <location line="+604" />
+        <location line="+602" />
         <location line="+147" />
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: Die Austragung ergab keinen Volumenkörper</translation>

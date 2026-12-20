@@ -52,6 +52,42 @@
   missing instead of failing. `package.xml`: name `PimpMyFreeCAD`, raw README link, `pythonmin`.
 - The ray-traced Body Sweep worker no longer changes `sys.path` and closes its files.
 
+### Body Sweep
+
+- **Analytic: broader tools and paths.** Tool sections made of straight lines *and circular arcs* (e.g. a D-shaped
+  extrusion), conical faces (chamfers) on a revolved tool, and paths made of several lines / arcs, including small or
+  sharp corners between them (the tool turns on the spot at a corner). Arcs of the path that are tighter than a round
+  tool section are swept as start disc + end disc + circular sector. A positive **Offset** works too (the plain sweep is
+  offset afterwards: sweep(offset tool) == offset(sweep)); negative offsets are refused. The method is chosen
+  automatically for planar paths, the options it does not use are greyed out, and a transparent orange preview of the
+  result appears before OK.
+
+- **New method: Analytic (2D paths only).** The path is cut into G1 circular arcs and each arc is swept exactly by
+  revolving the tool's side faces about the arc centre, then the start/end tools are fused. Fast (seconds) and exact
+  to the arc-fit tolerance; the result is checked against an independent area-based volume. Works only with planar
+  paths (3D paths are refused with a message), a flat-sided or revolved tool (faces perpendicular or parallel to Z,
+  Z-axis cylinders), Follow-path orientation, no twist, no offset and no support face.
+- **Analytic: Merge wall strips.** Optional: every smooth wall (a run of narrow cylinder strips, one per arc) becomes one
+  B-spline face within the Tolerance, so a swept wall has one face instead of dozens (the volume is checked on the mesh).
+- **Analytic: tools with curved or slanted faces** (e.g. a horizontal cylinder arm on a vertical cylinder, a T tool) are
+  now accepted: the tool is cut into thin Z layers (16 per varying span, `QUANT_LAYERS`) and goes through the fast layer
+  pipeline. The curved faces become stair steps, so the result is approximate (T tool on a 780 mm S path with 14 arcs:
+  valid solid, 40 s, +0.67 % volume against a Monte Carlo reference). Use a path fit tolerance of about 0.2; 1.0 failed
+  in the fuse on that path. The note in the panel says the tool was approximated.
+- **Analytic: slice method** (`sweep_slices`) as a last resort for tools the layer method cannot read: the tool is cut by
+  planes perpendicular to the path tangent on every arc, each cut is revolved (arc) or extruded (line), and the pieces are
+  fused one after the other. Verified on a line + 90 degree arc (-0.09 % against Monte Carlo) but not reliable on long
+  chains of near-tangent arcs; it stops when the union loses volume and is limited to 8 arcs.
+- **Fix (Analytic): sections made of lines and arcs (e.g. a T section) along a straight path** gave a much too small volume
+  (the in-plane extrusion of an arc is an invalid zero-area face that was dropped). They are now strip faces.
+- **Ray-traced is 3-5x faster on sections:** the section of every tool copy is cut from the tool's triangle mesh with numpy
+  instead of one OpenCascade slice per copy (`FAST_SLICE`; falls back to OCC slicing when the mesh does not close). Same
+  results on the 8-tool test bench (same sweeps, same max overshoot 0.13-0.45 mm); T tool on a line + arc: 17.3 s -> 3.3 s.
+  New module constants `SECTION_ANGLE_DEG`, `HMAX_BLEN`, `HMIN_DIV` set the section spacing (defaults unchanged).
+  Known: a T tool with a 120 mm arm on a tight S path still gives cage folds and falls back to the coarse method (about 40 s);
+  fewer sections lower the fold count but do not remove it.
+- **Fix (Analytic): the result was placed one path-height too low** (its Placement was dropped by the feature).
+
 ### Magic Pad
 
 - **Up to face: an extruded curve surface is extended along its own curvature.** A target made by extruding a

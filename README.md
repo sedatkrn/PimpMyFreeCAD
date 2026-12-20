@@ -167,6 +167,9 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
   hourglass). If it fails it falls back to the exact method, so most shapes finish; if none works, a message says the shape is
   outside the tool's limits. *Exact* is slower (minutes) and for convex tools. It runs in a separate process: FreeCAD stays
   responsive and *Stop* ends it.
+- **Analytic (2D paths only):** cuts the planar path into circular arcs and sweeps each one exactly by revolving the tool's
+  faces; seconds instead of minutes. Needs a planar path, a tool with flat or Z-axis round faces, *Follow path*, no twist,
+  offset or support face; otherwise it says why it does not apply (it does not fall back).
 - **Offset:** clearance. The swept volume grows by this much on every side, so a channel can be wider than the part that runs
   through it (Round or Sharp corners; negative shrinks).
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes
