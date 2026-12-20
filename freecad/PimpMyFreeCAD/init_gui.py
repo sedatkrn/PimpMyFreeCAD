@@ -28,7 +28,9 @@ class PimpMyPartDesignWorkbench(Gui.Workbench):
                         + commands.MENU_ONLY)
 
     def Activated(self):
-        pass
+        from PySide import QtCore
+        from . import commands
+        QtCore.QTimer.singleShot(0, commands.ask_core_toolbars)   # ilk acilista bir kez sorulur
 
     def Deactivated(self):
         pass
@@ -38,13 +40,13 @@ class PimpMyPartDesignWorkbench(Gui.Workbench):
 
 
 class _CoreToolbars:
-    """Araclar PartDesign'in "Part Design Modeling Features" arac cubugunda ve Part workbench'in Part Tools arac
-    cubugunda da gorunsun (FreeCAD 1.0+ workbench manipulator). Tercihten kapatilabilir: menude "Show the tools in the
-    PartDesign and Part toolbars"."""
+    """Kullanici isterse araclar PartDesign'in "Part Design Modeling Features" ve Part workbench'in Part Tools arac
+    cubugunda da gorunsun (FreeCAD 1.0+ workbench manipulator). Varsayilan kapali; Pimp My FreeCAD workbench'i ilk
+    acildiginda sorulur, menudeki "Show the tools in the PartDesign and Part toolbars" ile degisir."""
 
     def modifyToolBars(self):
-        from . import commands, prefs
-        if not prefs.param().GetBool(commands.CORE_TOOLBARS, True):
+        from . import commands
+        if not commands.core_toolbars():                  # varsayilan kapali: kullanici acarsa eklenir
             return []
         commands.register()                                # dugmeler gorunsun diye komutlar kayitli olmali
         # Workbench'e bakilmaz: ilk etkinlesmede activeWorkbench() hata veriyor (olculdu). Arac cubugu adlari tek

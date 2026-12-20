@@ -24,7 +24,10 @@
   half-built objects left in the document. Hiding the used sketches and the previous feature is part of that step, so
   undoing a Rail Pipe shows its sketch again. Display and option commands (Matcap, STEP check, options) work while a
   task panel is open.
-- **New option:** *Show the tools in the PartDesign and Part toolbars* (menu Pimp My FreeCAD; on by default).
+- **The tools are added to the PartDesign and Part toolbars only if you choose so.** The first time you open the Pimp
+  My FreeCAD workbench it asks whether its tools should appear in the PartDesign and Part toolbars too; change it any
+  time with *Pimp My FreeCAD → Show the tools in the PartDesign and Part toolbars*. Until then the tools are only in
+  the Pimp My FreeCAD workbench (earlier versions always added them to PartDesign and Part).
 - **Dependencies.** scipy and shapely are optional now (only Body Sweep uses them); Body Sweep says which package is
   missing instead of failing. `package.xml`: name `PimpMyFreeCAD`, raw README link, `pythonmin`.
 - The ray-traced Body Sweep worker no longer changes `sys.path` and closes its files.
