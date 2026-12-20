@@ -205,6 +205,10 @@ temporary STEP file is deleted. A strict-check warning can appear on a sound sol
 - Linux: `~/.local/share/FreeCAD/<version>/Mod/PimpMyFreeCAD`
 - macOS: `~/Library/Application Support/FreeCAD/<version>/Mod/PimpMyFreeCAD`
 
+**Tools in the PartDesign and Part toolbars:** the first time you open the Pimp My FreeCAD workbench it asks whether
+its tools should also appear in the PartDesign and Part toolbars. Change it later with *Pimp My FreeCAD → Show the
+tools in the PartDesign and Part toolbars* (takes effect when you switch workbenches).
+
 **Upgrading from 0.5.x:** documents made with earlier versions open as before and are saved in the new format. The
 command names now start with `PimpMyFreeCAD_`, so custom toolbars or shortcuts made with the old `PDA_` names have to
 be set again. If objects of an old document open without their shape (for example when the add-on folder is a

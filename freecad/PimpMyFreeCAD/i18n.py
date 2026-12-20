@@ -727,4 +727,36 @@ TR = {
         'B-spline (kontrol noktalı)',
     'Hermite: the older curve through the points, shaped by Tension. Smooth: curve through the points without curvature jumps. B-spline: the points are control points; the curve stays inside their polygon (no bulges or loops) but does not pass through them':
         'Hermite: noktalardan geçen eski eğri, Gerginlik ile biçimlenir. Düzgün: noktalardan geçen, eğriliği sıçramayan eğri. B-spline: noktalar kontrol noktasıdır; eğri onların çokgeninin içinde kalır (şişme ya da döngü yapmaz) ama üzerlerinden geçmez',
+    'Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?':
+        'Pimp My FreeCAD araçları PartDesign ve Part araç çubuklarında da görünsün mü?',
+    'Then you can use them without switching to this workbench. You can change this later in the Pimp My FreeCAD menu: "Show the tools in the PartDesign and Part toolbars".':
+        'Böylece bu workbench\'e geçmeden de kullanabilirsiniz. Bunu sonradan Pimp My FreeCAD menüsünden değiştirebilirsiniz: "Araçları PartDesign ve Part araç çubuklarında da göster".',
+    'Yes, show them there too':
+        'Evet, orada da göster',
+    'No, only in this workbench':
+        "Hayır, yalnız bu workbench'te",
+    'Relink objects to Pimp My FreeCAD...':
+        "Nesneleri Pimp My FreeCAD'e yeniden bağla...",
+    "Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an older version, or with SubD Modeler's Rail Pipe) and link them after you confirm":
+        "Pimp My FreeCAD nesnelerine benzeyen ama ona bağlı olmayan nesneleri bulur (eski bir sürümle ya da SubD Modeler'ın Rail Pipe'ıyla yapılmış) ve onayınızdan sonra bağlar",
+    'Show the tools in the PartDesign and Part toolbars':
+        'Araçları PartDesign ve Part araç çubuklarında da göster',
+    'Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. Takes effect after switching workbenches':
+        "Pimp My FreeCAD araçlarını PartDesign ve Part workbench'lerinin araç çubuklarına ekler. Workbench değiştirince geçerli olur",
+    'Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time you switch to those workbenches.\n':
+        "Pimp My FreeCAD: araçlar, PartDesign ya da Part workbench'ine bir sonraki geçişinizde araç çubuklarında görünür.\n",
+    'Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD > dependencies) and restart FreeCAD.\n':
+        "Gövde Süpürme şu Python paketlerine ihtiyaç duyar: %s. Bunları Eklenti Yöneticisi ile kurun (Pimp My FreeCAD > bağımlılıklar) ve FreeCAD'i yeniden başlatın.\n",
+    'Link them to Pimp My FreeCAD? If one of them belongs to another add-on, that add-on will no longer control it. You can undo this step.':
+        "Pimp My FreeCAD'e bağlansın mı? Bunlardan biri başka bir eklentiye aitse o eklenti artık onu yönetemez. Bu adımı geri alabilirsiniz.",
+    'Relink objects':
+        'Nesneleri yeniden bağla',
+    'Relink objects: %d object(s) linked to Pimp My FreeCAD (save the document to keep it).\n':
+        "Nesneleri yeniden bağla: %d nesne Pimp My FreeCAD'e bağlandı (kalıcı olması için belgeyi kaydedin).\n",
+    '... and %d more':
+        '... ve %d tane daha',
+    'Relink objects: nothing to relink in %s.\n':
+        'Nesneleri yeniden bağla: %s içinde bağlanacak nesne yok.\n',
+    'These objects look like Pimp My FreeCAD objects but are not linked to it:':
+        'Bu nesneler Pimp My FreeCAD nesnelerine benziyor ama ona bağlı değil:',
 }

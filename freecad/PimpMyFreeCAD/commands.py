@@ -509,25 +509,58 @@ class _Relink:
 
 
 class _CoreToolbars:
-    """Secenek: araclar PartDesign ve Part arac cubuklarinda da gorunsun (varsayilan acik). Workbench degisince gecerli."""
+    """Secenek: araclar PartDesign ve Part arac cubuklarinda da gorunsun. Varsayilan kapali (eklenti cekirdek arayuze
+    kendiliginden dokunmaz); workbench ilk acildiginda kullaniciya sorulur. Workbench degisince gecerli."""
 
     def GetResources(self):
-        from . import prefs
         return {"MenuText": T("Show the tools in the PartDesign and Part toolbars"), "CmdType": VIEW_TYPE,
                 "ToolTip": T("Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. "
                              "Takes effect after switching workbenches"),
-                "Checkable": prefs.param().GetBool(CORE_TOOLBARS, True)}
+                "Checkable": core_toolbars()}
 
     def IsActive(self):
         return True
 
     def Activated(self, checked=None):
-        from . import prefs
-        on = bool(checked) if checked is not None else not prefs.param().GetBool(CORE_TOOLBARS, True)
-        prefs.param().SetBool(CORE_TOOLBARS, on)
+        set_core_toolbars(bool(checked) if checked is not None else not core_toolbars())
 
 
-CORE_TOOLBARS = "CoreToolbars"         # tercih: araclar PartDesign / Part arac cubuklarina da eklensin
+CORE_TOOLBARS = "CoreToolbars"         # tercih: araclar PartDesign / Part arac cubuklarina da eklensin (vars. kapali)
+CORE_TOOLBARS_ASKED = "CoreToolbarsAsked"  # ilk acilista soruldu mu
+
+
+def core_toolbars():
+    from . import prefs
+    return prefs.param().GetBool(CORE_TOOLBARS, False)
+
+
+def set_core_toolbars(on):
+    from . import prefs
+    prefs.param().SetBool(CORE_TOOLBARS, bool(on))
+    prefs.param().SetBool(CORE_TOOLBARS_ASKED, True)
+
+
+def ask_core_toolbars():
+    """Workbench ilk acildiginda bir kez: araclar PartDesign / Part arac cubuklarinda da gorunsun mu? Cevap saklanir,
+    sonradan menudeki secenekle degisir."""
+    from . import prefs
+    if prefs.param().GetBool(CORE_TOOLBARS_ASKED, False):
+        return
+    from PySide import QtWidgets
+    box = QtWidgets.QMessageBox(Gui.getMainWindow())
+    box.setIcon(QtWidgets.QMessageBox.Question)
+    box.setWindowTitle("Pimp My FreeCAD")
+    box.setText(T("Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?"))
+    box.setInformativeText(T("Then you can use them without switching to this workbench. You can change this later in "
+                             "the Pimp My FreeCAD menu: \"Show the tools in the PartDesign and Part toolbars\"."))
+    yes = box.addButton(T("Yes, show them there too"), QtWidgets.QMessageBox.YesRole)
+    box.addButton(T("No, only in this workbench"), QtWidgets.QMessageBox.NoRole)
+    box.exec_() if hasattr(box, "exec_") else box.exec()
+    on = box.clickedButton() is yes
+    set_core_toolbars(on)
+    if on:
+        App.Console.PrintMessage(T("Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time "
+                                   "you switch to those workbenches.\n"))
 
 COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep")]
 OPTIONS = [PREFIX + n for n in ("RailPipeOwnBody", "Matcap", "MatcapLights", "StepCheck")]
