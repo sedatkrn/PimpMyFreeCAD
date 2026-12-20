@@ -39,6 +39,16 @@ import Part
 from FreeCAD import Vector as V
 
 try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
+
+HMAX_BLEN = 0.46           # largest section spacing, in tool lengths along the path
+HMIN_DIV = 5.2             # smallest spacing = tool length / HMIN_DIV
+SECTION_ANGLE_DEG = 5.0    # largest turn of the path between two section planes
+FAST_SLICE = True          # section of a tool copy from its mesh (numpy) instead of one OCC slice per copy
+
+try:
     from shapely.geometry import Polygon, LineString, Point
     from shapely.ops import unary_union
     HAVE_SHAPELY = True
@@ -46,6 +56,79 @@ except ImportError:  # pragma: no cover
     HAVE_SHAPELY = False
 
 __version__ = "0.1.0"
+
+
+# ---------------------------------------------------------------------------- mesh slicing (fast sections)
+def _mesh_prep(shape, defl):
+    """Welded triangle mesh of the tool in its local frame: (vertices (N,3), triangles (M,3)) or None."""
+    if np is None:
+        return None
+    pts, tr = shape.tessellate(defl)
+    if not pts or not tr:
+        return None
+    P = np.array([(p.x, p.y, p.z) for p in pts], float)
+    F = np.array(tr, np.int64)
+    key = np.round(P / max(1e-7 * float(np.ptp(P, axis=0).max()), 1e-9)).astype(np.int64)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    P = P[first]
+    F = inv.reshape(-1)[F]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]
+    return P, F
+
+
+def _plane_loops(Vw, F, n, d):
+    """Closed loops (K,3) where the plane n.x = d cuts the closed triangle mesh; None if a chain does not close."""
+    sd = Vw @ n - d
+    neg = sd[F] < 0
+    m = neg.any(1) & ~neg.all(1)
+    if not m.any():
+        return []
+    T_ = F[m]
+    ng = neg[m]
+    nv = len(Vw)
+    a = np.stack([T_[:, 0], T_[:, 1], T_[:, 2]], 1)
+    b = np.stack([T_[:, 1], T_[:, 2], T_[:, 0]], 1)
+    C = np.stack([ng[:, 0] != ng[:, 1], ng[:, 1] != ng[:, 2], ng[:, 2] != ng[:, 0]], 1)
+    K = np.minimum(a, b) * nv + np.maximum(a, b)
+    idx = np.argsort(~C, axis=1, kind="stable")[:, :2]
+    r = np.arange(len(T_))
+    k1 = K[r, idx[:, 0]]
+    k2 = K[r, idx[:, 1]]
+    uk, inv = np.unique(np.concatenate([k1, k2]), return_inverse=True)
+    ia, ib = uk // nv, uk % nv
+    sa, sb = sd[ia], sd[ib]
+    w = (sa / (sa - sb))[:, None]
+    Q = Vw[ia] + (Vw[ib] - Vw[ia]) * w
+    m_ = len(T_)
+    e1, e2 = inv[:m_], inv[m_:]
+    adj = {}
+    for u, v in zip(e1.tolist(), e2.tolist()):
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+    seen = set()
+    loops = []
+    for st in adj:
+        if st in seen:
+            continue
+        loop = [st]
+        seen.add(st)
+        prev, cur = None, st
+        while True:
+            nb = adj[cur]
+            if len(nb) != 2:
+                return None
+            nxt = nb[0] if nb[0] != prev else nb[1]
+            if prev is None:
+                nxt = nb[0]
+            if nxt == st:
+                break
+            if nxt in seen:
+                return None
+            loop.append(nxt)
+            seen.add(nxt)
+            prev, cur = cur, nxt
+        loops.append(Q[loop])
+    return loops
 
 
 # --------------------------------------------------------------------- path frames
@@ -352,12 +435,12 @@ def _build_impl(tool, path, twist_deg=0.0, mode="rmf", clearance=0.0, fuse_ends=
     # ---- automatic parameters
     copy_step = copy_step or max(0.05, min(2.0, blen / 12))
     kmax = pf.max_curvature()
-    hmax = 0.46 * blen
+    hmax = HMAX_BLEN * blen
     if pf.twist:
         hmax = min(hmax, math.radians(6) * L / abs(pf.twist))
     if kmax > 1e-9:
-        hmax = min(hmax, math.radians(5) / kmax)
-    hmin = min(hmax, blen / 5.2)
+        hmax = min(hmax, math.radians(SECTION_ANGLE_DEG) / kmax)
+    hmin = min(hmax, blen / HMIN_DIV)
     ramp = 2 * blen
     rot_body = abs(pf.twist) / L * blen + kmax * blen
     shift = rmax * math.sin(min(rot_body, math.pi / 2) / 2)
@@ -369,13 +452,15 @@ def _build_impl(tool, path, twist_deg=0.0, mode="rmf", clearance=0.0, fuse_ends=
 
     # ---- tool copies (shape + sample points), section planes
     pts_local = [V(*p) for p in tl.tessellate(defl * 20)[0]]
+    mesh = _mesh_prep(tl, defl) if FAST_SLICE else None
     ncp = max(2, int(math.ceil(L / copy_step)))
     copies = []
     for q in range(ncp if closed else ncp + 1):     # kapali: s = L, s = 0 ile ayni kopya
         s = L * q / ncp
         pl = pf.placement(s)
         sh = tl.copy(); sh.Placement = pl.multiply(tl.Placement)
-        copies.append((s, sh, [pl.multVec(p) for p in pts_local]))
+        copies.append((s, sh, [pl.multVec(p) for p in pts_local],
+                       np.array(pl.toMatrix().A, float).reshape(4, 4) if np is not None else None))
 
     # cage runs from the back of the start body's widest slab (so the backs of the
     # following copies are inside the cage) to just inside the front of the end body
@@ -403,7 +488,8 @@ def _build_impl(tool, path, twist_deg=0.0, mode="rmf", clearance=0.0, fuse_ends=
         o, t, r, b = pf.frame(s)
         d = o.dot(t)
         polys = []
-        for sr, sh, sp in copies:
+        nv_, oa, ba, ra = np.array([t.x, t.y, t.z]), np.array([o.x, o.y, o.z]), np.array([b.x, b.y, b.z]), np.array([r.x, r.y, r.z])
+        for sr, sh, sp, Mc in copies:
             dsr = (sr + xmid) - s
             if closed:
                 dsr = (dsr + L / 2) % L - L / 2
@@ -411,6 +497,16 @@ def _build_impl(tool, path, twist_deg=0.0, mode="rmf", clearance=0.0, fuse_ends=
                 continue
             ds = [p.dot(t) - d for p in sp]
             if min(ds) < -1e-6 and max(ds) > 1e-6:
+                loops = None
+                if mesh is not None:
+                    Vw = mesh[0] @ Mc[:3, :3].T + Mc[:3, 3]
+                    loops = _plane_loops(Vw, mesh[1], nv_, d)
+                if loops is not None:
+                    for lp in loops:
+                        rel = lp - oa
+                        pg = Polygon(np.c_[rel @ ba, rel @ ra])
+                        polys.append(pg if pg.is_valid else pg.buffer(0))
+                    continue
                 for w in sh.slice(t, d):
                     if w.isClosed():
                         polys.append(_poly_from_wire(
@@ -631,10 +727,18 @@ def _tool_template(tl, bb, blen, size, clearance, ncols=48):
     defl = max(0.005, size / 2000)
     slabs = []; polys = []
     nsl = 80
+    tmesh = _mesh_prep(tl, defl) if FAST_SLICE else None
     for q in range(nsl + 1):
         x = bb.XMin + 1e-3 + (blen - 2e-3) * q / nsl
-        ps = [_poly_from_wire(w, lambda p: (p.y, p.z), defl)
-              for w in tl.slice(V(1, 0, 0), x) if w.isClosed()]
+        loops = _plane_loops(tmesh[0], tmesh[1], np.array([1.0, 0.0, 0.0]), x) if tmesh is not None else None
+        if loops is not None:
+            ps = []
+            for lp in loops:
+                pg = Polygon(lp[:, 1:3])
+                ps.append(pg if pg.is_valid else pg.buffer(0))
+        else:
+            ps = [_poly_from_wire(w, lambda p: (p.y, p.z), defl)
+                  for w in tl.slice(V(1, 0, 0), x) if w.isClosed()]
         u = unary_union(ps) if ps else None
         slabs.append((x, u.area if u is not None else 0.0))
         if u is not None and not u.is_empty:

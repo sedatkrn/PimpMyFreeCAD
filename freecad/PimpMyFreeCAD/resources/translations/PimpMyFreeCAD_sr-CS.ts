@@ -4,32 +4,190 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+31" />
+        <location filename="../../bodysweep_feature.py" line="+33" />
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: izaberite telo alata</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location filename="../../bodysweep_arcs.py" line="+163" />
+        <source>Body Sweep (Analytic): the path doubles back on itself at a corner</source>
+        <translation>Body Sweep (Analitički): putanja se u uglu vraća sama na sebe</translation>
+    </message>
+    <message>
+        <location line="+498" />
+        <location line="+17" />
+        <source>Body Sweep (Analytic): an arc of the path is tighter than the round tool section</source>
+        <translation>Body Sweep (Analitički): luk putanje je oštriji od okruglog preseka alata</translation>
+    </message>
+    <message>
+        <location line="+45" />
+        <source>Body Sweep (Analytic): this tool needs the slice method, which handles at most %d arcs / lines; use another method</source>
+        <translation>Body Sweep (Analitički): ovom alatu je potrebna metoda isečaka, koja obrađuje najviše %d lukova / linija; koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Analytic sweep: slicing the tool (%d of %d)...</source>
+        <translation>Analitičko izvlačenje: isecanje alata (%d od %d)...</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>Body Sweep (Analytic): the slice union failed (the result lost volume); use another method</source>
+        <translation>Body Sweep (Analitički): unija isečaka nije uspela (rezultat je izgubio zapreminu); koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+2" />
+        <location line="+359" />
+        <source>Body Sweep (Analytic): the sweep failed (%s)</source>
+        <translation>Body Sweep (Analitički): izvlačenje nije uspelo (%s)</translation>
+    </message>
+    <message>
+        <location line="-288" />
+        <source>Analytic sweep... %d s</source>
+        <translation>Analitičko izvlačenje... %d s</translation>
+    </message>
+    <message>
+        <location line="+29" />
+        <source>Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method</source>
+        <translation>Body Sweep (Analitički): ova metoda radi samo sa 2D (ravnim) putanjama; ova putanja je 3D. Koristite metodu Ray-traced ili Tačno</translation>
+    </message>
+    <message>
+        <location line="+70" />
+        <source>Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported</source>
+        <translation>Body Sweep (Analitički): alat ima rupu ili šupljinu u preseku; nije podržano</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Body Sweep (Analytic): a conical tool must be centred on the path start</source>
+        <translation>Body Sweep (Analitički): konusni alat mora biti centriran na početku putanje</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)</source>
+        <translation>Body Sweep (Analitički): presek alata ima zakrivljene ivice (podržane su samo prave ivice i celi krugovi)</translation>
+    </message>
+    <message>
+        <location line="+96" />
+        <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
+        <translation>Body Sweep (Analitički): oslonačko lice nije podržano; uklonite ga ili koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)</source>
+        <translation>Body Sweep (Analitički): postavite orijentaciju na „Prati putanju“ (alat se okreće sa putanjom)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analitički): uvrtanje nije podržano; postavite ga na 0 ili koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): offset is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analitički): pomak nije podržan; postavite ga na 0 ili koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <location line="+20" />
+        <source>Analytic sweep: fitting arcs...</source>
+        <translation>Analitičko izvlačenje: prilagođavanje lukova...</translation>
+    </message>
+    <message>
+        <location line="-5" />
+        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
+        <translation>Analitički: metoda isečaka (%d preseka po luku), zapremina nije proverena</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../bodysweep_feature.py" line="+6" />
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: alat nema puno telo</translation>
     </message>
     <message>
+        <location line="+6" />
+        <source>Analytic: %d arcs, %d layers</source>
+        <translation>Analitički: %d lukova, %d slojeva</translation>
+    </message>
+    <message>
         <location line="+2" />
+        <source>, tool with curved faces approximated by thin layers (%d per curved span)</source>
+        <translation>, alat sa zakrivljenim licima približen tankim slojevima (%d po zakrivljenom rasponu)</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Analytic sweep: layer %d of %d...</source>
+        <translation>Analitičko izvlačenje: sloj %d od %d...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Analytic sweep: joining the layers...</source>
+        <translation>Analitičko izvlačenje: spajanje slojeva...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Body Sweep (Analytic): the result is not one valid solid; try another method</source>
+        <translation>Body Sweep (Analitički): rezultat nije jedno ispravno puno telo; probajte drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is smaller than the tool; try another method</source>
+        <translation>Body Sweep (Analitički): rezultat je manji od alata; probajte drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <translation>Body Sweep (Analitički): rezultat nije zatvoren; probajte drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: checking the volume...</source>
+        <translation>Analitičko izvlačenje: provera zapremine...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
+        <translation>Body Sweep (Analitički): provera zapremine nije prošla (odstupanje %.1f %%); probajte drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>, volume check %+.2f %%</source>
+        <translation>, provera zapremine %+.2f %%</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: merging the wall strips...</source>
+        <translation>Analitičko izvlačenje: spajanje traka zidova...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>, wall merge skipped</source>
+        <translation>, spajanje zidova preskočeno</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>, walls merged (%d -&gt; %d faces)</source>
+        <translation>, zidovi spojeni (%d -&gt; %d lica)</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_feature.py" line="+2" />
         <source>Body Sweep: the tool must be one solid</source>
         <translation>Body Sweep: alat mora biti jedno puno telo</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+16" />
+        <location line="+213" />
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: alat nije moguće pomeriti za %.3f mm</translation>
     </message>
     <message>
-        <location line="+17" />
+        <location filename="../../bodysweep_arcs.py" line="-95" />
+        <location filename="../../bodysweep_feature.py" line="-196" />
+        <location line="+174" />
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: putanju nije moguće pročitati</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location filename="../../bodysweep_feature.py" line="-172" />
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: izaberite putanju (ivice ili skicu)</translation>
     </message>
@@ -39,7 +197,7 @@
         <translation>Body Sweep: ivice putanje moraju činiti jedan lanac</translation>
     </message>
     <message>
-        <location line="+84" />
+        <location line="+145" />
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced nije uspeo, urađeno metodom Tačno</translation>
     </message>
@@ -54,12 +212,17 @@
         <translation>Body Sweep: izvlačenje nije dalo puno telo</translation>
     </message>
     <message>
-        <location line="+20" />
+        <location line="+22" />
+        <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
+        <translation>Body Sweep (Analitički): negativan pomak nije podržan; koristite pozitivan pomak ili drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+38" />
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
         <translation>Body Sweep (eksperimentalno): freecadcmd nije pronađen pored FreeCAD-ovog Pythona</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+19" />
         <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
         <translation>Body Sweep (eksperimentalno): vremensko ograničenje je prekoračeno; oblik je izvan mogućnosti alata</translation>
     </message>
@@ -112,7 +275,7 @@
     </message>
     <message>
         <location line="+3" />
-        <location filename="../../bodysweep_gui.py" line="+317" />
+        <location filename="../../bodysweep_gui.py" line="+387" />
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: izvlačenje nije uspelo (%s)</translation>
     </message>
@@ -127,7 +290,7 @@
         <translation>Body Sweep: isecanje iz tela nije uspelo</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-266" />
+        <location filename="../../bodysweep_gui.py" line="-334" />
         <source>Edit Body Sweep</source>
         <translation>Uredi Body Sweep</translation>
     </message>
@@ -169,12 +332,12 @@
     </message>
     <message>
         <location line="+4" />
-        <location line="+36" />
+        <location line="+37" />
         <source>From selection</source>
         <translation>Iz izbora</translation>
     </message>
     <message>
-        <location line="-30" />
+        <location line="-31" />
         <source>Bodies to cut</source>
         <translation>Tela za sečenje</translation>
     </message>
@@ -233,13 +396,13 @@
         <translation>Opciono: alat ostaje normalan na ovo lice (zamenjuje orijentaciju)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+4" />
         <source>Clear</source>
         <translation>Očisti</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../magicpad_gui.py" line="+880" />
+        <location line="+6" />
+        <location filename="../../magicpad_gui.py" line="+879" />
         <source>Twist</source>
         <translation>Uvrtanje</translation>
     </message>
@@ -264,12 +427,22 @@
         <translation>Tačno</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes)</source>
-        <translation>Ray-traced (eksperimentalno, podrazumevano): radi za većinu tela, prvo pokušava metodu senčanih poklopaca, zatim sporije i na kraju metodu Tačno ako ne uspe. Tačno: tačni preseci i tragovi uglova (konveksni alati, minuti)</translation>
+        <location line="+0" />
+        <source>Analytic (2D paths only)</source>
+        <translation>Analitički (samo 2D putanje)</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+2" />
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
+        <translation>Ray-traced (eksperimentalno, podrazumevano): radi za većinu tela, prvo pokušava metodu senčanih poklopaca, zatim sporije i na kraju metodu Tačno ako ne uspe. Tačno: tačni preseci i tragovi uglova (konveksni alati, minuti). Analitički: samo 2D (ravne) putanje; putanja se deli na kružne lukove i izvlači tačno (sekunde); zahteva Prati putanju, bez uvrtanja, bez pomaka i alat sastavljen od konstantnih preseka (ekstruzije, T / krstasti profili, cilindri)</translation>
+    </message>
+    <message>
+        <location line="+275" />
+        <source>Preview (press OK to apply)</source>
+        <translation>Pregled (pritisnite OK da primenite)</translation>
+    </message>
+    <message>
+        <location line="-265" />
         <source>Offset</source>
         <translation>Pomak</translation>
     </message>
@@ -304,6 +477,16 @@
         <translation>Najveće odstupanje omotača: manje je tačnije i sporije (0,2 mm za brzu skicu)</translation>
     </message>
     <message>
+        <location line="+5" />
+        <source>Merge wall strips (Analytic)</source>
+        <translation>Spoji trake zidova (Analitički)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): fewer faces, same volume</source>
+        <translation>Analitička metoda: uske lučne trake svakog glatkog zida postaju jedno B-splajn lice (u okviru Tolerancije): manje lica, ista zapremina</translation>
+    </message>
+    <message>
         <location line="+9" />
         <source>Compute</source>
         <translation>Izračunaj</translation>
@@ -314,46 +497,47 @@
         <translation>Zaustavi</translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+43" />
         <location line="+117" />
+        <location line="+67" />
         <source>Up to date</source>
         <translation>Ažurno</translation>
     </message>
     <message>
-        <location line="-115" />
+        <location line="-182" />
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>Pritisnite Izračunaj (ili OK) da napravite izvlačenje</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+12" />
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep: izaberite telo alata
 </translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+18" />
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep: izaberite putanju (ivice ili skicu)
 </translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+14" />
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep: izaberite lice
 </translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+76" />
         <source>Starting...</source>
         <translation>Pokretanje...</translation>
     </message>
     <message>
-        <location line="+13" />
         <location line="+14" />
-        <location filename="../../dome_gui.py" line="+74" />
+        <location line="+14" />
+        <location filename="../../dome_gui.py" line="+73" />
         <source>Computing...</source>
         <translation>Računanje...</translation>
     </message>
@@ -973,7 +1157,7 @@
     <message>
         <location line="+7" />
         <location line="+106" />
-        <location filename="../../magicpad_gui.py" line="-748" />
+        <location filename="../../magicpad_gui.py" line="-747" />
         <source>Up to face</source>
         <translation>Do lica</translation>
     </message>
@@ -1050,12 +1234,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2" />
-        <location line="+772" />
+        <location line="+771" />
         <source>Length</source>
         <translation>Dužina</translation>
     </message>
     <message>
-        <location line="-772" />
+        <location line="-771" />
         <source>Two lengths</source>
         <translation>Dve dužine</translation>
     </message>
@@ -1075,7 +1259,7 @@
         <translation>Uredi Magic Pad</translation>
     </message>
     <message>
-        <location line="+344" />
+        <location line="+343" />
         <source>Drag the arrow: out of the solid adds, into it cuts.</source>
         <translation>Prevucite strelicu: van tela dodaje, u telo seče.</translation>
     </message>
@@ -1346,13 +1530,13 @@
     <message>
         <location line="+27" />
         <location line="+32" />
-        <location line="+545" />
+        <location line="+543" />
         <location line="+69" />
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: početno lice nedostaje</translation>
     </message>
     <message>
-        <location line="-640" />
+        <location line="-638" />
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: skica nema zatvoren profil</translation>
     </message>
@@ -1362,7 +1546,7 @@
         <translation>Rail Pipe: početno lice mora biti ravno</translation>
     </message>
     <message>
-        <location line="+604" />
+        <location line="+602" />
         <location line="+147" />
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: izvlačenje nije dalo puno telo</translation>

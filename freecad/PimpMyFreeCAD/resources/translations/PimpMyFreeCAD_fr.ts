@@ -4,32 +4,190 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+31" />
+        <location filename="../../bodysweep_feature.py" line="+33" />
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep : sélectionnez le solide outil</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location filename="../../bodysweep_arcs.py" line="+163" />
+        <source>Body Sweep (Analytic): the path doubles back on itself at a corner</source>
+        <translation>Body Sweep (Analytique) : la trajectoire revient sur elle-même à un coin</translation>
+    </message>
+    <message>
+        <location line="+498" />
+        <location line="+17" />
+        <source>Body Sweep (Analytic): an arc of the path is tighter than the round tool section</source>
+        <translation>Body Sweep (Analytique) : un arc de la trajectoire est plus serré que la section ronde de l'outil</translation>
+    </message>
+    <message>
+        <location line="+45" />
+        <source>Body Sweep (Analytic): this tool needs the slice method, which handles at most %d arcs / lines; use another method</source>
+        <translation>Body Sweep (Analytique) : cet outil nécessite la méthode par tranches, qui gère au plus %d arcs / lignes ; utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Analytic sweep: slicing the tool (%d of %d)...</source>
+        <translation>Balayage analytique : découpe de l'outil (%d sur %d)...</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>Body Sweep (Analytic): the slice union failed (the result lost volume); use another method</source>
+        <translation>Body Sweep (Analytique) : l'union des tranches a échoué (le résultat a perdu du volume) ; utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+2" />
+        <location line="+359" />
+        <source>Body Sweep (Analytic): the sweep failed (%s)</source>
+        <translation>Body Sweep (Analytique) : le balayage a échoué (%s)</translation>
+    </message>
+    <message>
+        <location line="-288" />
+        <source>Analytic sweep... %d s</source>
+        <translation>Balayage analytique... %d s</translation>
+    </message>
+    <message>
+        <location line="+29" />
+        <source>Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method</source>
+        <translation>Body Sweep (Analytique) : cette méthode ne fonctionne qu'avec des trajectoires 2D (planes) ; celle-ci est 3D. Utilisez la méthode Ray-traced ou Exacte</translation>
+    </message>
+    <message>
+        <location line="+70" />
+        <source>Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported</source>
+        <translation>Body Sweep (Analytique) : l'outil a un trou ou une cavité dans sa section ; non pris en charge</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Body Sweep (Analytic): a conical tool must be centred on the path start</source>
+        <translation>Body Sweep (Analytique) : un outil conique doit être centré sur le début de la trajectoire</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)</source>
+        <translation>Body Sweep (Analytique) : la section de l'outil a des arêtes courbes (seules les arêtes droites et les cercles entiers sont pris en charge)</translation>
+    </message>
+    <message>
+        <location line="+96" />
+        <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
+        <translation>Body Sweep (Analytique) : une face d'appui n'est pas prise en charge ; retirez-la ou utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)</source>
+        <translation>Body Sweep (Analytique) : réglez l'orientation sur « Suivre la trajectoire » (l'outil tourne avec la trajectoire)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analytique) : la torsion n'est pas prise en charge ; mettez-la à 0 ou utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): offset is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (Analytique) : le décalage n'est pas pris en charge ; mettez-le à 0 ou utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <location line="+20" />
+        <source>Analytic sweep: fitting arcs...</source>
+        <translation>Balayage analytique : ajustement des arcs...</translation>
+    </message>
+    <message>
+        <location line="-5" />
+        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
+        <translation>Analytique : méthode par tranches (%d coupes par arc), volume non vérifié</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../bodysweep_feature.py" line="+6" />
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep : l'outil n'a pas de solide</translation>
     </message>
     <message>
+        <location line="+6" />
+        <source>Analytic: %d arcs, %d layers</source>
+        <translation>Analytique : %d arcs, %d couches</translation>
+    </message>
+    <message>
         <location line="+2" />
+        <source>, tool with curved faces approximated by thin layers (%d per curved span)</source>
+        <translation>, outil à faces courbes approché par des couches fines (%d par portion courbe)</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Analytic sweep: layer %d of %d...</source>
+        <translation>Balayage analytique : couche %d sur %d...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Analytic sweep: joining the layers...</source>
+        <translation>Balayage analytique : assemblage des couches...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Body Sweep (Analytic): the result is not one valid solid; try another method</source>
+        <translation>Body Sweep (Analytique) : le résultat n'est pas un seul solide valide ; essayez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is smaller than the tool; try another method</source>
+        <translation>Body Sweep (Analytique) : le résultat est plus petit que l'outil ; essayez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <translation>Body Sweep (Analytique) : le résultat n'est pas fermé ; essayez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: checking the volume...</source>
+        <translation>Balayage analytique : vérification du volume...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
+        <translation>Body Sweep (Analytique) : la vérification du volume a échoué (%.1f %% d'écart) ; essayez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>, volume check %+.2f %%</source>
+        <translation>, vérification du volume %+.2f %%</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: merging the wall strips...</source>
+        <translation>Balayage analytique : fusion des bandes de paroi...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>, wall merge skipped</source>
+        <translation>, fusion des parois ignorée</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>, walls merged (%d -&gt; %d faces)</source>
+        <translation>, parois fusionnées (%d -&gt; %d faces)</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_feature.py" line="+2" />
         <source>Body Sweep: the tool must be one solid</source>
         <translation>Body Sweep : l'outil doit être un seul solide</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+16" />
+        <location line="+213" />
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep : impossible de décaler l'outil de %.3f mm</translation>
     </message>
     <message>
-        <location line="+17" />
+        <location filename="../../bodysweep_arcs.py" line="-95" />
+        <location filename="../../bodysweep_feature.py" line="-196" />
+        <location line="+174" />
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep : impossible de lire la trajectoire</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location filename="../../bodysweep_feature.py" line="-172" />
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep : sélectionnez la trajectoire (arêtes ou une esquisse)</translation>
     </message>
@@ -39,7 +197,7 @@
         <translation>Body Sweep : les arêtes de la trajectoire doivent former une seule chaîne</translation>
     </message>
     <message>
-        <location line="+84" />
+        <location line="+145" />
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced a échoué, réalisé avec la méthode Exacte</translation>
     </message>
@@ -54,12 +212,17 @@
         <translation>Body Sweep : le balayage n'a donné aucun solide</translation>
     </message>
     <message>
-        <location line="+20" />
+        <location line="+22" />
+        <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
+        <translation>Body Sweep (Analytique) : un décalage négatif n'est pas pris en charge ; utilisez un décalage positif ou une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+38" />
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
         <translation>Body Sweep (expérimental) : freecadcmd est introuvable à côté du Python de FreeCAD</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+19" />
         <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
         <translation>Body Sweep (expérimental) : délai dépassé ; la forme est hors des limites de l'outil</translation>
     </message>
@@ -112,7 +275,7 @@
     </message>
     <message>
         <location line="+3" />
-        <location filename="../../bodysweep_gui.py" line="+317" />
+        <location filename="../../bodysweep_gui.py" line="+387" />
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep : le balayage a échoué (%s)</translation>
     </message>
@@ -127,7 +290,7 @@
         <translation>Body Sweep : la découpe dans le corps a échoué</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-266" />
+        <location filename="../../bodysweep_gui.py" line="-334" />
         <source>Edit Body Sweep</source>
         <translation>Modifier Body Sweep</translation>
     </message>
@@ -169,12 +332,12 @@
     </message>
     <message>
         <location line="+4" />
-        <location line="+36" />
+        <location line="+37" />
         <source>From selection</source>
         <translation>Depuis la sélection</translation>
     </message>
     <message>
-        <location line="-30" />
+        <location line="-31" />
         <source>Bodies to cut</source>
         <translation>Corps à découper</translation>
     </message>
@@ -233,13 +396,13 @@
         <translation>Facultatif : l'outil reste normal à cette face (remplace l'orientation)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+4" />
         <source>Clear</source>
         <translation>Effacer</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../magicpad_gui.py" line="+880" />
+        <location line="+6" />
+        <location filename="../../magicpad_gui.py" line="+879" />
         <source>Twist</source>
         <translation>Torsion</translation>
     </message>
@@ -264,12 +427,22 @@
         <translation>Exacte</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes)</source>
-        <translation>Ray-traced (expérimental, par défaut) : fonctionne pour la plupart des solides, essaie d'abord une méthode à bouchons d'ombre, puis des méthodes plus lentes et enfin la méthode Exacte en cas d'échec. Exacte : sections exactes et traces des coins (outils convexes, minutes)</translation>
+        <location line="+0" />
+        <source>Analytic (2D paths only)</source>
+        <translation>Analytique (trajectoires 2D uniquement)</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+2" />
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
+        <translation>Ray-traced (expérimental, par défaut) : fonctionne pour la plupart des solides, essaie d'abord une méthode à bouchons d'ombre, puis des méthodes plus lentes et enfin la méthode Exacte en cas d'échec. Exacte : sections exactes et traces des coins (outils convexes, minutes). Analytique : trajectoires 2D (planes) uniquement ; la trajectoire est découpée en arcs de cercle et balayée exactement (secondes) ; nécessite Suivre la trajectoire, pas de torsion, pas de décalage et un outil fait de sections constantes (extrusions, profils en T / croix, cylindres)</translation>
+    </message>
+    <message>
+        <location line="+275" />
+        <source>Preview (press OK to apply)</source>
+        <translation>Aperçu (appuyez sur OK pour appliquer)</translation>
+    </message>
+    <message>
+        <location line="-265" />
         <source>Offset</source>
         <translation>Décalage</translation>
     </message>
@@ -304,6 +477,16 @@
         <translation>Écart maximal de l'enveloppe : plus petit est plus exact et plus lent (0,2 mm pour une ébauche rapide)</translation>
     </message>
     <message>
+        <location line="+5" />
+        <source>Merge wall strips (Analytic)</source>
+        <translation>Fusionner les bandes de paroi (Analytique)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): fewer faces, same volume</source>
+        <translation>Méthode analytique : les bandes d'arc étroites de chaque paroi lisse deviennent une seule face B-spline (dans la Tolérance) : moins de faces, même volume</translation>
+    </message>
+    <message>
         <location line="+9" />
         <source>Compute</source>
         <translation>Calculer</translation>
@@ -314,46 +497,47 @@
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+43" />
         <location line="+117" />
+        <location line="+67" />
         <source>Up to date</source>
         <translation>À jour</translation>
     </message>
     <message>
-        <location line="-115" />
+        <location line="-182" />
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>Appuyez sur Calculer (ou OK) pour créer le balayage</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+12" />
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep : sélectionnez le solide outil
 </translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+18" />
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep : sélectionnez la trajectoire (arêtes ou une esquisse)
 </translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+14" />
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep : sélectionnez une face
 </translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+76" />
         <source>Starting...</source>
         <translation>Démarrage...</translation>
     </message>
     <message>
-        <location line="+13" />
         <location line="+14" />
-        <location filename="../../dome_gui.py" line="+74" />
+        <location line="+14" />
+        <location filename="../../dome_gui.py" line="+73" />
         <source>Computing...</source>
         <translation>Calcul...</translation>
     </message>
@@ -973,7 +1157,7 @@
     <message>
         <location line="+7" />
         <location line="+106" />
-        <location filename="../../magicpad_gui.py" line="-748" />
+        <location filename="../../magicpad_gui.py" line="-747" />
         <source>Up to face</source>
         <translation>Jusqu'à la face</translation>
     </message>
@@ -1050,12 +1234,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2" />
-        <location line="+772" />
+        <location line="+771" />
         <source>Length</source>
         <translation>Longueur</translation>
     </message>
     <message>
-        <location line="-772" />
+        <location line="-771" />
         <source>Two lengths</source>
         <translation>Deux longueurs</translation>
     </message>
@@ -1075,7 +1259,7 @@
         <translation>Modifier Magic Pad</translation>
     </message>
     <message>
-        <location line="+344" />
+        <location line="+343" />
         <source>Drag the arrow: out of the solid adds, into it cuts.</source>
         <translation>Faites glisser la flèche : vers l'extérieur du solide ajoute, vers l'intérieur découpe.</translation>
     </message>
@@ -1346,13 +1530,13 @@
     <message>
         <location line="+27" />
         <location line="+32" />
-        <location line="+545" />
+        <location line="+543" />
         <location line="+69" />
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe : la face de départ est manquante</translation>
     </message>
     <message>
-        <location line="-640" />
+        <location line="-638" />
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe : l'esquisse n'a pas de profil fermé</translation>
     </message>
@@ -1362,7 +1546,7 @@
         <translation>Rail Pipe : la face de départ doit être plane</translation>
     </message>
     <message>
-        <location line="+604" />
+        <location line="+602" />
         <location line="+147" />
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe : le balayage n'a donné aucun solide</translation>

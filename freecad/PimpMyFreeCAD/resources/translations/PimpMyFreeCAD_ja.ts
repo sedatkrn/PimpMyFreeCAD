@@ -4,32 +4,190 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+31" />
+        <location filename="../../bodysweep_feature.py" line="+33" />
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: ツールのソリッドを選択してください</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location filename="../../bodysweep_arcs.py" line="+163" />
+        <source>Body Sweep (Analytic): the path doubles back on itself at a corner</source>
+        <translation>Body Sweep (解析): パスが角で自身に折り返しています</translation>
+    </message>
+    <message>
+        <location line="+498" />
+        <location line="+17" />
+        <source>Body Sweep (Analytic): an arc of the path is tighter than the round tool section</source>
+        <translation>Body Sweep (解析): パスの円弧がツールの丸い断面より急です</translation>
+    </message>
+    <message>
+        <location line="+45" />
+        <source>Body Sweep (Analytic): this tool needs the slice method, which handles at most %d arcs / lines; use another method</source>
+        <translation>Body Sweep (解析): このツールにはスライス法が必要ですが、扱えるのは最大 %d 本の円弧 / 直線です。別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Analytic sweep: slicing the tool (%d of %d)...</source>
+        <translation>解析スイープ: ツールをスライス中 (%d / %d)...</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>Body Sweep (Analytic): the slice union failed (the result lost volume); use another method</source>
+        <translation>Body Sweep (解析): スライスの合体に失敗しました (結果の体積が減りました)。別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location line="+2" />
+        <location line="+359" />
+        <source>Body Sweep (Analytic): the sweep failed (%s)</source>
+        <translation>Body Sweep (解析): スイープに失敗しました (%s)</translation>
+    </message>
+    <message>
+        <location line="-288" />
+        <source>Analytic sweep... %d s</source>
+        <translation>解析スイープ... %d 秒</translation>
+    </message>
+    <message>
+        <location line="+29" />
+        <source>Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method</source>
+        <translation>Body Sweep (解析): この方法は 2D (平面) のパスにのみ対応します。このパスは 3D です。Ray-traced または厳密法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+70" />
+        <source>Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported</source>
+        <translation>Body Sweep (解析): ツールの断面に穴または空洞があります。対応していません</translation>
+    </message>
+    <message>
+        <location line="+11" />
+        <source>Body Sweep (Analytic): a conical tool must be centred on the path start</source>
+        <translation>Body Sweep (解析): 円錐形のツールはパスの始点に中心を合わせる必要があります</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)</source>
+        <translation>Body Sweep (解析): ツールの断面に曲線エッジがあります (直線エッジと完全な円のみ対応)</translation>
+    </message>
+    <message>
+        <location line="+96" />
+        <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
+        <translation>Body Sweep (解析): サポート面には対応していません。外すか、別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)</source>
+        <translation>Body Sweep (解析): 向きを「パスに従う」にしてください (ツールがパスと一緒に回転します)</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (解析): ツイストには対応していません。0 にするか、別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Body Sweep (Analytic): offset is not supported; set it to 0 or use another method</source>
+        <translation>Body Sweep (解析): オフセットには対応していません。0 にするか、別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <location line="+20" />
+        <source>Analytic sweep: fitting arcs...</source>
+        <translation>解析スイープ: 円弧を当てはめ中...</translation>
+    </message>
+    <message>
+        <location line="-5" />
+        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
+        <translation>解析: スライス法 (円弧あたり %d 断面)、体積は未確認</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <location filename="../../bodysweep_feature.py" line="+6" />
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: ツールにソリッドがありません</translation>
     </message>
     <message>
+        <location line="+6" />
+        <source>Analytic: %d arcs, %d layers</source>
+        <translation>解析: 円弧 %d 本、層 %d 枚</translation>
+    </message>
+    <message>
         <location line="+2" />
+        <source>, tool with curved faces approximated by thin layers (%d per curved span)</source>
+        <translation>, 曲面のあるツールを薄い層で近似しました (曲面区間あたり %d 層)</translation>
+    </message>
+    <message>
+        <location line="+14" />
+        <source>Analytic sweep: layer %d of %d...</source>
+        <translation>解析スイープ: 層 %d / %d...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Analytic sweep: joining the layers...</source>
+        <translation>解析スイープ: 層を結合中...</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>Body Sweep (Analytic): the result is not one valid solid; try another method</source>
+        <translation>Body Sweep (解析): 結果が1つの有効なソリッドになりません。別の方法を試してください</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is smaller than the tool; try another method</source>
+        <translation>Body Sweep (解析): 結果がツールより小さくなっています。別の方法を試してください</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <translation>Body Sweep (解析): 結果が閉じていません。別の方法を試してください</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: checking the volume...</source>
+        <translation>解析スイープ: 体積を確認中...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
+        <translation>Body Sweep (解析): 体積の確認に失敗しました (%.1f %% のずれ)。別の方法を試してください</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>, volume check %+.2f %%</source>
+        <translation>, 体積確認 %+.2f %%</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Analytic sweep: merging the wall strips...</source>
+        <translation>解析スイープ: 壁のストリップを統合中...</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>, wall merge skipped</source>
+        <translation>, 壁の統合をスキップしました</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>, walls merged (%d -&gt; %d faces)</source>
+        <translation>, 壁を統合しました (%d -&gt; %d 面)</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_feature.py" line="+2" />
         <source>Body Sweep: the tool must be one solid</source>
         <translation>Body Sweep: ツールは1つのソリッドである必要があります</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+16" />
+        <location line="+213" />
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: ツールを %.3f mm オフセットできませんでした</translation>
     </message>
     <message>
-        <location line="+17" />
+        <location filename="../../bodysweep_arcs.py" line="-95" />
+        <location filename="../../bodysweep_feature.py" line="-196" />
+        <location line="+174" />
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: パスを読み取れませんでした</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location filename="../../bodysweep_feature.py" line="-172" />
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)</translation>
     </message>
@@ -39,7 +197,7 @@
         <translation>Body Sweep: パスのエッジは1本のチェーンになっている必要があります</translation>
     </message>
     <message>
-        <location line="+84" />
+        <location line="+145" />
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced に失敗したため、厳密法で作成しました</translation>
     </message>
@@ -54,12 +212,17 @@
         <translation>Body Sweep: スイープでソリッドができませんでした</translation>
     </message>
     <message>
-        <location line="+20" />
+        <location line="+22" />
+        <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
+        <translation>Body Sweep (解析): 負のオフセットには対応していません。正のオフセットか別の方法を使ってください</translation>
+    </message>
+    <message>
+        <location line="+38" />
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
         <translation>Body Sweep (試験的): FreeCAD の Python の隣に freecadcmd が見つかりません</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+19" />
         <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
         <translation>Body Sweep (試験的): 制限時間を超えました。この形状はツールの限界を超えています</translation>
     </message>
@@ -112,7 +275,7 @@
     </message>
     <message>
         <location line="+3" />
-        <location filename="../../bodysweep_gui.py" line="+317" />
+        <location filename="../../bodysweep_gui.py" line="+387" />
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: スイープに失敗しました (%s)</translation>
     </message>
@@ -127,7 +290,7 @@
         <translation>Body Sweep: ボディからのカットに失敗しました</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-266" />
+        <location filename="../../bodysweep_gui.py" line="-334" />
         <source>Edit Body Sweep</source>
         <translation>Body Sweep を編集</translation>
     </message>
@@ -169,12 +332,12 @@
     </message>
     <message>
         <location line="+4" />
-        <location line="+36" />
+        <location line="+37" />
         <source>From selection</source>
         <translation>選択から</translation>
     </message>
     <message>
-        <location line="-30" />
+        <location line="-31" />
         <source>Bodies to cut</source>
         <translation>カットするボディ</translation>
     </message>
@@ -233,13 +396,13 @@
         <translation>オプション: ツールをこの面に垂直に保ちます (向きの設定より優先)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+4" />
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../magicpad_gui.py" line="+880" />
+        <location line="+6" />
+        <location filename="../../magicpad_gui.py" line="+879" />
         <source>Twist</source>
         <translation>ツイスト</translation>
     </message>
@@ -264,12 +427,22 @@
         <translation>厳密</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes)</source>
-        <translation>Ray-traced (試験的、既定): ほとんどのソリッドで動作します。最初にシャドウキャップ法を試し、次に低速な方法、失敗した場合は最後に厳密法を使います。厳密: 厳密な断面とコーナーの軌跡 (凸形状のツール、数分)</translation>
+        <location line="+0" />
+        <source>Analytic (2D paths only)</source>
+        <translation>解析 (2D パスのみ)</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+2" />
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
+        <translation>Ray-traced (試験的、既定): ほとんどのソリッドで動作します。最初にシャドウキャップ法を試し、次に低速な方法、失敗した場合は最後に厳密法を使います。厳密: 厳密な断面とコーナーの軌跡 (凸形状のツール、数分)。解析: 2D (平面) のパスのみ。パスを円弧に分割して厳密にスイープします (数秒)。パスに従う、ツイストなし、オフセットなし、一定断面でできたツール (押し出し、T / 十字形プロファイル、円柱) が必要です</translation>
+    </message>
+    <message>
+        <location line="+275" />
+        <source>Preview (press OK to apply)</source>
+        <translation>プレビュー (適用するには OK を押します)</translation>
+    </message>
+    <message>
+        <location line="-265" />
         <source>Offset</source>
         <translation>オフセット</translation>
     </message>
@@ -304,6 +477,16 @@
         <translation>包絡面の最大偏差: 小さいほど正確で低速です (簡易な下書きには 0.2 mm)</translation>
     </message>
     <message>
+        <location line="+5" />
+        <source>Merge wall strips (Analytic)</source>
+        <translation>壁のストリップを統合 (解析)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): fewer faces, same volume</source>
+        <translation>解析法: 各滑らかな壁の細い円弧ストリップが1つの B スプライン面になります (許容差の範囲内)。面数が減り、体積は変わりません</translation>
+    </message>
+    <message>
         <location line="+9" />
         <source>Compute</source>
         <translation>計算</translation>
@@ -314,46 +497,47 @@
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+43" />
         <location line="+117" />
+        <location line="+67" />
         <source>Up to date</source>
         <translation>最新</translation>
     </message>
     <message>
-        <location line="-115" />
+        <location line="-182" />
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>計算 (または OK) を押してスイープを作成します</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+12" />
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep: ツールのソリッドを選択してください
 </translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+18" />
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)
 </translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+14" />
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep: 面を選択してください
 </translation>
     </message>
     <message>
-        <location line="+37" />
+        <location line="+76" />
         <source>Starting...</source>
         <translation>開始中...</translation>
     </message>
     <message>
-        <location line="+13" />
         <location line="+14" />
-        <location filename="../../dome_gui.py" line="+74" />
+        <location line="+14" />
+        <location filename="../../dome_gui.py" line="+73" />
         <source>Computing...</source>
         <translation>計算中...</translation>
     </message>
@@ -973,7 +1157,7 @@
     <message>
         <location line="+7" />
         <location line="+106" />
-        <location filename="../../magicpad_gui.py" line="-748" />
+        <location filename="../../magicpad_gui.py" line="-747" />
         <source>Up to face</source>
         <translation>面まで</translation>
     </message>
@@ -1050,12 +1234,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2" />
-        <location line="+772" />
+        <location line="+771" />
         <source>Length</source>
         <translation>長さ</translation>
     </message>
     <message>
-        <location line="-772" />
+        <location line="-771" />
         <source>Two lengths</source>
         <translation>2方向の長さ</translation>
     </message>
@@ -1075,7 +1259,7 @@
         <translation>Magic Pad を編集</translation>
     </message>
     <message>
-        <location line="+344" />
+        <location line="+343" />
         <source>Drag the arrow: out of the solid adds, into it cuts.</source>
         <translation>矢印をドラッグ: ソリッドの外へ引くと追加、中へ押すとカットします。</translation>
     </message>
@@ -1346,13 +1530,13 @@
     <message>
         <location line="+27" />
         <location line="+32" />
-        <location line="+545" />
+        <location line="+543" />
         <location line="+69" />
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: 開始面がありません</translation>
     </message>
     <message>
-        <location line="-640" />
+        <location line="-638" />
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: スケッチに閉じたプロファイルがありません</translation>
     </message>
@@ -1362,7 +1546,7 @@
         <translation>Rail Pipe: 開始面は平らである必要があります</translation>
     </message>
     <message>
-        <location line="+604" />
+        <location line="+602" />
         <location line="+147" />
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: スイープでソリッドができませんでした</translation>
