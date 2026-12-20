@@ -21,9 +21,15 @@
 - **Command names start with `PimpMyFreeCAD_`** (were `PDA_`). Custom toolbars or keyboard shortcuts made with the old
   names have to be set again.
 - **Undo.** Every tool creates its object in one undo step that is rolled back completely if the tool fails, with no
-  half-built objects left in the document. Hiding the used sketches and the previous feature is part of that step, so
-  undoing a Rail Pipe shows its sketch again. Display and option commands (Matcap, STEP check, options) work while a
-  task panel is open.
+  half-built objects left in the document. For the tools with a task panel (Magic Pad, Magic Loft, Dome, Body Sweep)
+  creating the object and the panel are one step, like FreeCAD's own Pad: after OK a single Ctrl+Z removes the new
+  feature and shows its sketch again (it used to take two, and Body Sweep left its object in the tree after the first),
+  and Cancel removes it completely. Ctrl+Z while the panel of Magic Pad, Dome or Body Sweep is open now works like
+  Cancel; before, it undid the panel's changes but left the panel open and no longer recording. Magic Loft keeps its
+  own step-by-step undo in the panel. Display and option commands (Matcap, STEP check, options) work while a task panel
+  is open.
+- **Sketches are hidden however they were picked.** Magic Pad and Magic Loft left the sketch visible when it was picked
+  by clicking inside it in the 3D view.
 - **The tools are added to the PartDesign and Part toolbars only if you choose so.** The first time you open the Pimp
   My FreeCAD workbench it asks whether its tools should appear in the PartDesign and Part toolbars too; change it any
   time with *Pimp My FreeCAD → Show the tools in the PartDesign and Part toolbars*. Until then the tools are only in

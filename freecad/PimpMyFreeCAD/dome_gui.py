@@ -33,7 +33,9 @@ class Panel(object):
         self.obj, self.doc = obj, obj.Document
         self.fresh = obj.Name if fresh is obj else None
         self.finished = False
-        self.doc.openTransaction(T("Edit Dome"))
+        from . import common
+        common.edit_transaction(self.fresh, T("Edit Dome"), self.doc)   # yeni nesne: olusturma adimina devam
+        self.keys = common.UndoKeys(lambda: common.click_task_cancel(self.reject))   # panel acikken Ctrl+Z = Cancel
         self.form = QtWidgets.QWidget()
         self.form.setWindowTitle(T("Dome"))
         lay = QtWidgets.QFormLayout(self.form)
@@ -124,6 +126,7 @@ class Panel(object):
         global _panel
         self.finished = True
         _panel = None
+        self.keys.remove()
         if ok:
             self.doc.commitTransaction()
         else:
@@ -138,5 +141,6 @@ class Panel(object):
         if self.finished:
             return
         self.finished = True
+        self.keys.remove()
         self.doc.commitTransaction()
         Gui.Control.closeDialog()

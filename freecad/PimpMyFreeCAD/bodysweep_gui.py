@@ -47,7 +47,9 @@ class Panel(object):
         self.finished = False
         self.job = None                                    # arka plan hesabi: dict(thread, cancel, msg, result, t0)
         self.after_ok = False
-        self.doc.openTransaction(T("Edit Body Sweep"))
+        from . import common
+        common.edit_transaction(self.fresh, T("Edit Body Sweep"), self.doc)   # yeni nesne: olusturma adimina devam
+        self.keys = common.UndoKeys(lambda: common.click_task_cancel(self.reject))   # panel acikken Ctrl+Z = Cancel
         self.form = w = QtWidgets.QWidget()
         w.setWindowTitle(T("Body Sweep"))
         lay = QtWidgets.QVBoxLayout(w)
@@ -372,6 +374,7 @@ class Panel(object):
     def finish(self, ok):
         global _panel
         self.finished = True
+        self.keys.remove()
         self.timer.stop()
         _panel = None
         if ok:
@@ -388,6 +391,7 @@ class Panel(object):
         if self.finished:
             return
         self.finished = True
+        self.keys.remove()
         self.timer.stop()
         if self.job is not None:
             self.job["cancel"].set()
