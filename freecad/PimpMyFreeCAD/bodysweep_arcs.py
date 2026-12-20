@@ -813,8 +813,7 @@ def _parallel(jobs, workers, cancel=None, progress=None):
     exe = _freecadcmd()
     if exe is None:
         return None
-    tmp = tempfile.mkdtemp(prefix="pda_arcs_")
-    here = os.path.dirname(os.path.abspath(__file__))
+    tmp = tempfile.mkdtemp(prefix="pimpmyfreecad_arcs_")
     try:
         results = [None] * len(jobs)
         pending = list(range(len(jobs)))
@@ -828,21 +827,26 @@ def _parallel(jobs, workers, cancel=None, progress=None):
             while pending and len(running) < workers:
                 i = pending.pop(0)
                 psi0, arcs, layer, tol = jobs[i]
-                json.dump(dict(psi0=psi0, arcs=[list(a) for a in arcs], layer=layer, tol=tol),
-                          open(os.path.join(tmp, "job%d.json" % i), "w"))
+                with open(os.path.join(tmp, "job%d.json" % i), "w", encoding="utf-8") as f:
+                    json.dump(dict(psi0=psi0, arcs=[list(a) for a in arcs], layer=layer, tol=tol), f)
                 sc = os.path.join(tmp, "job%d.py" % i)
-                open(sc, "w").write(
-                    "import sys, json\nsys.path.insert(0, %r)\nimport pda_bodysweep_arcs as A\n"
-                    "J = json.load(open(%r))\n"
-                    "b = A._job((J['psi0'], [tuple(a) for a in J['arcs']], J['layer'], J['tol']))\n"
-                    "open(%r, 'w').write(b)\n" % (here, os.path.join(tmp, "job%d.json" % i), os.path.join(tmp, "out%d.brep" % i)))
+                with open(sc, "w", encoding="utf-8") as f:
+                    f.write("import json\n"
+                            "from freecad.PimpMyFreeCAD import bodysweep_arcs as A\n"
+                            "with open(%r, encoding='utf-8') as fh:\n"
+                            "    J = json.load(fh)\n"
+                            "b = A._job((J['psi0'], [tuple(a) for a in J['arcs']], J['layer'], J['tol']))\n"
+                            "with open(%r, 'w', encoding='utf-8') as fh:\n"
+                            "    fh.write(b)\n"
+                            % (os.path.join(tmp, "job%d.json" % i), os.path.join(tmp, "out%d.brep" % i)))
                 running[i] = subprocess.Popen([exe, sc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             for i in list(running):
                 if running[i].poll() is not None:
                     out = os.path.join(tmp, "out%d.brep" % i)
                     if not os.path.exists(out):
                         return None
-                    results[i] = open(out).read()
+                    with open(out, encoding="utf-8") as f:
+                        results[i] = f.read()
                     del running[i]
             if progress:
                 progress(translate("PimpMyFreeCAD", "Analytic sweep... %d s") % (time.time() - t0))

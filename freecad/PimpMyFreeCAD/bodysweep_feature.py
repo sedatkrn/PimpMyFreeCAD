@@ -236,7 +236,7 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
 
 def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
     """Analytic arc method (2D / planar paths only): the path is split into circular arcs and every arc is swept by an
-    exact revolve (pda_bodysweep_arcs). Solid or error text; no fall-back, the panel shows why it does not apply."""
+    exact revolve (bodysweep_arcs). Solid or error text; no fall-back, the panel shows why it does not apply."""
     import numpy as np
     from . import bodysweep as bs
     from . import bodysweep_arcs as arcs
