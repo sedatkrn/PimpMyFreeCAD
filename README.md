@@ -156,6 +156,10 @@ Limits:
 
 ## Body Sweep / Body Sweep Cut *(experimental)*
 
+<p>
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/body-sweep-analytic.png" width="80%" alt="Body Sweep with the Analytic method: a live preview of the swept volume through a block, built from 5 arcs in 0.3 s">
+</p>
+
 Sweeps a **solid tool** (any Body or Part solid) along a path and cuts one or more solids with the volume it sweeps, like
 SolidWorks' *Sweep Cut* with a body. Select the tool, the path (edges, a wire or a sketch) and the solids to cut, then press the
 button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Part Cut.
@@ -169,7 +173,9 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
   responsive and *Stop* ends it.
 - **Analytic (2D paths only):** cuts the planar path into circular arcs and sweeps each one exactly by revolving the tool's
   faces; seconds instead of minutes. Needs a planar path, a tool with flat or Z-axis round faces, *Follow path*, no twist,
-  offset or support face; otherwise it says why it does not apply (it does not fall back).
+  offset or support face; otherwise it says why it does not apply (it does not fall back). Because it is this fast, the
+  panel keeps a see-through preview up to date while you change the inputs, with the arc and layer count and an
+  independent volume check; press OK to apply it.
 - **Offset:** clearance. The swept volume grows by this much on every side, so a channel can be wider than the part that runs
   through it (Round or Sharp corners; negative shrinks).
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes
