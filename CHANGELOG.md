@@ -17,7 +17,9 @@
   undo step.
 - **Lighter start-up.** No tool module (numpy, geometry code) is imported at start-up or in console sessions; the
   commands are registered when the workbench or the PartDesign / Part toolbars first need them, and no document
-  observer stays installed (the last matcap look is restored once, on the first document).
+  observer stays installed. The matcap look is off every time FreeCAD starts (it is no longer remembered between
+  sessions), so nothing of the add-on reaches a document until a tool is used; while a matcap is on, its own observer is
+  installed and it is removed again when the matcap is turned off.
 - **Command names start with `PimpMyFreeCAD_`** (were `PDA_`). Custom toolbars or keyboard shortcuts made with the old
   names have to be set again.
 - **Undo.** Every tool creates its object in one undo step that is rolled back completely if the tool fails, with no

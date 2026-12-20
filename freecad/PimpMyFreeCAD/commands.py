@@ -423,9 +423,11 @@ MATCAPS = (("", "off", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_off", "Matcap off
            ("Draft", "draft", QT_TRANSLATE_NOOP("PimpMyFreeCAD_Matcap_draft", "Draft analysis")))
 
 
+_current_matcap = ""     # yalniz bu oturum: matcap secimi saklanmaz, her acilista kapali baslar
+
+
 def _matcap_setting():
-    from . import prefs
-    return prefs.param().GetString("Matcap", "")
+    return _current_matcap
 
 
 class _MatcapChoice(_ViewCommand):
@@ -442,8 +444,10 @@ class _MatcapChoice(_ViewCommand):
         return True
 
     def Activated(self):
+        global _current_matcap
         from . import matcap
         matcap.set_matcap(self.name)
+        _current_matcap = matcap.current()
         if self.name == matcap.DRAFT:
             matcap.show_panel()
 

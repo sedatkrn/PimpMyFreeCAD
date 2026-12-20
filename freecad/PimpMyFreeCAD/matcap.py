@@ -14,7 +14,7 @@ from pivy import coin
 from . import common
 from .i18n import translate
 
-PARAM = "Matcap"
+_current = ""            # bu oturumdaki matcap; bilerek saklanmaz (bkz. current())
 LIGHTS = "MatcapFreeCADLights"   # acik: doku FreeCAD'in headlight / backlight / fill light ayarindan aydinlatilir
 
 # Ayar: taban rengi, ortam, ana / dolgu isigi, parlama (guc, siddet), kenar kararmasi, kenar parlamasi; "env": taban
@@ -320,8 +320,9 @@ class _Observer:
 
 
 def current():
-    name = common._param().GetString(PARAM, "")
-    return name if name in MATCAPS or name == DRAFT else ""
+    """Bu oturumda kullanilan matcap. Saklanmaz: FreeCAD her acildiginda matcap kapali baslar, boylece eklenti
+    kendiliginden hicbir belgenin sahne grafigine dokunmaz."""
+    return _current
 
 
 def _use_draft(on):
@@ -359,8 +360,9 @@ def _redraw():
 def set_matcap(name):
     """Matcap'i tum belgelerde degistirir; "" kapatir, sahne eski haline doner."""
     global _observer
+    global _current
     name = name if name in MATCAPS or name == DRAFT else ""
-    common._param().SetString(PARAM, name)
+    _current = name
     if name != DRAFT:
         close_panel()
     docs = App.listDocuments().values()
@@ -447,12 +449,6 @@ def refresh_lights(force=False):
 def set_fc_lights(on):
     common._param().SetBool(LIGHTS, bool(on))
     refresh_lights(force=True)
-
-
-def restore():
-    """Kayitli secim: FreeCAD acilisinda bir kez."""
-    if current() and _group is None:
-        set_matcap(current())
 
 
 def show_panel():
