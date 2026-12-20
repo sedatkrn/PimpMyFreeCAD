@@ -18,10 +18,11 @@ TOOL_TYPE = "AlterDoc|Alter3DView|AlterSelection"
 VIEW_TYPE = "ForEdit|NoTransaction"
 
 
-def _create(doc, title, build, finish=None):
+def _create(doc, title, build, finish=None, keep_open=False):
     """Olusturma adimi tek bir geri alma (undo) adiminda: build() nesneyi yapar (ya da hata metni dondurur), finish(new)
     gorunurluk gibi son dokunuslari yapar. Hata metninde ya da istisnada adim tamamen geri alinir, yarim nesne kalmaz.
-    Yeni nesne ya da None."""
+    keep_open: islem acik kalir, ardindan acilan gorev paneli ona devam eder ve OK / Cancel ile kapatir (FreeCAD'in
+    kendi Pad'i gibi: olusturma + panel tek adim). Yeni nesne ya da None."""
     doc.openTransaction(title)
     try:
         new = build()
@@ -36,17 +37,24 @@ def _create(doc, title, build, finish=None):
         doc.abortTransaction()
         App.Console.PrintError("Pimp My FreeCAD: %s failed\n%s" % (title, traceback.format_exc()))
         return None
-    doc.commitTransaction()
+    if not keep_open:
+        doc.commitTransaction()
     return new
 
 
 def _open_panel(gui_module, new):
-    """Gorev panelini ac; panelin Cancel'i olusturma adimini da geri alir (gui_module.fresh)."""
+    """Yeni nesnenin gorev panelini ac. Olusturma islemi aciktir: panel ona devam eder, OK kaydeder, Cancel (ya da panel
+    acikken Ctrl+Z) yeni nesneyi tamamen geri alir (gui_module.fresh). Panel acilamazsa nesne kaydedilir."""
+    doc = new.Document
     gui_module.fresh = new
     try:
         Gui.ActiveDocument.setEdit(new, 0)
+    except Exception:
+        App.Console.PrintError("Pimp My FreeCAD: the task panel could not be opened\n%s" % traceback.format_exc())
     finally:
         gui_module.fresh = None
+    if not Gui.ActiveDocument.getInEdit() and App.getActiveTransaction():
+        doc.commitTransaction()
 
 class _Tool:
     """Modelleme araci: belgeyi degistirir, olusturma adimini _create ile tek geri alma adiminda yapar."""
@@ -194,14 +202,15 @@ class _MagicLoft(_Tool):
 
         def finish(new):
             for p in prof + guides:                        # PartDesign gibi: kullanilan sketch'ler gizlenir
-                if not p[1] and hasattr(p[0], "ViewObject") and p[0].ViewObject is not None:
+                sketch = p[0].isDerivedFrom("Part::Part2DObject")   # icine tiklanmis sketch de (InternalFace)
+                if (sketch or not p[1]) and getattr(p[0], "ViewObject", None) is not None:
                     p[0].ViewObject.Visibility = False
             base = getattr(new, "BaseFeature", None)      # Part: referans kati gizlenmez (degismiyor)
             if base is not None and "Invalid" not in new.State:
                 base.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Magic Loft Cut") if self.sub else T("Magic Loft"), build, finish)
+        new = _create(doc, T("Magic Loft Cut") if self.sub else T("Magic Loft"), build, finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -249,14 +258,15 @@ class _MagicPad(_Tool):
             return magicpad.make_part(doc, prof, subs) if part else magicpad.make(body, prof, subs)
 
         def finish(new):
-            if not subs and hasattr(prof, "ViewObject") and prof.ViewObject is not None:
+            sketch = prof.isDerivedFrom("Part::Part2DObject")   # icine tiklanmis sketch de (InternalFace) gizlenir
+            if (sketch or not subs) and getattr(prof, "ViewObject", None) is not None:
                 prof.ViewObject.Visibility = False
             base = getattr(new, "BaseFeature", None)      # Part: referans kati gizlenmez (degismiyor)
             if base is not None and "Invalid" not in new.State:
                 base.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Magic Pad"), build, finish)
+        new = _create(doc, T("Magic Pad"), build, finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -287,7 +297,7 @@ class _BodySweep(_Tool):
         # Bos ya da eksik secim gecerli: eksik alet / yol / hedefler panelde secilir.
         tool, path, targets = bf.classify(Gui.Selection.getSelectionEx())
         doc = App.ActiveDocument
-        new = _create(doc, T("Body Sweep"), lambda: bf.make(doc, tool, path, targets))
+        new = _create(doc, T("Body Sweep"), lambda: bf.make(doc, tool, path, targets), keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()
@@ -327,7 +337,7 @@ class _Dome(_Tool):
                 new.BaseFeature.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True
 
-        new = _create(doc, T("Dome"), lambda: dome.make(body, obj, sub), finish)
+        new = _create(doc, T("Dome"), lambda: dome.make(body, obj, sub), finish, keep_open=True)
         if new is None:
             return
         Gui.Selection.clearSelection()

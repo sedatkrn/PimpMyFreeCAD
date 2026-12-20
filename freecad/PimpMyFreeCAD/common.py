@@ -524,3 +524,73 @@ def rail_cable(N, h, d, fixed_b, elastic, ta, tb=None, iters=30, friction=12.0, 
         if np.abs(step).max() < 1e-6:
             break
     return Y[1:n + 1]
+
+
+# ----------------------------------------------------------------- gorev paneli: geri alma
+def edit_transaction(fresh, name, doc):
+    """Gorev paneli acilirken: komutun yeni olusturdugu nesnede olusturma islemi hala aciktir ve panel ona devam eder
+    (olusturma + panel tek geri alma adimi; Cancel hepsini geri alir). Var olan nesnede ayri bir duzenleme islemi acilir."""
+    if not (fresh and App.getActiveTransaction()):
+        doc.openTransaction(name)
+
+
+def _in_task_view(w):
+    while w is not None:
+        if "TaskView" in w.metaObject().className() or "TaskView" in (w.objectName() or ""):
+            return True
+        w = w.parentWidget()
+    return False
+
+
+def click_task_cancel(fallback=None):
+    """Acik gorev panelinin Cancel dugmesine basar (kullanici basmis gibi: FreeCAD paneli kendisi kapatir)."""
+    import FreeCADGui as Gui
+    for bb in Gui.getMainWindow().findChildren(QtWidgets.QDialogButtonBox):
+        b = bb.button(QtWidgets.QDialogButtonBox.Cancel)
+        if b is not None and b.isVisible() and b.isEnabled() and _in_task_view(bb):
+            b.click()
+            return True
+    if fallback is not None:
+        fallback()
+    return False
+
+
+class UndoKeys(object):
+    """Gorev paneli acikken FreeCAD'in Geri al / Yinele kisayollari (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) belgeye gitmez: acik
+    islemi yarida geri almak paneli islemsiz birakiyordu. Ctrl+Z panelin Cancel'idir (yeni nesne tamamen geri alinir,
+    duzenlenen nesne panel acilmadan onceki haline doner); Yinele bir sey yapmaz. Yazi kutusunda Ctrl+Z yine yalniz
+    yaziyi geri alir (kutu kisayolu kendisi kullanir)."""
+
+    def __init__(self, on_undo=None, on_redo=None):
+        import FreeCADGui as Gui
+        from PySide import QtGui
+        mw = Gui.getMainWindow()
+        QAction = getattr(QtGui, "QAction", None) or QtWidgets.QAction
+        QShortcut = getattr(QtGui, "QShortcut", None) or QtWidgets.QShortcut
+        self.std_keys, self.shortcuts = [], []
+        for a in mw.findChildren(QAction):
+            if a.objectName() in ("Std_Undo", "Std_Redo"):
+                self.std_keys.append((a, a.shortcuts()))
+                a.setShortcuts([])
+        undo = on_undo or (lambda: click_task_cancel())
+        redo = on_redo or (lambda: None)
+        for seq, fn in (("Ctrl+Z", undo), ("Ctrl+Shift+Z", redo), ("Ctrl+Y", redo)):
+            sc = QShortcut(QtGui.QKeySequence(seq), mw)
+            sc.setContext(QtCore.Qt.ApplicationShortcut)
+            sc.activated.connect(fn)
+            self.shortcuts.append(sc)
+
+    def remove(self):
+        for sc in self.shortcuts:
+            try:
+                sc.setEnabled(False)
+                sc.deleteLater()
+            except Exception:
+                pass
+        self.shortcuts = []
+        for a, keys in self.std_keys:
+            try:
+                a.setShortcuts(keys)
+            except Exception:
+                pass
+        self.std_keys = []

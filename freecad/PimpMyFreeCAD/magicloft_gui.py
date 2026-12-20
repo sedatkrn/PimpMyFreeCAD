@@ -104,7 +104,7 @@ class Editor(object):
         self.error = None
         self.fresh = obj.Name if fresh is obj else None
         ml.spread_prop(obj)
-        self.doc.openTransaction(T("Edit Magic Loft"))
+        sm.edit_transaction(self.fresh, T("Edit Magic Loft"), self.doc)  # yeni nesne: olusturma adimina devam
         self.r_coord, self.r_line = coin.SoCoordinate3(), coin.SoLineSet()
         self.f_coord, self.f_pts = coin.SoCoordinate3(), coin.SoPointSet()
         self.m_coord, self.m_pts = coin.SoCoordinate3(), coin.SoPointSet()

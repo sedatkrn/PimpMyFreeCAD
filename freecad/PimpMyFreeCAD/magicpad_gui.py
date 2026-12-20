@@ -436,7 +436,7 @@ class Editor(object):
         self.axis = None                                   # (merkez, yon) yerel
         self.error = None
         self.prof = None
-        self.doc.openTransaction(T("Edit Magic Pad"))
+        sm.edit_transaction(self.fresh, T("Edit Magic Pad"), self.doc)   # yeni nesne: olusturma adimina devam
         mp.miss_prop(obj)                                  # eski surumle yapilmis nesnelere yeni ozellikler (Offset)
         self.parent = sm._scene_parent(self.view)
         self._nodes()
@@ -449,6 +449,11 @@ class Editor(object):
         self.refresh()
         Gui.Control.closeDialog()
         Gui.Control.showDialog(self.panel)
+        self.keys = sm.UndoKeys(lambda: sm.click_task_cancel(self._cancel))   # panel acikken Ctrl+Z = Cancel
+
+    def _cancel(self):
+        if self.panel.reject():
+            Gui.Control.closeDialog()
 
     # --- cizim dugumleri ---
     def _nodes(self):
@@ -715,6 +720,8 @@ class Editor(object):
         if getattr(self, "closed", False):
             return
         self.closed = True
+        if getattr(self, "keys", None) is not None:
+            self.keys.remove()
         if not getattr(self, "finished", False):
             self.doc.commitTransaction()
             self.obj.touch()
