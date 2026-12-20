@@ -9,13 +9,31 @@ strip faces), not as a boolean of many tool copies. In FreeCAD select, in this o
 
     from freecad.PimpMyFreeCAD import bodysweep; bodysweep.run_selection()
 
-Needs numpy, scipy and shapely. Every step is logged to <temp>/pda_bodysweep_log.txt (LOG_FILE).
+Needs numpy, scipy and shapely. Every step is logged to log_file() (in FreeCAD's per-user cache folder) and kept
+in LAST_LOG; the last result dict is kept in LAST_RESULT, for inspection from the Python console.
 """
-import builtins, time, os, tempfile
+import os
+import tempfile
+import time
 import numpy as np
 import FreeCAD as App, Part
 
-LOG_FILE = os.path.join(tempfile.gettempdir(), "pda_bodysweep_log.txt")
+LAST_LOG = []           # son calismanin gunlugu (konsoldan incelemek icin; eskiden builtins._bslog)
+LAST_RESULT = None      # son calismanin sonuc sozlugu (eskiden builtins._BS)
+
+
+def log_file():
+    """Gunluk dosyasi kullanicinin kendi FreeCAD onbellek klasorunde: paylasilan /tmp'de sabit adli dosya baska bir
+    kullanicinin onceden actigi bir dosyaya ya da baglantiya yazmaya yol acabilirdi."""
+    try:
+        base = App.getUserCachePath()
+    except Exception:
+        base = None
+    if not base or not os.path.isdir(base):
+        base = tempfile.mkdtemp(prefix="pimpmyfreecad_")      # yalniz bu kullanicinin okuyabildigi yeni klasor
+    folder = os.path.join(base, "PimpMyFreeCAD")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "bodysweep_log.txt")
 
 
 # ----------------------------------------------------------------- geometry inputs
@@ -149,8 +167,10 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
     Without a target the result is the swept solid itself."""
     from . import bodysweep_sections as es
     from . import bodysweep_brep as bb
-    log = []; builtins._bslog = log
-    logf = open(LOG_FILE, "w")
+    global LAST_RESULT
+    log = LAST_LOG
+    del log[:]
+    logf = open(log_file(), "w", encoding="utf-8")
     T0 = time.time()
     def L_(s):
         line = "%5.1fs %s" % (time.time() - T0, s); log.append(line); logf.write(line + "\n"); logf.flush()
@@ -308,7 +328,7 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
                 vt = max(0.01, res.BoundBox.DiagonalLength / 5000)
                 L_("hacim: OCC %.1f | ag %.1f" % (res.Volume, mesh_volume(res, vt)))
         out = dict(env=env, sw=sw, path=path, sol=sol, pieces=pieces, res=res)
-        builtins._BS = out
+        LAST_RESULT = out
         if show and commit is not None:
             def apply():
                 o = doc.getObject(result_name) or doc.addObject("Part::Feature", result_name)
@@ -346,5 +366,5 @@ def run_selection(**kw):
     """Run on the GUI selection (blocks the GUI for a few seconds)."""
     doc, tool, guide, target, support = selection()
     res = run(doc, tool, guide, target, support, commit=lambda f: f(), **kw)
-    print("\n".join(builtins._bslog))
+    App.Console.PrintLog("\n".join(LAST_LOG) + "\n")
     return res

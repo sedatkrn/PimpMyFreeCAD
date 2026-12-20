@@ -1,0 +1,49 @@
+# Pimp My FreeCAD - Python project metadata and tool settings.
+# The add-on is installed by FreeCAD's Addon Manager from package.xml; this file is for development tools (ruff, bandit,
+# the tests) and lets the package be installed with pip in a FreeCAD environment if wanted.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freecad.PimpMyFreeCAD"
+version = "0.6.0"
+description = "Extra modeling tools for FreeCAD's PartDesign and Part: Rail Pipe, Magic Pad, Magic Loft, Dome, Body Sweep"
+readme = "README.md"
+license = {file = "LICENSE-Code"}
+maintainers = [{name = "sedatkrn", email = "sedatkuran@gmail.com"}]
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+bodysweep = ["scipy", "shapely"]          # only Body Sweep (experimental) needs them
+dev = ["ruff", "bandit[toml]", "scipy", "shapely"]
+
+[project.urls]
+source = "https://github.com/sedatkrn/PimpMyFreeCAD"
+issues = "https://github.com/sedatkrn/PimpMyFreeCAD/issues"
+
+[tool.setuptools]
+packages = ["freecad.PimpMyFreeCAD"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"freecad.PimpMyFreeCAD" = ["resources/icons/*.svg", "resources/translations/*.qm", "resources/translations/*.ts"]
+
+# ----------------------------------------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+
+[tool.ruff.lint]
+# Errors only for now: undefined names, unused imports and variables, syntax errors (F, E9). Style rules such as E7
+# (one statement per line) are not enforced yet: the geometry code uses short "a = ...; b = ..." lines on purpose.
+select = ["E9", "F"]
+
+# ---------------------------------------------------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = ["tests"]
+# B110 / B112: "try / except: pass / continue" is used on purpose in GUI clean-up code (removing a callback that may
+# already be gone) and when skipping a candidate shape that OCC cannot handle. Each real error path reports to the user.
+skips = ["B110", "B112"]

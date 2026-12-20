@@ -769,7 +769,6 @@ class _TargetPicker(object):
 class Panel(object):
     def __init__(self, ed):
         self.ed = ed
-        obj = ed.obj
         self.syncing = False
         self.form = w = QtWidgets.QWidget()
         w.setWindowTitle(translate("PimpMyFreeCAD", "Magic Pad"))

@@ -10,8 +10,8 @@ Requires **FreeCAD 1.0 or newer** (developed on 26.3). No extra Python packages.
 ## Rail Pipe / Rail Groove
 
 <p>
-  <img src="docs/images/rail-pipe-manifold.webp" width="49%" alt="Four Rail Pipes joining a motor body to a collector">
-  <img src="docs/images/rail-pipe-edit.webp" width="49%" alt="Editing a Rail Pipe guide on screen with the Move gizmo">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/rail-pipe-manifold.webp" width="49%" alt="Four Rail Pipes joining a motor body to a collector">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/rail-pipe-edit.webp" width="49%" alt="Editing a Rail Pipe guide on screen with the Move gizmo">
 </p>
 
 Sweeps a profile along a guide curve and adds it to the Body (**Rail Pipe**) or cuts it out (**Rail Groove**).
@@ -50,8 +50,8 @@ scale per guide point yet.
 ## Magic Loft / Magic Loft Cut
 
 <p>
-  <img src="docs/images/magic-loft-star.png" width="49%" alt="Magic Loft from a circle through star-shaped sections">
-  <img src="docs/images/magic-loft-zebra.png" width="49%" alt="Magic Loft with automatic guides and zebra stripes">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/magic-loft-star.png" width="49%" alt="Magic Loft from a circle through star-shaped sections">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/magic-loft-zebra.png" width="49%" alt="Magic Loft with automatic guides and zebra stripes">
 </p>
 
 A clean loft through two or more closed profiles, added to the Body (**Magic Loft**) or cut out (**Magic Loft Cut**).
@@ -118,9 +118,9 @@ those faces. The boolean still runs in FreeCAD's process; a separate safe worker
 ## Dome
 
 <p>
-  <img src="docs/images/dome-bullet.png" width="32%" alt="Dome on a cylinder end, bullet shape">
-  <img src="docs/images/dome-d-shape.png" width="32%" alt="Dome on a D-shaped Pad with sharp corners">
-  <img src="docs/images/dome-slot.png" width="32%" alt="Dome on a rounded slot outline">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/dome-bullet.png" width="32%" alt="Dome on a cylinder end, bullet shape">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/dome-d-shape.png" width="32%" alt="Dome on a D-shaped Pad with sharp corners">
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/dome-slot.png" width="32%" alt="Dome on a rounded slot outline">
 </p>
 
 Raises a flat face into a cap that runs tangent into the faces around it, like the Dome command in other CAD systems.
@@ -230,7 +230,7 @@ Rail bridge.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Code comments are mostly in Turkish (the author's language); the user interface and
+MIT — see [LICENSE-Code](LICENSE-Code) for the code and [LICENSE-Assets](LICENSE-Assets) for the icons and pictures. Code comments are mostly in Turkish (the author's language); the user interface and
 documentation are in English.
 
 ---

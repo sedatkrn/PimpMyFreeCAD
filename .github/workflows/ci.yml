@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ruff and bandit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff "bandit[toml]"
+      - name: ruff
+        run: ruff check .
+      - name: bandit
+        run: bandit -c pyproject.toml -r freecad pda_*.py
+
+  python-tests:
+    name: Body Sweep core and translations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy scipy shapely
+      - name: translations are complete and consistent
+        run: python tests/check_translations.py
+      - name: Body Sweep core (no FreeCAD)
+        run: python tests/smoke_bodysweep_core.py
+
+  freecad:
+    name: headless FreeCAD
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: freecad
+          create-args: freecad numpy scipy shapely
+          init-shell: bash
+          cache-environment: true
+      - name: install the add-on (copied, as the Addon Manager does)
+        run: |
+          export FREECAD_USER_HOME="$RUNNER_TEMP/fchome"
+          mkdir -p "$FREECAD_USER_HOME/Mod"
+          cp -r "$GITHUB_WORKSPACE" "$FREECAD_USER_HOME/Mod/PimpMyFreeCAD"
+          echo "FREECAD_USER_HOME=$FREECAD_USER_HOME" >> "$GITHUB_ENV"
+      - name: headless test
+        run: freecadcmd "$FREECAD_USER_HOME/Mod/PimpMyFreeCAD/tests/fc_headless_test.py"
+      - name: report
+        if: always()
+        run: cat "$FREECAD_USER_HOME/Mod/PimpMyFreeCAD/tests/fc_headless_test.log" || true
