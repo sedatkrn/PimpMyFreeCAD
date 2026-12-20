@@ -808,7 +808,8 @@ def _parallel(jobs, workers, cancel=None, progress=None):
     """Every layer in its own freecadcmd process. Returns the BREP texts, or None if the processes could not be used."""
     import json
     import shutil
-    import subprocess
+    # subprocess: runs FreeCAD's own freecadcmd on a script written just above, argument list, no shell
+    import subprocess  # nosec B404
     import tempfile
     exe = _freecadcmd()
     if exe is None:
@@ -839,7 +840,8 @@ def _parallel(jobs, workers, cancel=None, progress=None):
                             "with open(%r, 'w', encoding='utf-8') as fh:\n"
                             "    fh.write(b)\n"
                             % (os.path.join(tmp, "job%d.json" % i), os.path.join(tmp, "out%d.brep" % i)))
-                running[i] = subprocess.Popen([exe, sc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                running[i] = subprocess.Popen([exe, sc],  # nosec B603
+                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             for i in list(running):
                 if running[i].poll() is not None:
                     out = os.path.join(tmp, "out%d.brep" % i)
