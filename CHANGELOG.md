@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released yet)
+## 0.6.0 (2026-12-20)
 
 ### Add-on structure (FreeCAD Addon Index review)
 
