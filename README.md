@@ -182,6 +182,8 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
     hourglass, screw head) that lie behind the start of the path. The path must be smooth and open, without bends tighter
     than the tool. Not supported yet: tools with holes, prisms at an angle to the path, turned tools with a flat shoulder,
     and Offset with Round corners (Sharp works). Convex corners of the walls carry a 0.01 mm chamfer.
+- **Move the tool along the path:** a slider and a play button show the tool travelling along the path, with its real
+  orientation and twist, also inside the block. It is only a picture made from a coarse mesh; nothing is computed or changed.
 - **Offset:** clearance. The swept volume grows by this much on every side, so a channel can be wider than the part that runs
   through it (Round or Sharp corners; negative shrinks).
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes

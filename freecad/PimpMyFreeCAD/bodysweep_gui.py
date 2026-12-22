@@ -13,6 +13,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import bodysweep_feature as bf
+from . import common
 from .i18n import translate
 
 _panel = None
@@ -40,6 +41,54 @@ def _label(o, subs=None):
     return o.Label + (" : " + ", ".join(subs) if subs else "")
 
 
+class Ghost(object):
+    """The tool drawn at a place on the path: a coarse mesh under one matrix node, outside the document. The edges show
+    through solids, so the tool can be followed inside the block it cuts."""
+
+    def __init__(self, view, tool, motion):
+        from pivy import coin
+        from .bodysweep_motion import tool_mesh
+        self.motion = motion
+        pts, tris, lines = tool_mesh(tool)
+        pick, self.mx, hints, mat = coin.SoPickStyle(), coin.SoMatrixTransform(), coin.SoShapeHints(), coin.SoMaterial()
+        pick.style = coin.SoPickStyle.UNPICKABLE
+        hints.vertexOrdering = coin.SoShapeHints.UNKNOWN_ORDERING
+        hints.creaseAngle = 0.6
+        mat.diffuseColor = (0.15, 0.65, 1.0)
+        mat.transparency = 0.25
+        co, fs = coin.SoCoordinate3(), coin.SoIndexedFaceSet()
+        co.point.setValues(0, len(pts), pts)
+        idx = [i for t in tris for i in (t[0], t[1], t[2], -1)]
+        fs.coordIndex.setValues(0, len(idx), idx)
+        lm, col, ds = coin.SoLightModel(), coin.SoBaseColor(), coin.SoDrawStyle()
+        lm.model = coin.SoLightModel.BASE_COLOR
+        col.rgb = (0.75, 0.92, 1.0)
+        ds.lineWidth = 1.5
+        lco, ls = coin.SoCoordinate3(), coin.SoLineSet()
+        flat = [p for l in lines for p in l]
+        lco.point.setValues(0, len(flat), flat)
+        ls.numVertices.setValues(0, len(lines), [len(l) for l in lines])
+        top = coin.SoAnnotation()
+        for n in (lm, col, ds, lco, ls):
+            top.addChild(n)
+        self.root = common._sep(pick, self.mx, common._sep(hints, mat, co, fs), top)
+        self.root.ref()
+        self.parent = common._scene_parent(view)
+        self.parent.addChild(self.root)
+
+    def move(self, f):
+        R, d = self.motion.at(f)
+        self.mx.matrix.setValue(*[float(x) for i in range(3) for x in (R[0, i], R[1, i], R[2, i], 0.0)],
+                                *[float(x) for x in d], 1.0)
+
+    def remove(self):
+        try:
+            self.parent.removeChild(self.root)
+            self.root.unref()
+        except Exception:
+            pass                                           # the view was closed
+
+
 class Panel(object):
     def __init__(self, obj):
         self.obj, self.doc = obj, obj.Document
@@ -49,7 +98,6 @@ class Panel(object):
         self.after_ok = False
         self._again = False
         self._orig_style = None
-        from . import common
         common.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Body Sweep"), self.doc)   # yeni nesne: olusturma adimina devam
         self.keys = common.UndoKeys(lambda: common.click_task_cancel(self.reject))   # panel acikken Ctrl+Z = Cancel
         self.form = w = QtWidgets.QWidget()
@@ -177,6 +225,30 @@ class Panel(object):
         grid.addWidget(self.merge, 6, 0, 1, 3)
         self._tol_state()
         lay.addWidget(g)
+        # aleti yol boyunca gezdir (yalniz goruntu)
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Move the tool along the path"))
+        row = QtWidgets.QHBoxLayout(g)
+        self.ghost = None
+        self.b_play = QtWidgets.QToolButton()
+        self.b_play.setCheckable(True)
+        self.b_play.setIcon(w.style().standardIcon(QtWidgets.QStyle.SP_MediaPlay))
+        self.b_play.setToolTip(translate("PimpMyFreeCAD", "Play / pause"))
+        self.b_play.toggled.connect(self._play)
+        self.slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.slider.setRange(0, 1000)
+        self.slider.setPageStep(50)
+        self.slider.setToolTip(translate("PimpMyFreeCAD", "Shows where the tool is on the path. Only a picture (coarse mesh): nothing is "
+                                         "computed or changed. Back at the start it disappears"))
+        self.slider.valueChanged.connect(self._slide)
+        self.pos_lbl = QtWidgets.QLabel()
+        self.pos_lbl.setMinimumWidth(self.pos_lbl.fontMetrics().boundingRect("00000.0 mm").width())
+        self.pos_lbl.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        for x in (self.b_play, self.slider, self.pos_lbl):
+            row.addWidget(x)
+        lay.addWidget(g)
+        self.play_timer = QtCore.QTimer()
+        self.play_timer.setInterval(40)
+        self.play_timer.timeout.connect(self._play_step)
         # hesap
         row = QtWidgets.QHBoxLayout()
         self.b_run = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Compute"))
@@ -195,6 +267,64 @@ class Panel(object):
         self.timer.timeout.connect(self.poll)
         self.refresh()
         self._schedule_preview()
+
+    # --- the tool along the path ---
+    def _slide(self, v):
+        if v == 0 and not self.b_play.isChecked():
+            self._drop_ghost()
+            return
+        if self.ghost is None:
+            o = self.obj
+            tool, edges = bf.tool_shape(o), bf.path_edges(o)
+            err = tool if isinstance(tool, str) else edges if isinstance(edges, str) else None
+            if err is None:
+                try:
+                    from .bodysweep_motion import ToolMotion
+                    p = bf.params(o)
+                    view = Gui.getDocument(self.doc.Name).ActiveView
+                    self.ghost = Ghost(view, tool, ToolMotion(tool, edges, p["orient"], bf.support_face(o), p["twist_deg"]))
+                except Exception as e:
+                    err = str(e) or e.__class__.__name__
+            if err is not None:
+                self.b_play.setChecked(False)
+                self.pos_lbl.setText("-")
+                self.status.setText(translate("PimpMyFreeCAD", err))
+                return
+        f = v / float(self.slider.maximum())
+        self.ghost.move(f)
+        self.pos_lbl.setText("%.1f mm" % (f * self.ghost.motion.L))
+
+    def _play(self, on):
+        st = QtWidgets.QStyle
+        self.b_play.setIcon(self.form.style().standardIcon(st.SP_MediaPause if on else st.SP_MediaPlay))
+        if on:
+            if self.slider.value() == self.slider.maximum():
+                self.slider.setValue(0)
+            self.play_timer.start()
+        else:
+            self.play_timer.stop()
+
+    def _play_step(self):
+        v = min(self.slider.value() + 8, self.slider.maximum())       # 5 s from end to end
+        self.slider.setValue(v)
+        if v == self.slider.maximum():
+            self.b_play.setChecked(False)
+
+    def _drop_ghost(self):
+        g, self.ghost = self.ghost, None
+        if g is not None:
+            g.remove()
+        self.pos_lbl.setText("")
+
+    def _ghost_changed(self):
+        """Tool, path or motion changed: draw it again at the same place."""
+        if self.ghost is not None:
+            self._drop_ghost()
+            self._slide(self.slider.value())
+
+    def _end_ghost(self):
+        self.play_timer.stop()
+        self._drop_ghost()
 
     # --- durum ---
     def _tol_state(self):
@@ -231,6 +361,8 @@ class Panel(object):
     def set_prop(self, name, val):
         if getattr(self.obj, name) != val:
             setattr(self.obj, name, val)
+            if name in ("Orientation", "Twist"):
+                self._ghost_changed()
         self.refresh()
         self._schedule_preview()
 
@@ -245,6 +377,7 @@ class Panel(object):
         self.obj.Tool = tool
         self._auto_method()
         self.refresh()
+        self._ghost_changed()
         self._schedule_preview()
 
     def _auto_method(self):
@@ -261,6 +394,7 @@ class Panel(object):
         self.obj.Path = path
         self._auto_method()
         self.refresh()
+        self._ghost_changed()
         self._schedule_preview()
 
     def take_support(self):
@@ -269,12 +403,14 @@ class Panel(object):
             if faces:
                 self.obj.SupportFace = (so.Object, [faces[0]])
                 self.refresh()
+                self._ghost_changed()
                 return
         App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep: select a face\n"))
 
     def clear_support(self):
         self.obj.SupportFace = None
         self.refresh()
+        self._ghost_changed()
 
     def _set_targets(self, items):
         self.obj.setPropertyStatus("Targets", "-ReadOnly")
@@ -430,7 +566,6 @@ class Panel(object):
 
     # --- bitis ---
     def getStandardButtons(self):
-        from . import common
         B = QtWidgets.QDialogButtonBox
         return common.btn_flags(B.Ok, B.Cancel)
 
@@ -461,6 +596,7 @@ class Panel(object):
     def finish(self, ok):
         global _panel
         self.finished = True
+        self._end_ghost()
         self.keys.remove()
         if self._orig_style is not None:
             try:
@@ -486,6 +622,7 @@ class Panel(object):
         if self.finished:
             return
         self.finished = True
+        self._end_ghost()
         self.keys.remove()
         self.timer.stop()
         if self.job is not None:
