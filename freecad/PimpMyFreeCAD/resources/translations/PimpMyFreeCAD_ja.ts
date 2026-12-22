@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+34"/>
+        <location filename="../../bodysweep_feature.py" line="+35"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: ツールのソリッドを選択してください</translation>
     </message>
@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+523"/>
+        <location filename="../../bodysweep_gui.py" line="+526"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: スイープに失敗しました (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Body Sweep: ボディからのカットに失敗しました</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-422"/>
+        <location filename="../../bodysweep_gui.py" line="-425"/>
         <source>Edit Body Sweep</source>
         <translation>Body Sweep を編集</translation>
     </message>
@@ -492,12 +492,17 @@
         <translation>パス上のツールの位置を表示します。表示だけ (粗いメッシュ) で、計算や変更は行いません。始点に戻すと消えます</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+54"/>
+        <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
+        <translation>パスに垂直な箇所があります。厳密法ではそこでワールド Z を上向きに保てません。「パスに従う」または Ray-traced を使用してください</translation>
+    </message>
+    <message>
+        <location line="+250"/>
         <source>Preview (press OK to apply)</source>
         <translation>プレビュー (適用するには OK を押します)</translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-356"/>
         <source>Offset</source>
         <translation>オフセット</translation>
     </message>
@@ -562,7 +567,7 @@
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+104"/>
         <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>

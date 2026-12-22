@@ -290,6 +290,9 @@ class Panel(object):
                 self.pos_lbl.setText("-")
                 self.status.setText(translate("PimpMyFreeCAD", err))
                 return
+            if self.ghost.motion.vertical and bf.METHODS[self.method.currentIndex()] == "Exact":
+                self.status.setText(translate("PimpMyFreeCAD", "The path is vertical somewhere: the Exact method cannot keep World Z up "
+                                              "there. Use Follow path or the Ray-traced method"))
         f = v / float(self.slider.maximum())
         self.ghost.move(f)
         self.pos_lbl.setText("%.1f mm" % (f * self.ghost.motion.L))
