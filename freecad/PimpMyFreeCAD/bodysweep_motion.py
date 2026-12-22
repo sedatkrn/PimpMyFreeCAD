@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 # Pimp My FreeCAD - Body Sweep: the tool's position along the path, for the slider in the panel.
 # Copyright (c) 2026 Sedat Kuran - MIT License
-"""Only a picture of the motion: nothing is swept. The tool is meshed once, coarsely; moving it is one matrix per step.
+"""Only a picture of the motion: nothing is swept. The tool is meshed once; moving it is one matrix per step.
 Same frames as the methods (Follow path / World Z / support face, twist spread evenly over the length)."""
 import numpy as np
 
 import FreeCAD as App
 
+ANGLE = 0.05                                               # rad, facets of the tool's picture
 POINTS = 1500                                              # path samples, whatever the length
 
 
@@ -46,13 +47,16 @@ class ToolMotion(object):
 
 
 def tool_mesh(tool):
-    """Coarse picture of the tool: points, triangles, edge polylines."""
-    defl = max(tool.BoundBox.DiagonalLength / 150.0, 1e-3)
-    v, t = tool.tessellate(defl)
+    """Picture of the tool: points, triangles, edge polylines. Round parts get about 125 pieces a turn (the angle decides
+    there, tessellate() alone stays at 63)."""
+    import MeshPart
+    defl = max(tool.BoundBox.DiagonalLength / 1000.0, 1e-4)
+    pts, tris = MeshPart.meshFromShape(Shape=tool.copy(True, False), LinearDeflection=defl, AngularDeflection=ANGLE,
+                                       Relative=False).Topology
     lines = []
     for e in tool.Edges:
         try:
-            lines.append([tuple(p) for p in e.discretize(Deflection=defl)])
+            lines.append([tuple(p) for p in e.discretize(Angular=ANGLE, Curvature=defl, Minimum=2)])
         except Exception:
             pass                                           # a degenerated edge (cone tip) has no line
-    return [tuple(p) for p in v], t, lines
+    return [tuple(p) for p in pts], tris, lines

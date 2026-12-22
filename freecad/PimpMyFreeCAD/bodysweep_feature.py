@@ -28,7 +28,8 @@ ICONS = ICONPATH
 
 
 # --- girdiler (dunya koordinatinda) ---
-def tool_shape(obj):
+def tool_shape(obj, offset=True):
+    """The tool solid or error text; offset=False: the tool itself, without the clearance."""
     o = obj.Tool
     if o is None:
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: select the tool solid")
@@ -42,7 +43,7 @@ def tool_shape(obj):
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the tool must be one solid")
     sol = sh.Solids[0]
     off = float(getattr(obj, "Offset", 0.0))
-    if getattr(obj, "Method", "Exact") == "Analytic":
+    if not offset or getattr(obj, "Method", "Exact") == "Analytic":
         off = 0.0                        # Analytic: the sweep is offset afterwards (sweep(offset tool) = offset(sweep))
     if abs(off) > 1e-9:
         # bosluk: aletin ofseti supurulur. Supurmenin ofseti, ofsetin supurmesidir (alet her yonde off kadar buyur):
