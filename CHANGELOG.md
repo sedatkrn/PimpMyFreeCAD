@@ -10,6 +10,8 @@
 - The method is now called **Analytic** (was *Analytic (2D paths only)*) and is also selected by itself on 3D paths when the
   tool fits. Saved documents are not affected. Planar paths still use the arc method first; the new one is tried when that
   does not apply.
+- **Body Sweep panel: move the tool along the path.** A slider and a play button show the tool on the path, with every
+  method, orientation and twist. Only a coarse mesh is drawn, outside the document.
 - New test `tests/fc_bodysweep_analytic3d.py`.
 
 ## 0.6.0 (2026-12-20)

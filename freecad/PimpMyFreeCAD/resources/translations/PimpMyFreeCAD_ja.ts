@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+387"/>
+        <location filename="../../bodysweep_gui.py" line="+523"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: スイープに失敗しました (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Body Sweep: ボディからのカットに失敗しました</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-334"/>
+        <location filename="../../bodysweep_gui.py" line="-422"/>
         <source>Edit Body Sweep</source>
         <translation>Body Sweep を編集</translation>
     </message>
@@ -477,12 +477,27 @@
         <translation>厳密</translation>
     </message>
     <message>
-        <location line="+277"/>
+        <location line="+53"/>
+        <source>Move the tool along the path</source>
+        <translation>ツールをパスに沿って動かす</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Play / pause</source>
+        <translation>再生 / 一時停止</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Shows where the tool is on the path. Only a picture (coarse mesh): nothing is computed or changed. Back at the start it disappears</source>
+        <translation>パス上のツールの位置を表示します。表示だけ (粗いメッシュ) で、計算や変更は行いません。始点に戻すと消えます</translation>
+    </message>
+    <message>
+        <location line="+301"/>
         <source>Preview (press OK to apply)</source>
         <translation>プレビュー (適用するには OK を押します)</translation>
     </message>
     <message>
-        <location line="-265"/>
+        <location line="-353"/>
         <source>Offset</source>
         <translation>オフセット</translation>
     </message>
@@ -537,7 +552,7 @@
         <translation>解析法: 各滑らかな壁の細い円弧ストリップが1つの B スプライン面になります (許容差の範囲内)。面数が減り、体積は変わりません</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+33"/>
         <source>Compute</source>
         <translation>計算</translation>
     </message>
@@ -547,40 +562,40 @@
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+43"/>
-        <location line="+117"/>
+        <location line="+101"/>
+        <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>
         <translation>最新</translation>
     </message>
     <message>
-        <location line="-182"/>
+        <location line="-188"/>
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>計算 (または OK) を押してスイープを作成します</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep: ツールのソリッドを選択してください
 </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)
 </translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep: 面を選択してください
 </translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+77"/>
         <source>Starting...</source>
         <translation>開始中...</translation>
     </message>

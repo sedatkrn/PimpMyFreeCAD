@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+387"/>
+        <location filename="../../bodysweep_gui.py" line="+523"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Gövde Süpürme: süpürme başarısız (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Gövde Süpürme: Body&apos;den kesme başarısız</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-334"/>
+        <location filename="../../bodysweep_gui.py" line="-422"/>
         <source>Edit Body Sweep</source>
         <translation>Gövde Süpürmeyi düzenle</translation>
     </message>
@@ -477,12 +477,27 @@
         <translation>Kesin</translation>
     </message>
     <message>
-        <location line="+277"/>
+        <location line="+53"/>
+        <source>Move the tool along the path</source>
+        <translation>Aleti yol boyunca gezdir</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Play / pause</source>
+        <translation>Oynat / duraklat</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Shows where the tool is on the path. Only a picture (coarse mesh): nothing is computed or changed. Back at the start it disappears</source>
+        <translation>Aletin yolun neresinde olduğunu gösterir. Yalnızca görüntüdür (kaba ağ): hiçbir şey hesaplanmaz ya da değişmez. Başa dönünce kaybolur</translation>
+    </message>
+    <message>
+        <location line="+301"/>
         <source>Preview (press OK to apply)</source>
         <translation>Önizleme (uygulamak için Tamam)</translation>
     </message>
     <message>
-        <location line="-265"/>
+        <location line="-353"/>
         <source>Offset</source>
         <translation>Boşluk</translation>
     </message>
@@ -537,7 +552,7 @@
         <translation>Analitik yöntem: her düzgün duvarın dar yay şeritleri tek B-spline yüzey olur (Tolerans içinde): daha az yüz, aynı hacim</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+33"/>
         <source>Compute</source>
         <translation>Hesapla</translation>
     </message>
@@ -547,40 +562,40 @@
         <translation>Durdur</translation>
     </message>
     <message>
-        <location line="+43"/>
-        <location line="+117"/>
+        <location line="+101"/>
+        <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>
         <translation>Güncel</translation>
     </message>
     <message>
-        <location line="-182"/>
+        <location line="-188"/>
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>Süpürmeyi kurmak için Hesapla&apos;ya (ya da OK&apos;e) basın</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Gövde Süpürme: alet katısını seçin
 </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)
 </translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
         <source>Body Sweep: select a face
 </source>
         <translation>Gövde Süpürme: bir yüz seçin
 </translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+77"/>
         <source>Starting...</source>
         <translation>Başlıyor...</translation>
     </message>
