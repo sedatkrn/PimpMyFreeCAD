@@ -173,8 +173,7 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
   responsive and *Stop* ends it.
 - **Analytic:** computes the swept surfaces directly; seconds instead of minutes. It is selected by itself when the path and
   the tool fit, and otherwise says why it does not apply (it does not fall back). Needs *Follow path*, no twist and no
-  support face. Because it is this fast, the panel keeps a see-through preview up to date while you change the inputs;
-  press OK to apply it.
+  support face.
   - *2D (planar) paths:* the path is cut into circular arcs and each one is swept exactly by revolving the tool's faces.
     For tools with flat or Z-axis round faces.
   - *3D paths:* every wall is one continuous surface from start to end, calculated from the envelope formulas. For prisms
@@ -184,6 +183,8 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
     and Offset with Round corners (Sharp works). Convex corners of the walls carry a 0.01 mm chamfer.
 - **Move the tool along the path:** a slider and a play button show the tool travelling along the path, with its real
   orientation and twist, also inside the block. It is only a picture made from a coarse mesh; nothing is computed or changed.
+- **Preview:** with *Analytic* and *Exact* the swept solid appears see-through by itself and follows every change of the
+  inputs; *Stop* ends a long calculation. Press OK to make it the result and cut the bodies. *Ray-traced* waits for *Compute*.
 - **Offset:** clearance. The swept volume grows by this much on every side, so a channel can be wider than the part that runs
   through it (Round or Sharp corners; negative shrinks).
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes

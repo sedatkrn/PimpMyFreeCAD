@@ -218,7 +218,12 @@ def inputs(obj):
     sup = support_face(obj)
     p = params(obj)
     h = _input_hash()
-    for s in [tool] + edges + ([sup] if sup is not None else []):
+    key_tool = tool
+    if p["method"] != "analytic" and abs(float(getattr(obj, "Offset", 0.0))) > 1e-9:
+        # the offset solid is not built the same to the last digit every time: the tool itself and the numbers are the key
+        key_tool = tool_shape(obj, offset=False)
+        h.update(repr((float(obj.Offset), obj.OffsetJoin)).encode())
+    for s in [key_tool] + edges + ([sup] if sup is not None else []):
         h.update(_geo_key(s).encode())
     h.update(repr(sorted(p.items())).encode())
     return tool, edges, sup, p, h.hexdigest()
