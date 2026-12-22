@@ -275,7 +275,7 @@ class Panel(object):
             return
         if self.ghost is None:
             o = self.obj
-            tool, edges = bf.tool_shape(o), bf.path_edges(o)
+            tool, edges = bf.tool_shape(o, offset=False), bf.path_edges(o)     # the tool itself: the clearance shows
             err = tool if isinstance(tool, str) else edges if isinstance(edges, str) else None
             if err is None:
                 try:
