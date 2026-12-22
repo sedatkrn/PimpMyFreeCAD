@@ -12,8 +12,8 @@ POINTS = 1500                                              # path samples, whate
 
 
 def _z_ups(pts):
-    """World Z up. Where the path is vertical that says nothing: the last direction is kept, as the ray-traced method does
-    (the Exact method refuses such a path)."""
+    """World Z up. Where the path is vertical that says nothing: the last direction is kept, as the ray-traced method does.
+    Returns the directions and whether the Exact method refuses these points (same limit as in bodysweep.run)."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     tg = np.gradient(pts, s, axis=0)
     tg /= np.linalg.norm(tg, axis=1, keepdims=True)
@@ -37,13 +37,14 @@ class ToolMotion(object):
         c = np.array([c.x, c.y, c.z])
         pts, _ = bs.guide_points(edges, c, step=sum(e.Length for e in edges) / float(POINTS))
         pts = pts[np.r_[True, np.linalg.norm(np.diff(pts, axis=0), axis=1) > 1e-9]]
-        self.vertical = False                              # World Z on a path that is vertical somewhere
+        self.vertical = False                              # World Z, and the Exact method would refuse the path
         if support is not None:
             ups = bs.surface_ups(support, pts)
         elif orient == "path":
             ups = None
         else:
-            ups, self.vertical = _z_ups(pts)
+            ups = _z_ups(pts)[0]
+            self.vertical = _z_ups(bs.guide_points(edges, c)[0])[1]       # judged on the points the Exact method uses
         self.s, self.T, ups = frames_for(pts, "path", ups)
         self.P, self.L = pts, float(self.s[-1])
         if twist_deg:
