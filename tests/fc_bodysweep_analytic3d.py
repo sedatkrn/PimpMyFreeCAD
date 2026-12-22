@@ -1,0 +1,115 @@
+"""Test of the Body Sweep Analytic method on 3D paths (bodysweep_analytic3d). Run with FreeCAD's command line:
+    freecadcmd tests/fc_bodysweep_analytic3d.py
+(the add-on must be installed in FreeCAD's user Mod folder). Needs numpy only. Prints OK or raises.
+
+Every result must be one valid closed solid that passes the strict BOP check, and random points must be inside or outside
+exactly as they are for the tool moved along the path in small steps."""
+import importlib
+import math
+import os
+import time
+
+import numpy as np
+import Part
+from FreeCAD import Vector as V
+
+PKG = os.environ.get("PMF_PACKAGE", "freecad.PimpMyFreeCAD")
+bf = importlib.import_module(PKG + ".bodysweep_feature")
+a3 = importlib.import_module(PKG + ".bodysweep_analytic3d")
+P = dict(method="analytic", orient="path", twist_deg=0.0, sec_tol=0.02, fit_tol=0.02, offset=0.0)
+
+# a smooth 3D path whose curvature turns from one side to the other
+curve = Part.BSplineCurve()
+curve.interpolate([V(0, 0, 0), V(45, 6, -4), V(85, 34, 4), V(112, 78, 22)])
+edge = curve.toShape()
+o, t = edge.valueAt(edge.FirstParameter), edge.tangentAt(edge.FirstParameter)
+side = t.cross(V(0, 0, 1)).normalize()
+up = side.cross(t)
+
+
+def prism(pts, xa, xb):
+    """Profile (side, up) from xa to xb along the path start."""
+    q = [o + t * xa + side * a + up * b for a, b in pts]
+    return Part.Face(Part.makePolygon(q + [q[0]])).extrude(t * (xb - xa))
+
+
+def solid_points(tool, edges, m=70, steps=700, seed=1):
+    c = tool.CenterOfMass
+    path = a3.Path(edges, np.array([c.x, c.y, c.z]))
+    rng = np.random.default_rng(seed)
+    p0, F0 = path.frame(0.0)
+    bb = [((np.array(tuple(v.Point)) - p0) @ F0) for v in tool.Vertexes]
+    r = 1.15 * max(np.linalg.norm(q[1:]) for q in bb)
+    X = []
+    for s in rng.uniform(min(q[0] for q in bb), path.L, m):
+        p, F = path.frame(s)
+        X.append(p + F[:, 1:] @ rng.uniform(-r, r, 2))
+    X = np.array(X)
+    ins = np.zeros(m, bool)
+    box = tool.BoundBox
+    box.enlarge(1e-6)
+    for s in np.linspace(0, path.L, steps):
+        p, F = path.frame(s)
+        Y = (X - p) @ F @ F0.T + p0
+        for i in np.nonzero(~ins)[0]:
+            q = V(*map(float, Y[i]))
+            if box.isInside(q) and tool.isInside(q, 1e-7, True):
+                ins[i] = True
+    return X, ins
+
+
+def good(name, tool, edges=None, points=True, faces=None, **kw):
+    edges = edges or [edge]
+    t0 = time.time()
+    r = bf.compute(tool, edges, None, dict(P, **kw))
+    dt = time.time() - t0
+    assert not isinstance(r, str), (name, r)
+    assert r.isValid() and len(r.Solids) == 1 and r.Shells[0].isClosed(), name
+    r.check(True)
+    if faces:
+        assert len(r.Faces) == faces, (name, len(r.Faces))
+    bad = 0
+    if points:
+        for x, i in zip(*solid_points(tool, edges)):
+            q = V(*map(float, x))
+            if r.isInside(q, 1e-6, True) != bool(i) and min(f.distToShape(Part.Vertex(q))[0] for f in r.Faces) > 0.02:
+                bad += 1
+    assert bad == 0, (name, "points", bad)
+    print("%-34s %5.1f s  %2d faces  V %.1f" % (name, dt, len(r.Faces), r.Volume))
+    return r
+
+
+def refused(name, tool, edges=None, **kw):
+    r = bf.compute(tool, edges or [edge], None, dict(P, **kw))
+    assert isinstance(r, str), (name, "should not work")
+    print("%-34s refused: %s" % (name, r))
+
+
+BOX = [(-5, -4), (5, -4), (5, 4), (-5, 4)]
+box = prism(BOX, -10, 0)
+b0 = good("box", box)
+good("box over the path start", prism(BOX, -8, 9))
+good("L", prism([(-5, -6), (5, -6), (5, -2), (-1, -2), (-1, 6), (-5, 6)], -10, 0))
+good("T", prism([(-6, 2), (-2, 2), (-2, -6), (2, -6), (2, 2), (6, 2), (6, 6), (-6, 6)], -10, 0))
+good("hammer", prism([(-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5)], -16, -6).fuse(
+    prism([(-6, -4), (6, -4), (6, 4), (-6, 4)], -6, 0)).removeSplitter().Solids[0])
+good("rod along the path", Part.makeCylinder(4, 12, o - t * 12, t))
+good("cylinder across", Part.makeCylinder(5, 16, o - t * 5 - up * 8, up))
+cone = Part.makeCone(6, 2.5, 8, o - t * 6 - up * 8, up)
+good("hourglass", cone.fuse(Part.makeCone(2.5, 6, 8, o - t * 6, up)).Solids[0])
+good("screw head", Part.makeCylinder(8, 5, o - t * 8 - up * 8, up).fuse(
+    [Part.makeCone(8, 4.5, 3, o - t * 8 - up * 3, up), Part.makeCylinder(4.5, 10, o - t * 8, up)]).Solids[0])
+r = good("box with offset (sharp)", box, points=False, offset=0.5, join="Sharp")
+assert r.Volume > b0.Volume * 1.2
+
+refused("box, round offset", box, offset=0.5, join="Round")
+refused("cylinder over the path start", Part.makeCylinder(5, 16, o - up * 8, up))
+refused("tube", Part.makeCylinder(5, 12, o - t * 12, t).cut(Part.makeCylinder(3, 12, o - t * 12, t)).Solids[0])
+tilted = box.copy()
+tilted.rotate(o, up, 25)
+refused("tilted box", tilted)
+refused("twist", box, twist_deg=90.0)
+h = Part.makeHelix(6, 30, 12).Edges[0]
+a, d = h.valueAt(h.FirstParameter), h.tangentAt(h.FirstParameter)
+refused("helix over itself", Part.makeCylinder(5, 8, a - d * 8, d), [h])
+print("OK")

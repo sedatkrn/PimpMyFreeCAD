@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+33"/>
+        <location filename="../../bodysweep_feature.py" line="+34"/>
         <source>Body Sweep: select the tool solid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -37,7 +37,7 @@
     <message>
         <location line="+3"/>
         <location line="+2"/>
-        <location line="+359"/>
+        <location line="+365"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -68,16 +68,19 @@
     </message>
     <message>
         <location line="+96"/>
+        <location filename="../../bodysweep_feature.py" line="+294"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
+        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep (Analytic): set the orientation to &apos;Follow path&apos; (the tool turns with the path)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
+        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
         <translation type="unfinished"></translation>
     </message>
@@ -99,7 +102,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="+6"/>
+        <location filename="../../bodysweep_feature.py" line="-292"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -134,12 +137,53 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <location filename="../../bodysweep_analytic3d.py" line="+31"/>
+        <source>Body Sweep (Analytic): on this path the tool must be a prism along the path or a turned solid (cylinders, cones); use another method</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): on a 3D path a turned tool must lie behind the start of the path; use another method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body Sweep (Analytic): the path bends too tightly for this tool or runs over itself; use another method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body Sweep (Analytic): 3D paths must be smooth and open; use another method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Body Sweep (Analytic): the path turns the other way too close to its end for this tool; use another method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="+3"/>
+        <source>Body Sweep (Analytic): the result is not closed; try another method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+704"/>
+        <source>Analytic sweep: envelope at %d of %d mm...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Analytic sweep: building the solid...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Analytic (3D): %d faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_arcs.py" line="+2"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -175,19 +219,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+213"/>
+        <location line="+247"/>
+        <location line="+17"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-196"/>
-        <location line="+174"/>
+        <location filename="../../bodysweep_feature.py" line="-247"/>
+        <location line="+189"/>
         <source>Body Sweep: the path could not be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-172"/>
+        <location filename="../../bodysweep_feature.py" line="-187"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -197,7 +242,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+159"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation type="unfinished"></translation>
     </message>
@@ -212,12 +257,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+43"/>
+        <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+40"/>
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD&apos;s Python</source>
         <translation type="unfinished"></translation>
     </message>
@@ -426,17 +476,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+0"/>
-        <source>Analytic (2D paths only)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+275"/>
+        <location line="+277"/>
         <source>Preview (press OK to apply)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -446,7 +486,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-12"/>
+        <source>Analytic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms along the path, also stepped, and turned tools behind the path start. Needs Follow path and no twist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Clearance: the swept volume grows by this much on every side (e.g. a channel wider than the part that runs through it); negative shrinks it</source>
         <translation type="unfinished"></translation>
     </message>
@@ -631,12 +681,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+101"/>
         <source>Show shapes in this look; display only, the document does not change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+65"/>
         <source>STEP check: select a shape first.
 </source>
         <translation type="unfinished"></translation>
@@ -1486,7 +1536,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../matcap.py" line="+465"/>
+        <location filename="../../matcap.py" line="+461"/>
         <source>Draft analysis</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1862,7 +1912,7 @@
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-295"/>
+        <location filename="../../commands.py" line="-299"/>
         <source>Body Sweep</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1875,7 +1925,7 @@
 <context>
     <name>PimpMyFreeCAD_CoreToolbars</name>
     <message>
-        <location line="+248"/>
+        <location line="+252"/>
         <source>Show the tools in the PartDesign and Part toolbars</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1888,7 +1938,7 @@
 <context>
     <name>PimpMyFreeCAD_Dome</name>
     <message>
-        <location line="-220"/>
+        <location line="-224"/>
         <source>Dome</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1940,7 +1990,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+233"/>
+        <location line="+237"/>
         <source>Matcap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1966,7 +2016,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_black</name>
     <message>
-        <location line="-55"/>
+        <location line="-59"/>
         <source>Black plastic</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2069,7 +2119,7 @@
 <context>
     <name>PimpMyFreeCAD_Relink</name>
     <message>
-        <location line="+110"/>
+        <location line="+114"/>
         <source>Relink objects to Pimp My FreeCAD...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2095,7 +2145,7 @@
 <context>
     <name>Workbench</name>
     <message>
-        <location filename="../../init_gui.py" line="+21"/>
+        <location filename="../../init_gui.py" line="+20"/>
         <location line="+8"/>
         <location line="+1"/>
         <source>Pimp My FreeCAD</source>

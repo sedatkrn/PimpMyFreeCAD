@@ -94,11 +94,11 @@ assert abs(xs(s_merge) - xs(s_plain)) < 0.05, (xs(s_merge), xs(s_plain))
 assert len(s_merge.Faces) < len(s_plain.Faces) / 3 and s_merge.isValid()
 print("merge walls: %d -> %d faces (%.1fs) %s" % (len(s_plain.Faces), len(s_merge.Faces), dt, bf.LAST_NOTES[-1:]))
 
-# 5. a 3D path is refused (2D paths only)
+# 5. a 3D path goes to the 3D method (fc_bodysweep_analytic3d.py), which refuses this box standing across the path
 helix = Part.makeHelix(20, 40, 15)
 sol5, _ = run(box, helix.Edges)
-assert isinstance(sol5, str) and ("2D" in sol5 or "planar" in sol5), sol5
-print("3D path refused:", sol5)
+assert isinstance(sol5, str) and "prism along the path" in sol5, sol5
+print("box across a 3D path refused:", sol5)
 
 # 6. unsupported settings are refused with a clear message
 for kw in (dict(orient="z"), dict(twist_deg=30.0), dict(offset=-1.0)):
