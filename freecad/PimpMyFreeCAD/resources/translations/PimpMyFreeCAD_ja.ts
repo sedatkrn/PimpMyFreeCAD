@@ -4,1875 +4,1925 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+33" />
+        <location filename="../../bodysweep_feature.py" line="+34"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: ツールのソリッドを選択してください</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="+163" />
+        <location filename="../../bodysweep_arcs.py" line="+163"/>
         <source>Body Sweep (Analytic): the path doubles back on itself at a corner</source>
         <translation>Body Sweep (解析): パスが角で自身に折り返しています</translation>
     </message>
     <message>
-        <location line="+498" />
-        <location line="+17" />
+        <location line="+498"/>
+        <location line="+17"/>
         <source>Body Sweep (Analytic): an arc of the path is tighter than the round tool section</source>
         <translation>Body Sweep (解析): パスの円弧がツールの丸い断面より急です</translation>
     </message>
     <message>
-        <location line="+45" />
+        <location line="+45"/>
         <source>Body Sweep (Analytic): this tool needs the slice method, which handles at most %d arcs / lines; use another method</source>
         <translation>Body Sweep (解析): このツールにはスライス法が必要ですが、扱えるのは最大 %d 本の円弧 / 直線です。別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+11"/>
         <source>Analytic sweep: slicing the tool (%d of %d)...</source>
         <translation>解析スイープ: ツールをスライス中 (%d / %d)...</translation>
     </message>
     <message>
-        <location line="+38" />
+        <location line="+38"/>
         <source>Body Sweep (Analytic): the slice union failed (the result lost volume); use another method</source>
         <translation>Body Sweep (解析): スライスの合体に失敗しました (結果の体積が減りました)。別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location line="+2" />
-        <location line="+359" />
+        <location line="+3"/>
+        <location line="+2"/>
+        <location line="+365"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation>Body Sweep (解析): スイープに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="-288" />
+        <location line="-288"/>
         <source>Analytic sweep... %d s</source>
         <translation>解析スイープ... %d 秒</translation>
     </message>
     <message>
-        <location line="+29" />
+        <location line="+29"/>
         <source>Body Sweep (Analytic): this method works only with 2D (planar) paths; this path is 3D. Use the Ray-traced or the Exact method</source>
         <translation>Body Sweep (解析): この方法は 2D (平面) のパスにのみ対応します。このパスは 3D です。Ray-traced または厳密法を使ってください</translation>
     </message>
     <message>
-        <location line="+70" />
+        <location line="+70"/>
         <source>Body Sweep (Analytic): the tool has a hole or cavity in its section; not supported</source>
         <translation>Body Sweep (解析): ツールの断面に穴または空洞があります。対応していません</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+11"/>
         <source>Body Sweep (Analytic): a conical tool must be centred on the path start</source>
         <translation>Body Sweep (解析): 円錐形のツールはパスの始点に中心を合わせる必要があります</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Body Sweep (Analytic): the tool section has curved edges (only straight edges and whole circles are supported)</source>
         <translation>Body Sweep (解析): ツールの断面に曲線エッジがあります (直線エッジと完全な円のみ対応)</translation>
     </message>
     <message>
-        <location line="+96" />
+        <location line="+96"/>
+        <location filename="../../bodysweep_feature.py" line="+294"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (解析): サポート面には対応していません。外すか、別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)</source>
+        <location line="+2"/>
+        <location filename="../../bodysweep_feature.py" line="+2"/>
+        <source>Body Sweep (Analytic): set the orientation to &apos;Follow path&apos; (the tool turns with the path)</source>
         <translation>Body Sweep (解析): 向きを「パスに従う」にしてください (ツールがパスと一緒に回転します)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
+        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
         <translation>Body Sweep (解析): ツイストには対応していません。0 にするか、別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Body Sweep (Analytic): offset is not supported; set it to 0 or use another method</source>
         <translation>Body Sweep (解析): オフセットには対応していません。0 にするか、別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+16" />
-        <location line="+20" />
+        <location line="+16"/>
+        <location line="+20"/>
         <source>Analytic sweep: fitting arcs...</source>
         <translation>解析スイープ: 円弧を当てはめ中...</translation>
     </message>
     <message>
-        <location line="-5" />
+        <location line="-5"/>
         <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
         <translation>解析: スライス法 (円弧あたり %d 断面)、体積は未確認</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../bodysweep_feature.py" line="+6" />
+        <location line="+3"/>
+        <location filename="../../bodysweep_feature.py" line="-292"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: ツールにソリッドがありません</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Analytic: %d arcs, %d layers</source>
         <translation>解析: 円弧 %d 本、層 %d 枚</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>, tool with curved faces approximated by thin layers (%d per curved span)</source>
         <translation>, 曲面のあるツールを薄い層で近似しました (曲面区間あたり %d 層)</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+14"/>
         <source>Analytic sweep: layer %d of %d...</source>
         <translation>解析スイープ: 層 %d / %d...</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Analytic sweep: joining the layers...</source>
         <translation>解析スイープ: 層を結合中...</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Body Sweep (Analytic): the result is not one valid solid; try another method</source>
         <translation>Body Sweep (解析): 結果が1つの有効なソリッドになりません。別の方法を試してください</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Body Sweep (Analytic): the result is smaller than the tool; try another method</source>
         <translation>Body Sweep (解析): 結果がツールより小さくなっています。別の方法を試してください</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location filename="../../bodysweep_analytic3d.py" line="+31"/>
+        <source>Body Sweep (Analytic): on this path the tool must be a prism along the path or a turned solid (cylinders, cones); use another method</source>
+        <translation>Body Sweep (解析): このパスでは、ツールはパスに沿った角柱または回転体 (円柱、円錐) である必要があります。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body Sweep (Analytic): on a 3D path a turned tool must lie behind the start of the path; use another method</source>
+        <translation>Body Sweep (解析): 3D パスでは、回転体のツールはパスの始点より後ろにある必要があります。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body Sweep (Analytic): the path bends too tightly for this tool or runs over itself; use another method</source>
+        <translation>Body Sweep (解析): パスの曲がりがこのツールにはきつすぎるか、パスが自身と重なっています。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body Sweep (Analytic): 3D paths must be smooth and open; use another method</source>
+        <translation>Body Sweep (解析): 3D パスは滑らかで開いている必要があります。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Body Sweep (Analytic): the path turns the other way too close to its end for this tool; use another method</source>
+        <translation>Body Sweep (解析): このツールに対して、パスが端に近すぎる位置で逆方向に曲がっています。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Body Sweep (解析): 結果が閉じていません。別の方法を試してください</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+704"/>
+        <source>Analytic sweep: envelope at %d of %d mm...</source>
+        <translation>解析スイープ: 包絡面 %d / %d mm...</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Analytic sweep: building the solid...</source>
+        <translation>解析スイープ: ソリッドを作成中...</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Analytic (3D): %d faces</source>
+        <translation>解析 (3D): %d 面</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_arcs.py" line="+2"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation>解析スイープ: 体積を確認中...</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
         <translation>Body Sweep (解析): 体積の確認に失敗しました (%.1f %% のずれ)。別の方法を試してください</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>, volume check %+.2f %%</source>
         <translation>, 体積確認 %+.2f %%</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Analytic sweep: merging the wall strips...</source>
         <translation>解析スイープ: 壁のストリップを統合中...</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>, wall merge skipped</source>
         <translation>, 壁の統合をスキップしました</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>, walls merged (%d -&gt; %d faces)</source>
         <translation>, 壁を統合しました (%d -&gt; %d 面)</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+2" />
+        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep: the tool must be one solid</source>
         <translation>Body Sweep: ツールは1つのソリッドである必要があります</translation>
     </message>
     <message>
-        <location line="+16" />
-        <location line="+213" />
+        <location line="+16"/>
+        <location line="+247"/>
+        <location line="+17"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: ツールを %.3f mm オフセットできませんでした</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="-95" />
-        <location filename="../../bodysweep_feature.py" line="-196" />
-        <location line="+174" />
+        <location filename="../../bodysweep_arcs.py" line="-95"/>
+        <location filename="../../bodysweep_feature.py" line="-247"/>
+        <location line="+189"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: パスを読み取れませんでした</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-172" />
+        <location filename="../../bodysweep_feature.py" line="-187"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Body Sweep: the path edges must form one chain</source>
         <translation>Body Sweep: パスのエッジは1本のチェーンになっている必要があります</translation>
     </message>
     <message>
-        <location line="+145" />
+        <location line="+159"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced に失敗したため、厳密法で作成しました</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Ray-traced failed, using the Exact method...</source>
         <translation>Ray-traced に失敗しました。厳密法を使用します...</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Body Sweep: スイープでソリッドができませんでした</translation>
     </message>
     <message>
-        <location line="+22" />
+        <location line="+23"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (解析): 負のオフセットには対応していません。正のオフセットか別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+38" />
-        <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD's Python</source>
+        <location line="+43"/>
+        <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
+        <translation>Body Sweep (解析): 3D パスではオフセットはシャープな角でのみ機能します</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD&apos;s Python</source>
         <translation>Body Sweep (試験的): FreeCAD の Python の隣に freecadcmd が見つかりません</translation>
     </message>
     <message>
-        <location line="+19" />
-        <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool's limits</source>
+        <location line="+19"/>
+        <source>Body Sweep (experimental): time limit exceeded; the shape is outside the tool&apos;s limits</source>
         <translation>Body Sweep (試験的): 制限時間を超えました。この形状はツールの限界を超えています</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Ray-traced sweep (experimental)... %d s</source>
         <translation>Ray-traced スイープ (試験的)... %d 秒</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Body Sweep (experimental): the calculation stopped without a result</source>
         <translation>Body Sweep (試験的): 計算が結果なしで停止しました</translation>
     </message>
     <message>
-        <location line="+4" />
-        <source>Body Sweep (experimental): this shape is outside the tool's limits, the operation could not be completed</source>
+        <location line="+4"/>
+        <source>Body Sweep (experimental): this shape is outside the tool&apos;s limits, the operation could not be completed</source>
         <translation>Body Sweep (試験的): この形状はツールの限界を超えているため、操作を完了できませんでした</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Body Sweep (experimental): failed</source>
         <translation>Body Sweep (試験的): 失敗しました</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Ray-traced: shadow caps</source>
         <translation>Ray-traced: シャドウキャップ</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ray-traced: fused ends (slower)</source>
         <translation>Ray-traced: 融合した端 (低速)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ray-traced: coarse fused ends</source>
         <translation>Ray-traced: 粗い融合した端</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ray-traced: closed path, no caps</source>
         <translation>Ray-traced: 閉じたパス、キャップなし</translation>
     </message>
     <message>
-        <location line="+52" />
+        <location line="+52"/>
         <source>Body Sweep: the inputs changed, computing the sweep (this can take minutes)...
 </source>
         <translation>Body Sweep: 入力が変更されたため、スイープを計算しています (数分かかることがあります)...
 </translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../bodysweep_gui.py" line="+387" />
+        <location line="+3"/>
+        <location filename="../../bodysweep_gui.py" line="+387"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: スイープに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+80" />
+        <location line="+80"/>
         <source>Body Sweep: the Body has no solid to cut</source>
         <translation>Body Sweep: ボディにカットするソリッドがありません</translation>
     </message>
     <message>
-        <location line="+25" />
+        <location line="+25"/>
         <source>Body Sweep: the cut from the Body failed</source>
         <translation>Body Sweep: ボディからのカットに失敗しました</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-334" />
+        <location filename="../../bodysweep_gui.py" line="-334"/>
         <source>Edit Body Sweep</source>
         <translation>Body Sweep を編集</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../commands.py" line="+300" />
+        <location line="+3"/>
+        <location filename="../../commands.py" line="+300"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Experimental tool</source>
         <translation>試験的なツール</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Tool and path</source>
         <translation>ツールとパス</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Tool</source>
         <translation>ツール</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>The solid that moves along the path (any Body / Part)</source>
         <translation>パスに沿って移動するソリッド (任意のボディ / Part)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Path</source>
         <translation>パス</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Edges, a wire or a sketch; one chain</source>
         <translation>エッジ、ワイヤー、またはスケッチ。1本のチェーン</translation>
     </message>
     <message>
-        <location line="+4" />
-        <location line="+37" />
+        <location line="+4"/>
+        <location line="+37"/>
         <source>From selection</source>
         <translation>選択から</translation>
     </message>
     <message>
-        <location line="-31" />
+        <location line="-31"/>
         <source>Bodies to cut</source>
         <translation>カットするボディ</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../magicloft_gui.py" line="+941" />
-        <location line="+51" />
+        <location line="+5"/>
+        <location filename="../../magicloft_gui.py" line="+941"/>
+        <location line="+51"/>
         <source>Add selection</source>
         <translation>選択を追加</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign Bodies get a Body Sweep Cut step, other solids a Part Cut</source>
         <translation>PartDesign のボディには Body Sweep Cut ステップ、その他のソリッドには Part のカットが追加されます</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../magicloft_gui.py" line="-51" />
-        <location line="+54" />
+        <location line="+3"/>
+        <location filename="../../magicloft_gui.py" line="-51"/>
+        <location line="+54"/>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Motion</source>
         <translation>動き</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Orientation</source>
         <translation>向き</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Follow path</source>
         <translation>パスに従う</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>World Z up</source>
         <translation>ワールド Z 上向き</translation>
     </message>
     <message>
-        <location line="+2" />
-        <source>Follow path: the tool turns with the path without twisting (rotation-minimizing frame), also on vertical and 3D paths. World Z up: the tool's top stays toward Z</source>
+        <location line="+2"/>
+        <source>Follow path: the tool turns with the path without twisting (rotation-minimizing frame), also on vertical and 3D paths. World Z up: the tool&apos;s top stays toward Z</source>
         <translation>パスに従う: ツールはねじれずにパスと一緒に回転します (回転最小化フレーム)。垂直なパスや 3D パスでも有効です。ワールド Z 上向き: ツールの上面が常に Z 方向を向きます</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Support face</source>
         <translation>サポート面</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Optional: the tool stays normal to this face (overrides Orientation)</source>
         <translation>オプション: ツールをこの面に垂直に保ちます (向きの設定より優先)</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
     <message>
-        <location line="+6" />
-        <location filename="../../magicpad_gui.py" line="+879" />
+        <location line="+6"/>
+        <location filename="../../magicpad_gui.py" line="+879"/>
         <source>Twist</source>
         <translation>ツイスト</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Total turn of the tool about the path along its length; the sign sets the direction</source>
         <translation>パスの全長にわたるパス周りのツールの総回転量。符号で方向が決まります</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Method</source>
         <translation>方法</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Ray-traced (experimental)</source>
         <translation>Ray-traced (試験的)</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Exact</source>
         <translation>厳密</translation>
     </message>
     <message>
-        <location line="+0" />
-        <source>Analytic (2D paths only)</source>
-        <translation>解析 (2D パスのみ)</translation>
-    </message>
-    <message>
-        <location line="+2" />
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split into circular arcs and swept exactly (seconds); needs Follow path, no twist, no offset, a tool made of constant sections (extrusions, T / cross profiles, cylinders)</source>
-        <translation>Ray-traced (試験的、既定): ほとんどのソリッドで動作します。最初にシャドウキャップ法を試し、次に低速な方法、失敗した場合は最後に厳密法を使います。厳密: 厳密な断面とコーナーの軌跡 (凸形状のツール、数分)。解析: 2D (平面) のパスのみ。パスを円弧に分割して厳密にスイープします (数秒)。パスに従う、ツイストなし、オフセットなし、一定断面でできたツール (押し出し、T / 十字形プロファイル、円柱) が必要です</translation>
-    </message>
-    <message>
-        <location line="+275" />
+        <location line="+277"/>
         <source>Preview (press OK to apply)</source>
         <translation>プレビュー (適用するには OK を押します)</translation>
     </message>
     <message>
-        <location line="-265" />
+        <location line="-265"/>
         <source>Offset</source>
         <translation>オフセット</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="-12"/>
+        <source>Analytic</source>
+        <translation>解析</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms along the path, also stepped, and turned tools behind the path start. Needs Follow path and no twist</source>
+        <translation>Ray-traced (試験的、既定): ほとんどのソリッドで動作します。最初に影キャップ法、次により遅い方法を試し、失敗した場合は最後に厳密法を使います。厳密: 厳密な断面と角の軌跡 (凸形状のツール、数分)。解析: 厳密で高速 (数秒)。2D (平面) パス: 一定断面からなるツール (押し出し、T 形 / 十字形、円柱)。3D パス: パスに沿った角柱 (段付きも可) と、パスの始点より後ろにある回転体のツール。「パスに従う」が必要で、ツイストは使えません</translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Clearance: the swept volume grows by this much on every side (e.g. a channel wider than the part that runs through it); negative shrinks it</source>
         <translation>クリアランス: スイープした体積が各側でこの値だけ大きくなります (例: 通過する部品より広い溝)。負の値で小さくなります</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Round</source>
         <translation>丸</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Sharp</source>
         <translation>シャープ</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Round: edges and corners of the clearance are rounded (exact distance everywhere). Sharp: the faces are moved and intersected (sharp corners)</source>
         <translation>丸: クリアランスのエッジと角が丸められます (どこでも正確な距離)。シャープ: 面を移動して交差させます (鋭い角)</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Tolerance</source>
         <translation>許容差</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Largest deviation of the envelope: smaller is more exact and slower (0.2 mm for a quick draft)</source>
         <translation>包絡面の最大偏差: 小さいほど正確で低速です (簡易な下書きには 0.2 mm)</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Merge wall strips (Analytic)</source>
         <translation>壁のストリップを統合 (解析)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Analytic method: the narrow arc strips of every smooth wall become one B-spline face (within the Tolerance): fewer faces, same volume</source>
         <translation>解析法: 各滑らかな壁の細い円弧ストリップが1つの B スプライン面になります (許容差の範囲内)。面数が減り、体積は変わりません</translation>
     </message>
     <message>
-        <location line="+9" />
+        <location line="+9"/>
         <source>Compute</source>
         <translation>計算</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+43" />
-        <location line="+117" />
-        <location line="+67" />
+        <location line="+43"/>
+        <location line="+117"/>
+        <location line="+67"/>
         <source>Up to date</source>
         <translation>最新</translation>
     </message>
     <message>
-        <location line="-182" />
+        <location line="-182"/>
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>計算 (または OK) を押してスイープを作成します</translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+12"/>
         <source>Body Sweep: select the tool solid
 </source>
         <translation>Body Sweep: ツールのソリッドを選択してください
 </translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+18"/>
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)
 </translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+14"/>
         <source>Body Sweep: select a face
 </source>
         <translation>Body Sweep: 面を選択してください
 </translation>
     </message>
     <message>
-        <location line="+76" />
+        <location line="+76"/>
         <source>Starting...</source>
         <translation>開始中...</translation>
     </message>
     <message>
-        <location line="+14" />
-        <location line="+14" />
-        <location filename="../../dome_gui.py" line="+73" />
+        <location line="+14"/>
+        <location line="+14"/>
+        <location filename="../../dome_gui.py" line="+73"/>
         <source>Computing...</source>
         <translation>計算中...</translation>
     </message>
     <message>
-        <location line="-8" />
+        <location line="-8"/>
         <source>Stopping...</source>
         <translation>停止中...</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+18"/>
         <source>Stopped</source>
         <translation>停止しました</translation>
     </message>
     <message>
-        <location filename="../../commands.py" line="-188" />
+        <location filename="../../commands.py" line="-188"/>
         <source>Rail Pipe: select one or two flat faces, closed edges or closed sketches of a PartDesign Body.
 </source>
         <translation>Rail Pipe: PartDesign ボディの平らな面、閉じたエッジ、または閉じたスケッチを1つか2つ選択してください。
 </translation>
     </message>
     <message>
-        <location line="+15" />
+        <location line="+15"/>
         <source>Rail Pipe: the faces must belong to a PartDesign Body.
 </source>
         <translation>Rail Pipe: 面は PartDesign ボディに属している必要があります。
 </translation>
     </message>
     <message>
-        <location line="+19" />
+        <location line="+19"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
     <message>
-        <location line="+0" />
-        <location filename="../../railpipe_gui.py" line="+479" />
+        <location line="+0"/>
+        <location filename="../../railpipe_gui.py" line="+479"/>
         <source>Rail Pipe</source>
         <translation>Rail Pipe</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Rail Pipe: the first sweep failed; adjust GuidePoints in the property view.
 </source>
         <translation>Rail Pipe: 最初のスイープに失敗しました。プロパティビューで GuidePoints を調整してください。
 </translation>
     </message>
     <message>
-        <location line="+29" />
+        <location line="+29"/>
         <source>Magic Loft: select at least two closed profiles (flat faces, closed edge loops or closed sketches); open curves become guides.
 </source>
         <translation>Magic Loft: 閉じたプロファイルを2つ以上選択してください (平らな面、閉じたエッジループ、または閉じたスケッチ)。開いた曲線はガイドになります。
 </translation>
     </message>
     <message>
-        <location line="+13" />
+        <location line="+13"/>
         <source>Magic Loft: the profiles must belong to a PartDesign Body.
 </source>
         <translation>Magic Loft: プロファイルは PartDesign ボディに属している必要があります。
 </translation>
     </message>
     <message>
-        <location line="+21" />
+        <location line="+21"/>
         <source>Magic Loft Cut</source>
         <translation>Magic Loft Cut</translation>
     </message>
     <message>
-        <location line="+0" />
-        <location filename="../../magicloft_gui.py" line="-77" />
+        <location line="+0"/>
+        <location filename="../../magicloft_gui.py" line="-77"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
     <message>
-        <location line="+36" />
+        <location line="+36"/>
         <source>Magic Pad: select a closed sketch or a flat face.
 </source>
         <translation>Magic Pad: 閉じたスケッチまたは平らな面を選択してください。
 </translation>
     </message>
     <message>
-        <location line="+20" />
-        <location filename="../../magicpad_gui.py" line="-105" />
+        <location line="+20"/>
+        <location filename="../../magicpad_gui.py" line="-105"/>
         <source>Magic Pad</source>
         <translation>Magic Pad</translation>
     </message>
     <message>
-        <location line="+24" />
+        <location line="+24"/>
         <source>Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD &gt; dependencies) and restart FreeCAD.
 </source>
         <translation>Body Sweep には Python パッケージ %s が必要です。アドオンマネージャー (Pimp My FreeCAD &gt; 依存関係) でインストールし、FreeCAD を再起動してください。
 </translation>
     </message>
     <message>
-        <location line="+31" />
-        <location line="+7" />
+        <location line="+31"/>
+        <location line="+7"/>
         <source>Dome: select one flat face of a PartDesign Body.
 </source>
         <translation>Dome: PartDesign ボディの平らな面を1つ選択してください。
 </translation>
     </message>
     <message>
-        <location line="+9" />
-        <location filename="../../dome_gui.py" line="-34" />
+        <location line="+9"/>
+        <location filename="../../dome_gui.py" line="-34"/>
         <source>Dome</source>
         <translation>Dome</translation>
     </message>
     <message>
-        <location line="+99" />
+        <location line="+101"/>
         <source>Show shapes in this look; display only, the document does not change</source>
         <translation>この見た目で形状を表示します。表示のみで、ドキュメントは変更されません</translation>
     </message>
     <message>
-        <location line="+63" />
+        <location line="+65"/>
         <source>STEP check: select a shape first.
 </source>
         <translation>STEP チェック: 先に形状を選択してください。
 </translation>
     </message>
     <message>
-        <location line="+66" />
+        <location line="+66"/>
         <source>Show the Pimp My FreeCAD tools in the PartDesign and Part toolbars too?</source>
         <translation>Pimp My FreeCAD のツールを PartDesign と Part のツールバーにも表示しますか？</translation>
     </message>
     <message>
-        <location line="+1" />
-        <source>Then you can use them without switching to this workbench. You can change this later in the Pimp My FreeCAD menu: "Show the tools in the PartDesign and Part toolbars".</source>
+        <location line="+1"/>
+        <source>Then you can use them without switching to this workbench. You can change this later in the Pimp My FreeCAD menu: &quot;Show the tools in the PartDesign and Part toolbars&quot;.</source>
         <translation>このワークベンチに切り替えずに使えるようになります。後で Pimp My FreeCAD メニューの「PartDesign と Part のツールバーにツールを表示」で変更できます。</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Yes, show them there too</source>
         <translation>はい、そこにも表示する</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>No, only in this workbench</source>
         <translation>いいえ、このワークベンチのみ</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time you switch to those workbenches.
 </source>
         <translation>Pimp My FreeCAD: 次に PartDesign または Part ワークベンチに切り替えたときに、ツールがそのツールバーに表示されます。
 </translation>
     </message>
     <message>
-        <location filename="../../dome.py" line="+980" />
-        <location line="+4" />
+        <location filename="../../dome.py" line="+980"/>
+        <location line="+4"/>
         <source>Dome: the face is missing</source>
         <translation>Dome: 面がありません</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Dome: the face must be flat</source>
         <translation>Dome: 面は平らである必要があります</translation>
     </message>
     <message>
-        <location line="+130" />
+        <location line="+130"/>
         <source>Dome: the Body has no solid yet</source>
         <translation>Dome: ボディにまだソリッドがありません</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Dome: the face is not on the previous solid; select it again on the last feature</source>
         <translation>Dome: 面が前のソリッド上にありません。最後のフィーチャーで選び直してください</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Dome: the height must be above zero</source>
         <translation>Dome: 高さは 0 より大きくする必要があります</translation>
     </message>
     <message>
-        <location line="+6" />
-        <source>Dome: can't follow the walls here, using a smooth bump with sharp edges.
+        <location line="+6"/>
+        <source>Dome: can&apos;t follow the walls here, using a smooth bump with sharp edges.
 </source>
         <translation>Dome: ここでは壁に沿わせることができないため、鋭いエッジの滑らかな膨らみを使います。
 </translation>
     </message>
     <message>
-        <location line="+13" />
-        <location line="+2" />
+        <location line="+13"/>
+        <location line="+2"/>
         <source>Dome: the surface failed (%s)</source>
         <translation>Dome: サーフェスに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Dome: the outline has parts too narrow for the surface</source>
         <translation>Dome: 輪郭にサーフェスには狭すぎる部分があります</translation>
     </message>
     <message>
-        <location line="+15" />
+        <location line="+15"/>
         <source>Dome: the dome runs into another part of the solid; lower the height</source>
         <translation>Dome: ドームがソリッドの別の部分にぶつかります。高さを下げてください</translation>
     </message>
     <message>
-        <location filename="../../dome_gui.py" line="-3" />
+        <location filename="../../dome_gui.py" line="-3"/>
         <source>Edit Dome</source>
         <translation>Dome を編集</translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+10"/>
         <source>Height</source>
         <translation>高さ</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Reversed (cut into the solid)</source>
         <translation>反転 (ソリッドの中へカット)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Tangent to steep walls (bullet shape)</source>
         <translation>急な壁に接する (弾丸形状)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Off: a smooth bump with a free slope at steep walls</source>
         <translation>オフ: 急な壁で傾斜が自由な滑らかな膨らみ</translation>
     </message>
     <message>
-        <location line="+44" />
+        <location line="+44"/>
         <source>Not applied yet: press Apply (or OK) to rebuild the dome</source>
         <translation>まだ適用されていません: 適用 (または OK) を押してドームを再作成してください</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Tangent error at the edges: %.3f degrees</source>
         <translation>エッジでの接線誤差: %.3f 度</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>%d edge(s) next to a steep wall are not tangent</source>
         <translation>急な壁に隣接する %d 本のエッジが接していません</translation>
     </message>
     <message>
-        <location filename="../../magicloft.py" line="+91" />
-        <location filename="../../railpipe.py" line="+102" />
-        <location line="+90" />
-        <location line="+3" />
+        <location filename="../../magicloft.py" line="+91"/>
+        <location filename="../../railpipe.py" line="+102"/>
+        <location line="+90"/>
+        <location line="+3"/>
         <source>Rail Pipe: the selected edges must form one closed loop</source>
         <translation>Rail Pipe: 選択したエッジは1つの閉じたループになっている必要があります</translation>
     </message>
     <message>
-        <location line="+243" />
+        <location line="+243"/>
         <source>Magic Loft: a guide must be an open curve (%s)</source>
         <translation>Magic Loft: ガイドは開いた曲線である必要があります (%s)</translation>
     </message>
     <message>
-        <location line="+16" />
+        <location line="+16"/>
         <source>Magic Loft: the profiles are on top of each other</source>
         <translation>Magic Loft: プロファイルが重なっています</translation>
     </message>
     <message>
-        <location line="+59" />
+        <location line="+59"/>
         <source>Magic Loft: guide %d is %.3f mm away from profile %d</source>
         <translation>Magic Loft: ガイド %d はプロファイルから %.3f mm 離れています (プロファイル %d)</translation>
     </message>
     <message>
-        <location line="+449" />
+        <location line="+449"/>
         <source>Magic Loft: at least two profiles are needed</source>
         <translation>Magic Loft: プロファイルが少なくとも2つ必要です</translation>
     </message>
     <message>
-        <location line="+6" />
-        <location line="+407" />
+        <location line="+6"/>
+        <location line="+407"/>
         <source>Magic Loft: profile %d: %s</source>
         <translation>Magic Loft: プロファイル %d: %s</translation>
     </message>
     <message>
-        <location line="-400" />
+        <location line="-400"/>
         <source>Magic Loft: two profiles are on top of each other</source>
         <translation>Magic Loft: 2つのプロファイルが重なっています</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+18"/>
         <source>Magic Loft: Tangent needs a solid face next to profile %d</source>
         <translation>Magic Loft: 「面に接する」には、プロファイル %d の隣にソリッドの面が必要です</translation>
     </message>
     <message>
-        <location line="+72" />
+        <location line="+72"/>
         <source>Magic Loft: all profiles must have the same number of holes</source>
         <translation>Magic Loft: すべてのプロファイルの穴の数を同じにする必要があります</translation>
     </message>
     <message>
-        <location line="+11" />
-        <location line="+10" />
+        <location line="+11"/>
+        <location line="+10"/>
         <source>Magic Loft: the hole profile could not be read</source>
         <translation>Magic Loft: 穴のプロファイルを読み取れませんでした</translation>
     </message>
     <message>
-        <location line="+167" />
+        <location line="+167"/>
         <source>Magic Loft: the boolean with the Body failed</source>
         <translation>Magic Loft: ボディとのブーリアン演算に失敗しました</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Magic Loft: a corner-to-round transition: PartDesign Thickness may give no wall here. Cut the inside with a Magic Loft Cut instead.
 </source>
         <translation>Magic Loft: 角から丸への遷移: ここでは PartDesign の厚みで壁ができないことがあります。代わりに Magic Loft Cut で内側をカットしてください。
 </translation>
     </message>
     <message>
-        <location line="+13" />
-        <location filename="../../magicloft_gui.py" line="-498" />
-        <location line="+7" />
-        <location line="+7" />
+        <location line="+13"/>
+        <location filename="../../magicloft_gui.py" line="-498"/>
+        <location line="+7"/>
+        <location line="+7"/>
         <source>Magic Loft: the surface failed (%s)</source>
         <translation>Magic Loft: サーフェスに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Magic Loft: the surface gave an invalid solid</source>
         <translation>Magic Loft: サーフェスから無効なソリッドができました</translation>
     </message>
     <message>
-        <location filename="../../magicloft_gui.py" line="-327" />
+        <location filename="../../magicloft_gui.py" line="-327"/>
         <source>Edit Magic Loft</source>
         <translation>Magic Loft を編集</translation>
     </message>
     <message>
-        <location line="+818" />
+        <location line="+818"/>
         <source>Undo</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Undo the last edit in this panel (Ctrl+Z)</source>
         <translation>このパネルでの最後の編集を元に戻す (Ctrl+Z)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Redo</source>
         <translation>やり直し</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Redo (Ctrl+Shift+Z or Ctrl+Y)</source>
         <translation>やり直し (Ctrl+Shift+Z または Ctrl+Y)</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Profiles</source>
         <translation>プロファイル</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Up</source>
         <translation>上へ</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Down</source>
         <translation>下へ</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Start / end constraints</source>
         <translation>開始 / 終了の拘束</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>End</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Free</source>
         <translation>自由</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Normal to profile</source>
         <translation>プロファイルに垂直</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Tangent to face</source>
         <translation>面に接する</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Tangent strength</source>
         <translation>接線の強さ</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Guides</source>
         <translation>ガイド</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Draw ready guides</source>
         <translation>既成のガイドを描画</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Automatic guides you edit on screen. The selected guides are kept but not used while this is on</source>
         <translation>画面上で編集する自動ガイドです。これがオンの間、選択したガイドは保持されますが使用されません</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Number of guides</source>
         <translation>ガイドの数</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Changing the number rebuilds the automatic guides; edits on them are lost</source>
         <translation>数を変更すると自動ガイドが再作成され、それらへの編集は失われます</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Guide influence</source>
         <translation>ガイドの影響範囲</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>How far a guide acts sideways: larger gives a broader, smoother surface between guides, smaller a narrower ridge</source>
         <translation>ガイドが横方向に及ぶ範囲: 大きいほどガイド間のサーフェスが広く滑らかになり、小さいほど細い稜線になります</translation>
     </message>
     <message>
-        <location line="+16" />
-        <location filename="../../railpipe_gui.py" line="+8" />
+        <location line="+16"/>
+        <location filename="../../railpipe_gui.py" line="+8"/>
         <source>Selected point</source>
         <translation>選択した点</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ctrl+click guide points to select several: they move and delete together</source>
         <translation>Ctrl+クリックでガイド点を複数選択できます。まとめて移動・削除されます</translation>
     </message>
     <message>
-        <location line="+11" />
-        <location filename="../../railpipe_gui.py" line="+10" />
+        <location line="+11"/>
+        <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
         <translation>点を追加</translation>
     </message>
     <message>
-        <location line="+0" />
-        <location filename="../../railpipe_gui.py" line="+0" />
+        <location line="+0"/>
+        <location filename="../../railpipe_gui.py" line="+0"/>
         <source>Delete point</source>
         <translation>点を削除</translation>
     </message>
     <message>
-        <location line="+5" />
-        <location filename="../../railpipe_gui.py" line="+8" />
+        <location line="+5"/>
+        <location filename="../../railpipe_gui.py" line="+8"/>
         <source>Move neighbors</source>
         <translation>隣接点も移動</translation>
     </message>
     <message>
-        <location line="+1" />
-        <location filename="../../railpipe_gui.py" line="+1" />
+        <location line="+1"/>
+        <location filename="../../railpipe_gui.py" line="+1"/>
         <source>The guide follows the dragged point like a cable</source>
         <translation>ガイドがドラッグした点にケーブルのように追従します</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../railpipe_gui.py" line="+3" />
+        <location line="+3"/>
+        <location filename="../../railpipe_gui.py" line="+3"/>
         <source>Elasticity</source>
         <translation>弾性</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Mirror move</source>
         <translation>ミラー移動</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Two selected points move symmetrically. The first selected point is the base: the other snaps to its mirror about the loft axis, perpendicular to the view. Rotating the view turns it off</source>
         <translation>選択した2点が対称に動きます。最初に選択した点が基準で、もう一方はビューに垂直なロフト軸に対する鏡像の位置に移ります。ビューを回転するとオフになります</translation>
     </message>
     <message>
-        <location line="+8" />
-        <location filename="../../railpipe_gui.py" line="+52" />
+        <location line="+8"/>
+        <location filename="../../railpipe_gui.py" line="+52"/>
         <source>Options</source>
         <translation>オプション</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Show preview</source>
         <translation>プレビューを表示</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Zebra</source>
         <translation>ゼブラ</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Reflection stripes on the surface, to judge its quality. Shown when you release the mouse</source>
         <translation>サーフェスの品質を判断するための反射ストライプ。マウスを離したときに表示されます</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Fit tolerance</source>
         <translation>フィット許容差</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Largest deviation of the surface fit: smaller is more exact, larger has fewer control points</source>
         <translation>サーフェスフィットの最大偏差: 小さいほど正確で、大きいほど制御点が少なくなります</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Section smoothing</source>
         <translation>断面のスムージング</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Smooths line-to-arc joints in a profile, up to this deviation from the sketch; 0 follows it exactly</source>
         <translation>プロファイル内の直線と円弧のつなぎ目を、スケッチからこの偏差まで滑らかにします。0 ではスケッチどおりになります</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>New Magic Lofts in their own Body</source>
         <translation>新しい Magic Loft を専用のボディに作成</translation>
     </message>
     <message>
-        <location line="+50" />
-        <source>Magic Loft: can't use that selection (%s)</source>
+        <location line="+50"/>
+        <source>Magic Loft: can&apos;t use that selection (%s)</source>
         <translation>Magic Loft: その選択は使用できません (%s)</translation>
     </message>
     <message>
-        <location filename="../../magicpad.py" line="+104" />
+        <location filename="../../magicpad.py" line="+104"/>
         <source>Magic Pad: select a closed sketch or a flat face</source>
         <translation>Magic Pad: 閉じたスケッチまたは平らな面を選択してください</translation>
     </message>
     <message>
-        <location line="+18" />
+        <location line="+18"/>
         <source>Magic Pad: the sketch has no closed profile</source>
         <translation>Magic Pad: スケッチに閉じたプロファイルがありません</translation>
     </message>
     <message>
-        <location line="+6" />
-        <location line="+40" />
+        <location line="+6"/>
+        <location line="+40"/>
         <source>Magic Pad: the profile could not be read (%s)</source>
         <translation>Magic Pad: プロファイルを読み取れませんでした (%s)</translation>
     </message>
     <message>
-        <location line="-38" />
+        <location line="-38"/>
         <source>Magic Pad: the profile has no area</source>
         <translation>Magic Pad: プロファイルに面積がありません</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Magic Pad: the profile must be flat</source>
         <translation>Magic Pad: プロファイルは平らである必要があります</translation>
     </message>
     <message>
-        <location line="+108" />
+        <location line="+108"/>
         <source>Magic Pad: select the direction (a straight edge, a flat face or a datum axis)</source>
         <translation>Magic Pad: 方向を選択してください (直線エッジ、平らな面、またはデータム軸)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Magic Pad: taper and twist need a flat profile</source>
         <translation>Magic Pad: テーパーとツイストには平らなプロファイルが必要です</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Magic Pad: the direction lies in the plane of the face</source>
         <translation>Magic Pad: 方向が面の平面内にあります</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Magic Pad: taper and twist need the face normal as the direction</source>
         <translation>Magic Pad: テーパーとツイストには、方向として面の法線が必要です</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Magic Pad: Up to body / Up to shape need the face normal as the direction</source>
         <translation>Magic Pad: 「ボディまで」/「形状まで」には、方向として面の法線が必要です</translation>
     </message>
     <message>
-        <location line="+103" />
+        <location line="+103"/>
         <source>face</source>
         <translation>面</translation>
     </message>
     <message>
-        <location line="+153" />
+        <location line="+153"/>
         <source>Magic Pad: the taper is too large for the profile</source>
         <translation>Magic Pad: テーパーがプロファイルに対して大きすぎます</translation>
     </message>
     <message>
-        <location line="+24" />
+        <location line="+24"/>
         <source>Magic Pad: the length is zero</source>
         <translation>Magic Pad: 長さが 0 です</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Magic Pad: the shape failed (%s)</source>
         <translation>Magic Pad: 形状の作成に失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+103" />
+        <location line="+103"/>
         <source>Magic Pad: the twist gave no solid</source>
         <translation>Magic Pad: ツイストでソリッドができませんでした</translation>
     </message>
     <message>
-        <location line="+58" />
+        <location line="+58"/>
         <source>Magic Pad: Up to body: the Body is not in front of the profile</source>
         <translation>Magic Pad: ボディまで: ボディがプロファイルの前にありません</translation>
     </message>
     <message>
-        <location line="+4" />
-        <location line="+17" />
+        <location line="+4"/>
+        <location line="+17"/>
         <source>Magic Pad: Up to body: the profile does not reach the Body</source>
         <translation>Magic Pad: ボディまで: プロファイルがボディに届きません</translation>
     </message>
     <message>
-        <location line="+227" />
+        <location line="+227"/>
         <source>Magic Pad: %s: the target is not in front of the profile (try Reversed)</source>
         <translation>Magic Pad: %s: ターゲットがプロファイルの前にありません (反転を試してください)</translation>
     </message>
     <message>
-        <location line="+7" />
-        <location line="+106" />
-        <location filename="../../magicpad_gui.py" line="-747" />
+        <location line="+7"/>
+        <location line="+106"/>
+        <location filename="../../magicpad_gui.py" line="-747"/>
         <source>Up to face</source>
         <translation>面まで</translation>
     </message>
     <message>
-        <location line="-63" />
-        <location line="+4" />
+        <location line="-63"/>
+        <location line="+4"/>
         <source>Magic Pad: Up to last: the Body is not in front of the profile (try Reversed)</source>
         <translation>Magic Pad: 最後まで: ボディがプロファイルの前にありません (反転を試してください)</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Magic Pad: nothing to cut (the Body is empty)</source>
         <translation>Magic Pad: カットするものがありません (ボディが空です)</translation>
     </message>
     <message>
-        <location line="+19" />
+        <location line="+19"/>
         <source>Magic Pad: the boolean with the Body failed (%s)</source>
         <translation>Magic Pad: ボディとのブーリアン演算に失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+31" />
-        <location filename="../../magicpad_gui.py" line="-1" />
+        <location line="+31"/>
+        <location filename="../../magicpad_gui.py" line="-1"/>
         <source>Up to body</source>
         <translation>ボディまで</translation>
     </message>
     <message>
-        <location line="+0" />
-        <location line="+26" />
-        <location filename="../../magicpad_gui.py" line="+0" />
+        <location line="+0"/>
+        <location line="+26"/>
+        <location filename="../../magicpad_gui.py" line="+0"/>
         <source>Up to first face</source>
         <translation>最初の面まで</translation>
     </message>
     <message>
-        <location line="-26" />
-        <location filename="../../magicpad_gui.py" line="+0" />
+        <location line="-26"/>
+        <location filename="../../magicpad_gui.py" line="+0"/>
         <source>Up to last face</source>
         <translation>最後の面まで</translation>
     </message>
     <message>
-        <location line="+1" />
-        <location filename="../../magicpad_gui.py" line="+1" />
+        <location line="+1"/>
+        <location filename="../../magicpad_gui.py" line="+1"/>
         <source>Up to shape</source>
         <translation>形状まで</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Magic Pad: select the target (Up to face / Up to shape)</source>
         <translation>Magic Pad: ターゲットを選択してください (面まで / 形状まで)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Magic Pad: Up to shape: the target has no solid; use Up to face</source>
         <translation>Magic Pad: 形状まで: ターゲットにソリッドがありません。「面まで」を使ってください</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Magic Pad: Up to face: the target is not a face</source>
         <translation>Magic Pad: 面まで: ターゲットが面ではありません</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Magic Pad: %s needs a solid in the Body</source>
         <translation>Magic Pad: %s にはボディ内のソリッドが必要です</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Magic Pad: Up to first: the Body is not in front of the profile (try Reversed)</source>
         <translation>Magic Pad: 最初まで: ボディがプロファイルの前にありません (反転を試してください)</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Magic Pad: %s failed (%s)</source>
         <translation>Magic Pad: %s に失敗しました (%s)</translation>
     </message>
     <message>
-        <location filename="../../magicpad_gui.py" line="-2" />
-        <location line="+771" />
+        <location filename="../../magicpad_gui.py" line="-2"/>
+        <location line="+771"/>
         <source>Length</source>
         <translation>長さ</translation>
     </message>
     <message>
-        <location line="-771" />
+        <location line="-771"/>
         <source>Two lengths</source>
         <translation>2方向の長さ</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Symmetric</source>
         <translation>対称</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Through all</source>
         <translation>貫通</translation>
     </message>
     <message>
-        <location line="+414" />
+        <location line="+414"/>
         <source>Edit Magic Pad</source>
         <translation>Magic Pad を編集</translation>
     </message>
     <message>
-        <location line="+343" />
+        <location line="+343"/>
         <source>Drag the arrow: out of the solid adds, into it cuts.</source>
         <translation>矢印をドラッグ: ソリッドの外へ引くと追加、中へ押すとカットします。</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Double-click the arrow to flip the direction.</source>
         <translation>矢印をダブルクリックすると方向が反転します。</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Extent</source>
         <translation>範囲</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Type</source>
         <translation>タイプ</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Second length</source>
         <translation>2番目の長さ</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Cut off</source>
         <translation>切り取る</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Go to Length</source>
         <translation>長さに切り替え</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Missed part</source>
         <translation>届かない部分</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Up to body: what happens to the part of the profile that does not meet the Body</source>
         <translation>ボディまで: プロファイルのうちボディに当たらない部分の扱い</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Shifts where the feature stops: positive goes past the target, negative stops before it</source>
         <translation>フィーチャーが止まる位置をずらします。正の値はターゲットを越え、負の値は手前で止まります</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Offset to the target</source>
         <translation>ターゲットへのオフセット</translation>
     </message>
     <message>
-        <location line="+2" />
-        <location line="+15" />
-        <location line="+29" />
+        <location line="+2"/>
+        <location line="+15"/>
+        <location line="+29"/>
         <source>Select...</source>
         <translation>選択...</translation>
     </message>
     <message>
-        <location line="-42" />
+        <location line="-42"/>
         <source>Then click the face (Up to face) or the solid (Up to shape) in the 3D view</source>
         <translation>次に 3D ビューで面 (面まで) またはソリッド (形状まで) をクリックしてください</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Target</source>
         <translation>ターゲット</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Solid the profile belongs to (not changed): gives the outward side and where the Up to modes stop</source>
         <translation>プロファイルが属するソリッド (変更されません): 外側の向きと「〜まで」モードの停止位置を決めます</translation>
     </message>
     <message>
-        <location line="+9" />
+        <location line="+9"/>
         <source>Reference</source>
         <translation>参照</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../railpipe_gui.py" line="-6" />
+        <location line="+3"/>
+        <location filename="../../railpipe_gui.py" line="-6"/>
         <source>Reversed</source>
         <translation>反転</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Auto (by direction)</source>
         <translation>自動 (方向による)</translation>
     </message>
     <message>
-        <location line="+1" />
-        <location line="+198" />
+        <location line="+1"/>
+        <location line="+198"/>
         <source>Add</source>
         <translation>追加</translation>
     </message>
     <message>
-        <location line="-197" />
-        <location line="+196" />
+        <location line="-197"/>
+        <location line="+196"/>
         <source>Cut</source>
         <translation>カット</translation>
     </message>
     <message>
-        <location line="-195" />
+        <location line="-195"/>
         <source>Auto: into the solid cuts, out of it adds. Choose Add or Cut when the direction does not tell it right.</source>
         <translation>自動: ソリッドの中へ向かうとカット、外へ向かうと追加します。方向で正しく判断できない場合は「追加」か「カット」を選んでください。</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Operation</source>
         <translation>操作</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Face normal</source>
         <translation>面の法線</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Average of the faces</source>
         <translation>面の平均</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Custom (edge, face or axis)</source>
         <translation>カスタム (エッジ、面、または軸)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Direction</source>
         <translation>方向</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Then click a straight edge, a flat face or a datum axis in the 3D view</source>
         <translation>次に 3D ビューで直線エッジ、平らな面、またはデータム軸をクリックしてください</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Axis</source>
         <translation>軸</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Follow the neighbouring faces</source>
         <translation>隣接する面に沿わせる</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Perpendicular (like Pad)</source>
         <translation>垂直 (パッドと同様)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Side walls</source>
         <translation>側壁</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location filename="../../stepcheck.py" line="+80" />
+        <location line="+3"/>
+        <location filename="../../stepcheck.py" line="+80"/>
         <source>Shape</source>
         <translation>形状</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Taper angle</source>
         <translation>テーパー角度</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Profile center</source>
         <translation>プロファイルの中心</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Sketch origin</source>
         <translation>スケッチの原点</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Twist axis</source>
         <translation>ツイスト軸</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ease in / out</source>
         <translation>イーズイン / アウト</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Refine</source>
         <translation>リファイン</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Twist and taper rebuild the side faces: turning them on or off, or changing the profile of a twisted feature, can break fillets and sketches attached to it.</source>
         <translation>ツイストとテーパーは側面を作り直します。これらのオン/オフや、ツイストしたフィーチャーのプロファイル変更により、そこに付いているフィレットやスケッチが壊れることがあります。</translation>
     </message>
     <message>
-        <location line="+111" />
-        <location line="+48" />
-        <location line="+11" />
+        <location line="+111"/>
+        <location line="+48"/>
+        <location line="+11"/>
         <source>(none)</source>
         <translation>(なし)</translation>
     </message>
     <message>
-        <location line="+15" />
+        <location line="+15"/>
         <source>Click the target in the 3D view</source>
         <translation>3D ビューでターゲットをクリックしてください</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Click the axis in the 3D view</source>
         <translation>3D ビューで軸をクリックしてください</translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+12"/>
         <source>Pick the solid in the 3D view</source>
         <translation>3D ビューでソリッドを選んでください</translation>
     </message>
     <message>
-        <location line="+12" />
+        <location line="+12"/>
         <source>Select a solid</source>
         <translation>ソリッドを選択してください</translation>
     </message>
     <message>
-        <location line="+59" />
+        <location line="+59"/>
         <source>Select a straight edge, a flat face or a datum axis</source>
         <translation>直線エッジ、平らな面、またはデータム軸を選択してください</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+14"/>
         <source>Select a face</source>
         <translation>面を選択してください</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Select another solid (for this Body use Up to body)</source>
         <translation>別のソリッドを選択してください (このボディには「ボディまで」を使います)</translation>
     </message>
     <message>
-        <location filename="../../matcap.py" line="+465" />
+        <location filename="../../matcap.py" line="+461"/>
         <source>Draft analysis</source>
         <translation>抜き勾配解析</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Pull direction</source>
         <translation>抜き方向</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>Minimum draft</source>
         <translation>最小抜き勾配</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Green: enough draft. Yellow: too little. Red: undercut</source>
         <translation>緑: 抜き勾配が十分。黄: 不足。赤: アンダーカット</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="-88" />
-        <location line="+2" />
+        <location filename="../../railpipe.py" line="-88"/>
+        <location line="+2"/>
         <source>Rail Pipe: the closed edges must lie in one plane</source>
         <translation>Rail Pipe: 閉じたエッジは1つの平面上にある必要があります</translation>
     </message>
     <message>
-        <location line="+27" />
-        <location line="+32" />
-        <location line="+543" />
-        <location line="+69" />
+        <location line="+27"/>
+        <location line="+32"/>
+        <location line="+543"/>
+        <location line="+69"/>
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: 開始面がありません</translation>
     </message>
     <message>
-        <location line="-638" />
+        <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: スケッチに閉じたプロファイルがありません</translation>
     </message>
     <message>
-        <location line="+28" />
+        <location line="+28"/>
         <source>Rail Pipe: the start face must be flat</source>
         <translation>Rail Pipe: 開始面は平らである必要があります</translation>
     </message>
     <message>
-        <location line="+602" />
-        <location line="+147" />
+        <location line="+602"/>
+        <location line="+147"/>
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: スイープでソリッドができませんでした</translation>
     </message>
     <message>
-        <location line="-128" />
+        <location line="-128"/>
         <source>Rail Pipe: a free end needs at least one guide point</source>
         <translation>Rail Pipe: 自由端には少なくとも1つのガイド点が必要です</translation>
     </message>
     <message>
-        <location line="+10" />
+        <location line="+10"/>
         <source>Rail Pipe: two guide points are on top of each other</source>
         <translation>Rail Pipe: 2つのガイド点が重なっています</translation>
     </message>
     <message>
-        <location line="+150" />
+        <location line="+150"/>
         <source>Rail Pipe: the sweep failed (%s)</source>
         <translation>Rail Pipe: スイープに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="+25" />
+        <location line="+25"/>
         <source>Rail Pipe: the wall is too thick for the profile</source>
         <translation>Rail Pipe: 壁がプロファイルに対して厚すぎます</translation>
     </message>
     <message>
-        <location line="+292" />
+        <location line="+292"/>
         <source>Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile (%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend</source>
         <translation>Rail Pipe: ガイドの曲がり (半径 %.1f mm) がプロファイル (%.1f mm) よりきついため、パイプが自分自身に折り重なります。ガイド点を動かして曲がりを広げてください</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Rail Pipe: the sweep gave an invalid solid</source>
         <translation>Rail Pipe: スイープから無効なソリッドができました</translation>
     </message>
     <message>
-        <location filename="../../railpipe_gui.py" line="-476" />
+        <location filename="../../railpipe_gui.py" line="-476"/>
         <source>Edit Rail Pipe</source>
         <translation>Rail Pipe を編集</translation>
     </message>
     <message>
-        <location line="+402" />
+        <location line="+402"/>
         <source>Click a guide point in the 3D view and move it with the gizmo (arrows: along an axis, squares: in a plane, cube: free) or drag the point itself. The white end points belong to the profiles and stay put. Click the curve to pick a span: Add point puts the new point where you clicked.</source>
         <translation>3D ビューでガイド点をクリックし、ギズモで移動します (矢印: 軸方向、四角: 平面内、立方体: 自由) または点そのものをドラッグします。白い端点はプロファイルに属し、固定されています。曲線をクリックして区間を選ぶと、「点を追加」でクリックした位置に新しい点が置かれます。</translation>
     </message>
     <message>
-        <location line="+22" />
+        <location line="+22"/>
         <source>Guide</source>
         <translation>ガイド</translation>
     </message>
     <message>
-        <location line="+11" />
+        <location line="+11"/>
         <source>Curve type</source>
         <translation>曲線タイプ</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Hermite (C1)</source>
         <translation>エルミート (C1)</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Smooth (C2)</source>
         <translation>滑らか (C2)</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>B-spline (control points)</source>
         <translation>B スプライン (制御点)</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Hermite: the older curve through the points, shaped by Tension. Smooth: curve through the points without curvature jumps. B-spline: the points are control points; the curve stays inside their polygon (no bulges or loops) but does not pass through them</source>
         <translation>エルミート: 張力で形が決まる、点を通る従来の曲線。滑らか: 曲率に飛びがない、点を通る曲線。B スプライン: 点は制御点で、曲線はその多角形の内側にとどまります (膨らみやループなし) が、点は通りません</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Tension</source>
         <translation>張力</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Pulls the guide toward the straight lines between the points. Higher: less bulge between the points</source>
         <translation>ガイドを点と点を結ぶ直線に近づけます。大きいほど点の間の膨らみが小さくなります</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>End scale</source>
         <translation>端のスケール</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>End angle</source>
         <translation>端の角度</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Free end: turns the end direction (and the end face) by this angle. Positive: bends further the way the guide already bends. 0: the end follows the last span</source>
         <translation>自由端: 端の方向 (と端面) をこの角度だけ回します。正の値: ガイドが曲がっている向きにさらに曲げます。0: 端は最後の区間に従います</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>End pitch</source>
         <translation>端のピッチ</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Free end: tilts the end direction out of the plane the guide bends in. Use it with End angle to aim the end in any direction</source>
         <translation>自由端: ガイドが曲がる平面から端の方向を傾けます。「端の角度」と組み合わせて、端を任意の方向へ向けられます</translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+14"/>
         <source>New Rail Pipes in their own Body</source>
         <translation>新しい Rail Pipe を専用のボディに作成</translation>
     </message>
     <message>
-        <location line="+1" />
-        <source>PartDesign: each new Rail Pipe gets its own Body, so pipes don't recompute and fuse together (faster). Applies to the next pipe; in the Part workbench pipes are always separate solids</source>
+        <location line="+1"/>
+        <source>PartDesign: each new Rail Pipe gets its own Body, so pipes don&apos;t recompute and fuse together (faster). Applies to the next pipe; in the Part workbench pipes are always separate solids</source>
         <translation>PartDesign: 新しい Rail Pipe ごとに専用のボディを作成し、パイプがまとめて再計算・融合されないようにします (高速)。次のパイプから適用されます。Part ワークベンチではパイプは常に別のソリッドです</translation>
     </message>
     <message>
-        <location line="+8" />
+        <location line="+8"/>
         <source>Shell (hollow pipe, open ends)</source>
         <translation>シェル (中空のパイプ、開いた端)</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Makes the pipe hollow with the wall thickness below; computed when you press OK</source>
         <translation>下の壁の厚さでパイプを中空にします。OK を押したときに計算されます</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Wall thickness</source>
         <translation>壁の厚さ</translation>
     </message>
     <message>
-        <location filename="../../relink.py" line="+45" />
+        <location filename="../../relink.py" line="+45"/>
         <source>... and %d more</source>
         <translation>... ほか %d 件</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>These objects look like Pimp My FreeCAD objects but are not linked to it:</source>
         <translation>これらのオブジェクトは Pimp My FreeCAD のオブジェクトに似ていますが、リンクされていません:</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Link them to Pimp My FreeCAD? If one of them belongs to another add-on, that add-on will no longer control it. You can undo this step.</source>
         <translation>Pimp My FreeCAD にリンクしますか？いずれかが別のアドオンのものである場合、そのアドオンでは操作できなくなります。この手順は元に戻せます。</translation>
     </message>
     <message>
-        <location line="+2" />
-        <location line="+17" />
+        <location line="+2"/>
+        <location line="+17"/>
         <source>Relink objects</source>
         <translation>オブジェクトを再リンク</translation>
     </message>
     <message>
-        <location line="-4" />
+        <location line="-4"/>
         <source>Relink objects: nothing to relink in %s.
 </source>
         <translation>オブジェクトを再リンク: %s に再リンクするものはありません。
 </translation>
     </message>
     <message>
-        <location line="+14" />
+        <location line="+14"/>
         <source>Relink objects: %d object(s) linked to Pimp My FreeCAD (save the document to keep it).
 </source>
         <translation>オブジェクトを再リンク: %d 個のオブジェクトを Pimp My FreeCAD にリンクしました (保持するにはドキュメントを保存してください)。
 </translation>
     </message>
     <message>
-        <location filename="../../stepcheck.py" line="-49" />
+        <location filename="../../stepcheck.py" line="-49"/>
         <source>the check failed</source>
         <translation>チェックに失敗しました</translation>
     </message>
     <message>
-        <location line="+24" />
-        <location line="+2" />
+        <location line="+24"/>
+        <location line="+2"/>
         <source>Read back</source>
         <translation>読み戻し</translation>
     </message>
     <message>
-        <location line="-2" />
+        <location line="-2"/>
         <source>the shape read from STEP is not valid</source>
         <translation>STEP から読み込んだ形状は無効です</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>the shape read from STEP is valid</source>
         <translation>STEP から読み込んだ形状は有効です</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Solids after STEP</source>
         <translation>STEP 後のソリッド</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Faces after STEP</source>
         <translation>STEP 後の面</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Edges after STEP</source>
         <translation>STEP 後のエッジ</translation>
     </message>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Volume after STEP</source>
         <translation>STEP 後の体積</translation>
     </message>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Bounding box after STEP</source>
         <translation>STEP 後のバウンディングボックス</translation>
     </message>
     <message>
-        <location line="+7" />
+        <location line="+7"/>
         <source>no faces to export</source>
         <translation>エクスポートする面がありません</translation>
     </message>
     <message>
-        <location line="+3" />
-        <location line="+2" />
+        <location line="+3"/>
+        <location line="+2"/>
         <source>Valid shape</source>
         <translation>有効な形状</translation>
     </message>
     <message>
-        <location line="-2" />
-        <location line="+9" />
+        <location line="-2"/>
+        <location line="+9"/>
         <source>yes</source>
         <translation>はい</translation>
     </message>
     <message>
-        <location line="-7" />
+        <location line="-7"/>
         <source>no</source>
         <translation>いいえ</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Strict check</source>
         <translation>厳密なチェック</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>no problems</source>
         <translation>問題なし</translation>
     </message>
     <message>
-        <location line="+2" />
-        <location line="+2" />
+        <location line="+2"/>
+        <location line="+2"/>
         <source>Solids</source>
         <translation>ソリッド</translation>
     </message>
     <message>
-        <location line="-2" />
+        <location line="-2"/>
         <source>none: this is a surface, not a solid</source>
         <translation>なし: これはソリッドではなくサーフェスです</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Closed</source>
         <translation>閉じている</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>an open shell</source>
         <translation>開いたシェル</translation>
     </message>
     <message>
-        <location line="+3" />
+        <location line="+3"/>
         <source>Largest tolerance</source>
         <translation>最大許容差</translation>
     </message>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Very short edges</source>
         <translation>非常に短いエッジ</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Faces</source>
         <translation>面</translation>
     </message>
     <message>
-        <location line="+4" />
-        <location line="+2" />
+        <location line="+4"/>
+        <location line="+2"/>
         <source>Export to STEP</source>
         <translation>STEP へエクスポート</translation>
     </message>
     <message>
-        <location line="+22" />
+        <location line="+22"/>
         <source>STEP check</source>
         <translation>STEP チェック</translation>
     </message>
     <message>
-        <location line="+5" />
+        <location line="+5"/>
         <source>Check</source>
         <translation>チェック</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Result</source>
         <translation>結果</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Details</source>
         <translation>詳細</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Info</source>
         <translation>情報</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location line="+0" />
+        <location line="+0"/>
         <source>Error</source>
         <translation>エラー</translation>
     </message>
@@ -1880,12 +1930,12 @@
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-295" />
+        <location filename="../../commands.py" line="-299"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Sweep a solid tool along a path and cut one or more Bodies with the swept volume. Select the tool, the path (edges or a sketch) and the Bodies to cut, in this order</source>
         <translation>ツールのソリッドをパスに沿ってスイープし、スイープした体積で1つ以上のボディをカットします。ツール、パス (エッジまたはスケッチ)、カットするボディの順に選択してください</translation>
     </message>
@@ -1893,12 +1943,12 @@
 <context>
     <name>PimpMyFreeCAD_CoreToolbars</name>
     <message>
-        <location line="+248" />
+        <location line="+252"/>
         <source>Show the tools in the PartDesign and Part toolbars</source>
         <translation>PartDesign と Part のツールバーにツールを表示</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Add the Pimp My FreeCAD tools to the toolbars of the PartDesign and Part workbenches. Takes effect after switching workbenches</source>
         <translation>Pimp My FreeCAD のツールを PartDesign と Part ワークベンチのツールバーに追加します。ワークベンチを切り替えると有効になります</translation>
     </message>
@@ -1906,12 +1956,12 @@
 <context>
     <name>PimpMyFreeCAD_Dome</name>
     <message>
-        <location line="-220" />
+        <location line="-224"/>
         <source>Dome</source>
         <translation>Dome</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign: raise a flat face into a dome that meets its edges tangent to the neighbouring faces, filleted edges and vertical walls alike</source>
         <translation>PartDesign: 平らな面を、エッジで隣接面に接するドームに持ち上げます。フィレットのエッジでも垂直な壁でも同様です</translation>
     </message>
@@ -1919,12 +1969,12 @@
 <context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-145" />
+        <location line="-145"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign: add a clean loft through two or more closed profiles (also 3D edge loops), with selected or automatic guides. Open curves in the selection become guides</source>
         <translation>PartDesign: 2つ以上の閉じたプロファイル (3D エッジループも可) を通るきれいなロフトを、選択したガイドまたは自動ガイドで追加します。選択内の開いた曲線はガイドになります</translation>
     </message>
@@ -1932,12 +1982,12 @@
 <context>
     <name>PimpMyFreeCAD_MagicLoftCut</name>
     <message>
-        <location line="-4" />
+        <location line="-4"/>
         <source>Magic Loft Cut</source>
         <translation>Magic Loft Cut</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign: cut a loft through two or more closed profiles, with selected or automatic guides</source>
         <translation>PartDesign: 2つ以上の閉じたプロファイルを通るロフトを、選択したガイドまたは自動ガイドでカットします</translation>
     </message>
@@ -1945,12 +1995,12 @@
 <context>
     <name>PimpMyFreeCAD_MagicPad</name>
     <message>
-        <location line="+61" />
+        <location line="+61"/>
         <source>Magic Pad</source>
         <translation>Magic Pad</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Pad and Pocket in one tool. Pull the arrow out of the solid to add, push it in to cut. Up to body stops where the profile first meets the Body; twist and taper. In the Part workbench it makes the pulled solid only, like Extrude</source>
         <translation>パッドとポケットを1つのツールで。矢印をソリッドの外へ引くと追加、中へ押すとカットします。「ボディまで」はプロファイルが最初にボディに当たる位置で止まります。ツイストとテーパーに対応。Part ワークベンチでは押し出しと同様に、引き出したソリッドのみを作成します</translation>
     </message>
@@ -1958,12 +2008,12 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+233" />
+        <location line="+237"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Matcap, zebra or draft view of Part and PartDesign shapes: choose one or turn it off</source>
         <translation>Part と PartDesign の形状を Matcap、ゼブラ、抜き勾配で表示します。1つを選ぶか、オフにします</translation>
     </message>
@@ -1971,20 +2021,20 @@
 <context>
     <name>PimpMyFreeCAD_MatcapLights</name>
     <message>
-        <location line="+11" />
+        <location line="+11"/>
         <source>Matcap with FreeCAD lights</source>
         <translation>FreeCAD のライトで Matcap</translation>
     </message>
     <message>
-        <location line="+1" />
-        <source>Light the matcap with FreeCAD's headlight, backlight and fill light (Preferences &gt; Display &gt; 3D View). Off: the matcap's own studio light. Zebra, Metal and Draft are not affected</source>
+        <location line="+1"/>
+        <source>Light the matcap with FreeCAD&apos;s headlight, backlight and fill light (Preferences &gt; Display &gt; 3D View). Off: the matcap&apos;s own studio light. Zebra, Metal and Draft are not affected</source>
         <translation>FreeCAD のヘッドライト、バックライト、フィルライトで Matcap を照らします (設定 &gt; 表示 &gt; 3D ビュー)。オフ: Matcap 自身のスタジオライト。ゼブラ、メタル、抜き勾配には影響しません</translation>
     </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_Matcap_black</name>
     <message>
-        <location line="-55" />
+        <location line="-59"/>
         <source>Black plastic</source>
         <translation>黒いプラスチック</translation>
     </message>
@@ -1992,7 +2042,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_ceramic</name>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Ceramic</source>
         <translation>セラミック</translation>
     </message>
@@ -2000,7 +2050,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_clay</name>
     <message>
-        <location line="-3" />
+        <location line="-3"/>
         <source>Clay</source>
         <translation>クレイ</translation>
     </message>
@@ -2008,7 +2058,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_draft</name>
     <message>
-        <location line="+6" />
+        <location line="+6"/>
         <source>Draft analysis</source>
         <translation>抜き勾配解析</translation>
     </message>
@@ -2016,7 +2066,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_metal</name>
     <message>
-        <location line="-2" />
+        <location line="-2"/>
         <source>Metal</source>
         <translation>メタル</translation>
     </message>
@@ -2024,7 +2074,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_off</name>
     <message>
-        <location line="-5" />
+        <location line="-5"/>
         <source>Matcap off</source>
         <translation>Matcap オフ</translation>
     </message>
@@ -2032,7 +2082,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_plastic</name>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Plastic</source>
         <translation>プラスチック</translation>
     </message>
@@ -2040,7 +2090,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap_zebra</name>
     <message>
-        <location line="+4" />
+        <location line="+4"/>
         <source>Zebra</source>
         <translation>ゼブラ</translation>
     </message>
@@ -2048,12 +2098,12 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-340" />
+        <location line="-340"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign: cut a groove along a guide curve from a flat face or closed sketch (and to a second one). Edit GuidePoints, Tension and EndScale in the property view</source>
         <translation>PartDesign: 平らな面または閉じたスケッチから (2つ目まで) ガイド曲線に沿って溝をカットします。プロパティビューで GuidePoints、Tension、EndScale を編集します</translation>
     </message>
@@ -2061,12 +2111,12 @@
 <context>
     <name>PimpMyFreeCAD_RailPipe</name>
     <message>
-        <location line="+2" />
+        <location line="+2"/>
         <source>Rail Pipe</source>
         <translation>Rail Pipe</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
         <translation>PartDesign: 平らな面または閉じたスケッチから2つ目または自由端まで、ガイド曲線に沿ってパイプを追加します。プロパティビューで GuidePoints、Tension、EndScale を編集します</translation>
     </message>
@@ -2074,38 +2124,38 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+317" />
+        <location line="+317"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe を専用のボディに作成</translation>
     </message>
     <message>
-        <location line="+1" />
-        <source>PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with SubShapeBinders), so pipes don't recompute and fuse together. Fuse the Bodies later if you need one solid</source>
+        <location line="+1"/>
+        <source>PartDesign: each new Rail Pipe gets its own Body (its profiles are bound with SubShapeBinders), so pipes don&apos;t recompute and fuse together. Fuse the Bodies later if you need one solid</source>
         <translation>PartDesign: 新しい Rail Pipe ごとに専用のボディを作成し (プロファイルは SubShapeBinder でつながります)、パイプがまとめて再計算・融合されないようにします。1つのソリッドが必要なら後でボディを結合してください</translation>
     </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_Relink</name>
     <message>
-        <location line="+110" />
+        <location line="+114"/>
         <source>Relink objects to Pimp My FreeCAD...</source>
         <translation>オブジェクトを Pimp My FreeCAD に再リンク...</translation>
     </message>
     <message>
-        <location line="+1" />
-        <source>Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an older version, or with SubD Modeler's Rail Pipe) and link them after you confirm</source>
+        <location line="+1"/>
+        <source>Find objects that look like Pimp My FreeCAD objects but are not linked to it (made with an older version, or with SubD Modeler&apos;s Rail Pipe) and link them after you confirm</source>
         <translation>Pimp My FreeCAD のオブジェクトに似ているがリンクされていないオブジェクト (古いバージョンや SubD Modeler の Rail Pipe で作成したもの) を探し、確認後にリンクします</translation>
     </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_StepCheck</name>
     <message>
-        <location line="-23" />
+        <location line="-23"/>
         <source>STEP check</source>
         <translation>STEP チェック</translation>
     </message>
     <message>
-        <location line="+1" />
+        <location line="+1"/>
         <source>Check the selected shapes for STEP export: valid, closed, tolerances, and what comes back after a test export. The shapes do not change</source>
         <translation>選択した形状を STEP エクスポート向けにチェックします: 有効性、閉じているか、許容差、テストエクスポート後に戻ってくる内容。形状は変更されません</translation>
     </message>
@@ -2113,14 +2163,14 @@
 <context>
     <name>Workbench</name>
     <message>
-        <location filename="../../init_gui.py" line="+21" />
-        <location line="+8" />
-        <location line="+1" />
+        <location filename="../../init_gui.py" line="+20"/>
+        <location line="+8"/>
+        <location line="+1"/>
         <source>Pimp My FreeCAD</source>
         <translation>Pimp My FreeCAD</translation>
     </message>
     <message>
-        <location line="-8" />
+        <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep</source>
         <translation>PartDesign と Part のための追加モデリングツール: 編集可能なガイド曲線に沿った Rail Pipe / Rail Groove、Magic Pad、Magic Loft、Dome、Body Sweep</translation>
     </message>

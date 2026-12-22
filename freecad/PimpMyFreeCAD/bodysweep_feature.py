@@ -19,7 +19,8 @@ from . import ICONPATH
 
 ORIENT = ["Follow path", "World Z"]
 # Raytraced: experimental (bodysweep_raytraced), falls back to Exact;
-# Analytic: arcs + exact revolve, 2D (planar) paths only (bodysweep_arcs)
+# Analytic: 2D (planar) paths: arcs + exact revolve (bodysweep_arcs); 3D paths, and what that cannot do: closed-form
+# envelope of prisms along the path and of turned solids (bodysweep_analytic3d)
 METHODS = ["Raytraced", "Exact", "Analytic"]
 LAST_NOTES = []                   # notes of the last compute (method used, fall-backs), shown in the panel
 TWIST_MAX = 360.0
@@ -94,7 +95,21 @@ def _path_points(edges):
 
 
 def analytic_fits(obj, edges):
-    """True when the path is 2D (planar) and the tool is a constant-section solid the Analytic method can sweep."""
+    """True when the Analytic method can sweep this tool along this path: a 2D (planar) path with a constant-section
+    solid, or any smooth open path with a prism that points along it or a turned solid."""
+    tool = tool_shape(obj)
+    return _fits_2d(tool, edges) or (not isinstance(tool, str) and _fits_3d(tool, edges))
+
+
+def _fits_3d(tool, edges):
+    try:
+        from . import bodysweep_analytic3d as a3
+        return a3.fits(tool, edges)
+    except Exception:
+        return False
+
+
+def _fits_2d(tool, edges):
     try:
         from . import bodysweep_arcs as arcs
         pts = _path_points(edges)
@@ -103,7 +118,6 @@ def analytic_fits(obj, edges):
         fr = arcs.path_frame(pts)
         if isinstance(fr, str):
             return False
-        tool = tool_shape(obj)
         if isinstance(tool, str):
             return True                                    # no tool yet: the path alone decides
         tl = tool.copy()
@@ -114,8 +128,8 @@ def analytic_fits(obj, edges):
 
 
 def auto_method(obj):
-    """When a path (or tool) is chosen: a 2D path with a suitable tool selects the Analytic method; if it does not fit,
-    Analytic is taken off again. Returns the method."""
+    """When a path (or tool) is chosen: a path and tool the Analytic method can do select it; if they do not fit, Analytic
+    is taken off again. Returns the method."""
     edges = path_edges(obj)
     if isinstance(edges, str) or not hasattr(obj, "Method"):
         return None
@@ -144,7 +158,8 @@ def method_prop(obj):
     if "Method" not in obj.PropertiesList:
         obj.addProperty("App::PropertyEnumeration", "Method", "Body Sweep",
                         "Raytraced (experimental): works for most solids, falls back to Exact. Exact: exact sections and "
-                        "corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only, exact and fast (seconds)")
+                        "corner tracks (convex tools, minutes). Analytic: exact and fast (seconds); 2D (planar) paths, and "
+                        "3D paths with a prism along the path or a turned tool")
         obj.Method = METHODS
         obj.Method = "Exact"
     elif list(obj.getEnumerationsOfProperty("Method")) != METHODS:       # older file: Fast was removed
@@ -235,8 +250,9 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
 
 
 def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
-    """Analytic arc method (2D / planar paths only): the path is split into circular arcs and every arc is swept by an
-    exact revolve (bodysweep_arcs). Solid or error text; no fall-back, the panel shows why it does not apply."""
+    """Analytic method. 2D (planar) paths: the path is split into circular arcs and every arc is swept by an exact revolve
+    (bodysweep_arcs). 3D paths, and planar ones that cannot be done that way: the envelope from formulas
+    (bodysweep_analytic3d). Solid or error text; no fall-back, the panel shows why it does not apply."""
     import numpy as np
     from . import bodysweep as bs
     from . import bodysweep_arcs as arcs
@@ -254,9 +270,28 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         if off < 0:
             return translate("PimpMyFreeCAD", "Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method")
         q["merge"] = False
-    r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
-    if not isinstance(r, str) and arcs.sweep.notes:
-        LAST_NOTES.append(arcs.sweep.notes)
+    r = None
+    planar = not isinstance(arcs.path_frame(pts), str)
+    if planar:
+        r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
+        if not isinstance(r, str) and arcs.sweep.notes:
+            LAST_NOTES.append(arcs.sweep.notes)
+    if r is None or (isinstance(r, str) and r != "cancelled"):
+        why = _analytic3d_options(q)
+        if why is None:
+            from . import bodysweep_analytic3d as a3
+            t3 = _offset_sharp(tool, off, p.get("join", "Round")) if off > 1e-9 else tool
+            r3 = t3 if isinstance(t3, str) else a3.sweep(t3, edges, cancel=cancel, progress=progress)
+            if not isinstance(r3, str):
+                if a3.sweep.notes:
+                    LAST_NOTES.append(a3.sweep.notes)
+                if off > 1e-9:
+                    LAST_NOTES.append("offset %.3f" % off)
+                return r3                                  # the offset is already in it
+            if r is None or r3 == "cancelled":             # both failed: the 2D method's reason
+                r = r3
+        elif r is None:
+            r = why
     if isinstance(r, str) or abs(off) <= 1e-9:
         return r
     # Minkowski sums are associative: sweep(tool offset by d) == (sweep of the tool) offset by d
@@ -270,6 +305,32 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         return translate("PimpMyFreeCAD", "Body Sweep: the tool could not be offset by %.3f mm") % off
     LAST_NOTES.append("offset %.3f" % off)
     return o2
+
+
+def _offset_sharp(tool, off, join):
+    """The tool grown by off with sharp corners: a prism stays a prism and a turned solid a turned one, so the envelope
+    formulas still apply (with round corners they would not). Solid or error text."""
+    if join != "Sharp":
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only")
+    try:
+        o = tool.makeOffsetShape(off, 1e-4 * max(tool.BoundBox.DiagonalLength, 1.0), join=2, fill=False)
+        o = o.Solids[0] if o.Solids else Part.Solid(Part.Shell(o.Faces))
+        if o.isValid() and o.Volume > tool.Volume:
+            return o
+    except Exception:
+        pass
+    return translate("PimpMyFreeCAD", "Body Sweep: the tool could not be offset by %.3f mm") % off
+
+
+def _analytic3d_options(p):
+    """The settings the closed-form envelope needs (as the 2D method): error text or None."""
+    if p.get("has_support"):
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): a support face is not supported; remove it or use another method")
+    if p.get("orient") != "path":
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)")
+    if abs(p.get("twist_deg", 0.0)) > 1e-9:
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): twist is not supported; set it to 0 or use another method")
+    return None
 
 
 def _freecadcmd():

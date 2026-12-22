@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Body Sweep, Analytic method: 3D paths.** The method worked on planar paths only. On 3D paths it now calculates the
+  envelope from formulas (new module `bodysweep_analytic3d.py`): every wall is one continuous surface from the start to the
+  end of the path, in a few seconds. It takes prisms along the path (box, L, T, D, stepped ones, with fillets) and turned
+  tools (cylinder, hourglass, screw head) behind the start of the path. Other tools, closed paths and bends tighter than the
+  tool are refused with the reason. Offset works on 3D paths with Sharp corners.
+- The method is now called **Analytic** (was *Analytic (2D paths only)*) and is also selected by itself on 3D paths when the
+  tool fits. Saved documents are not affected. Planar paths still use the arc method first; the new one is tried when that
+  does not apply.
+- New test `tests/fc_bodysweep_analytic3d.py`.
+
 ## 0.6.0 (2026-12-20)
 
 ### Add-on structure (FreeCAD Addon Index review)

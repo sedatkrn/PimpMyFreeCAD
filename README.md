@@ -171,11 +171,17 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
   hourglass). If it fails it falls back to the exact method, so most shapes finish; if none works, a message says the shape is
   outside the tool's limits. *Exact* is slower (minutes) and for convex tools. It runs in a separate process: FreeCAD stays
   responsive and *Stop* ends it.
-- **Analytic (2D paths only):** cuts the planar path into circular arcs and sweeps each one exactly by revolving the tool's
-  faces; seconds instead of minutes. Needs a planar path, a tool with flat or Z-axis round faces, *Follow path*, no twist,
-  offset or support face; otherwise it says why it does not apply (it does not fall back). Because it is this fast, the
-  panel keeps a see-through preview up to date while you change the inputs, with the arc and layer count and an
-  independent volume check; press OK to apply it.
+- **Analytic:** computes the swept surfaces directly; seconds instead of minutes. It is selected by itself when the path and
+  the tool fit, and otherwise says why it does not apply (it does not fall back). Needs *Follow path*, no twist and no
+  support face. Because it is this fast, the panel keeps a see-through preview up to date while you change the inputs;
+  press OK to apply it.
+  - *2D (planar) paths:* the path is cut into circular arcs and each one is swept exactly by revolving the tool's faces.
+    For tools with flat or Z-axis round faces.
+  - *3D paths:* every wall is one continuous surface from start to end, calculated from the envelope formulas. For prisms
+    along the path (box, L, T, D and stepped ones like a hammer, also with fillets) and for turned tools (cylinder,
+    hourglass, screw head) that lie behind the start of the path. The path must be smooth and open, without bends tighter
+    than the tool. Not supported yet: tools with holes, prisms at an angle to the path, turned tools with a flat shoulder,
+    and Offset with Round corners (Sharp works). Convex corners of the walls carry a 0.01 mm chamfer.
 - **Offset:** clearance. The swept volume grows by this much on every side, so a channel can be wider than the part that runs
   through it (Round or Sharp corners; negative shrinks).
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes

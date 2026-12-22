@@ -125,14 +125,14 @@ class Panel(object):
         grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Method")), 4, 0)
         bf.method_prop(obj)
         self.method = QtWidgets.QComboBox()
-        for v, text in zip(bf.METHODS, (translate("PimpMyFreeCAD", "Ray-traced (experimental)"), translate("PimpMyFreeCAD", "Exact"), translate("PimpMyFreeCAD", "Analytic (2D paths only)"))):
+        for v, text in zip(bf.METHODS, (translate("PimpMyFreeCAD", "Ray-traced (experimental)"), translate("PimpMyFreeCAD", "Exact"), translate("PimpMyFreeCAD", "Analytic"))):
             self.method.addItem(text, v)
         self.method.setToolTip(translate("PimpMyFreeCAD", "Ray-traced (experimental, default): works for most solids, tries a shadow-cap method "
                                  "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
-                                 "sections and corner tracks (convex tools, minutes). Analytic: 2D (planar) paths only; the path is split "
-                                 "into circular arcs and swept exactly (seconds); needs Follow path, no twist, no "
-                                 "offset, a tool made of constant sections (extrusions, T / cross profiles, "
-                                 "cylinders)"))
+                                 "sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: "
+                                 "tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms "
+                                 "along the path, also stepped, and turned tools behind the path start. Needs Follow path and "
+                                 "no twist"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())
@@ -248,7 +248,7 @@ class Panel(object):
         self._schedule_preview()
 
     def _auto_method(self):
-        """A 2D path with a suitable tool selects the Analytic method by itself (a later manual choice stays)."""
+        """A path and tool the Analytic method can do select it by themselves (a later manual choice stays)."""
         m = bf.auto_method(self.obj)
         if m is not None and bf.METHODS.index(m) != self.method.currentIndex():
             self.method.setCurrentIndex(bf.METHODS.index(m))          # (also updates the Tolerance / merge state)
