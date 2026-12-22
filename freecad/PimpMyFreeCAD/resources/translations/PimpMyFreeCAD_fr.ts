@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+34"/>
+        <location filename="../../bodysweep_feature.py" line="+35"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep : sélectionnez le solide outil</translation>
     </message>
@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+523"/>
+        <location filename="../../bodysweep_gui.py" line="+526"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep : le balayage a échoué (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Body Sweep : la découpe dans le corps a échoué</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-422"/>
+        <location filename="../../bodysweep_gui.py" line="-425"/>
         <source>Edit Body Sweep</source>
         <translation>Modifier Body Sweep</translation>
     </message>
@@ -492,12 +492,17 @@
         <translation>Montre où se trouve l&apos;outil sur la trajectoire. Une simple image (maillage grossier) : rien n&apos;est calculé ni modifié. De retour au début, elle disparaît</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+54"/>
+        <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
+        <translation>La trajectoire est verticale à un endroit : la méthode Exacte ne peut pas y garder le Z global vers le haut. Utilisez « Suivre la trajectoire » ou la méthode Ray-traced</translation>
+    </message>
+    <message>
+        <location line="+250"/>
         <source>Preview (press OK to apply)</source>
         <translation>Aperçu (appuyez sur OK pour appliquer)</translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-356"/>
         <source>Offset</source>
         <translation>Décalage</translation>
     </message>
@@ -562,7 +567,7 @@
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+104"/>
         <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>

@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+34"/>
+        <location filename="../../bodysweep_feature.py" line="+35"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Body Sweep: izaberite telo alata</translation>
     </message>
@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+523"/>
+        <location filename="../../bodysweep_gui.py" line="+526"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Body Sweep: izvlačenje nije uspelo (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Body Sweep: isecanje iz tela nije uspelo</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-422"/>
+        <location filename="../../bodysweep_gui.py" line="-425"/>
         <source>Edit Body Sweep</source>
         <translation>Uredi Body Sweep</translation>
     </message>
@@ -492,12 +492,17 @@
         <translation>Prikazuje gde se alat nalazi na putanji. Samo slika (gruba mreža): ništa se ne računa niti menja. Kada se vrati na početak, nestaje</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+54"/>
+        <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
+        <translation>Putanja je negde vertikalna: metoda Tačno tamo ne može da zadrži svetsku Z osu nagore. Koristite „Prati putanju“ ili metodu Ray-traced</translation>
+    </message>
+    <message>
+        <location line="+250"/>
         <source>Preview (press OK to apply)</source>
         <translation>Pregled (pritisnite OK da primenite)</translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-356"/>
         <source>Offset</source>
         <translation>Pomak</translation>
     </message>
@@ -562,7 +567,7 @@
         <translation>Zaustavi</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+104"/>
         <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>

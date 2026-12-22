@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+34"/>
+        <location filename="../../bodysweep_feature.py" line="+35"/>
         <source>Body Sweep: select the tool solid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -324,7 +324,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+523"/>
+        <location filename="../../bodysweep_gui.py" line="+526"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -339,7 +339,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-422"/>
+        <location filename="../../bodysweep_gui.py" line="-425"/>
         <source>Edit Body Sweep</source>
         <translation type="unfinished"></translation>
     </message>
@@ -491,12 +491,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+54"/>
+        <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+250"/>
         <source>Preview (press OK to apply)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-356"/>
         <source>Offset</source>
         <translation type="unfinished"></translation>
     </message>
@@ -561,7 +566,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+104"/>
         <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>

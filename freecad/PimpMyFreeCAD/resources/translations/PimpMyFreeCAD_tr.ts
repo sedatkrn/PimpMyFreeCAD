@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+34"/>
+        <location filename="../../bodysweep_feature.py" line="+35"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Gövde Süpürme: alet katısını seçin</translation>
     </message>
@@ -325,7 +325,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+523"/>
+        <location filename="../../bodysweep_gui.py" line="+526"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Gövde Süpürme: süpürme başarısız (%s)</translation>
     </message>
@@ -340,7 +340,7 @@
         <translation>Gövde Süpürme: Body&apos;den kesme başarısız</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-422"/>
+        <location filename="../../bodysweep_gui.py" line="-425"/>
         <source>Edit Body Sweep</source>
         <translation>Gövde Süpürmeyi düzenle</translation>
     </message>
@@ -492,12 +492,17 @@
         <translation>Aletin yolun neresinde olduğunu gösterir. Yalnızca görüntüdür (kaba ağ): hiçbir şey hesaplanmaz ya da değişmez. Başa dönünce kaybolur</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+54"/>
+        <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
+        <translation>Yol bir yerde dikey: Kesin yöntem orada Dünya Z yukarı yönünü koruyamaz. Yolu takip et ya da Işın izleme yöntemini kullanın</translation>
+    </message>
+    <message>
+        <location line="+250"/>
         <source>Preview (press OK to apply)</source>
         <translation>Önizleme (uygulamak için Tamam)</translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-356"/>
         <source>Offset</source>
         <translation>Boşluk</translation>
     </message>
@@ -562,7 +567,7 @@
         <translation>Durdur</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+104"/>
         <location line="+123"/>
         <location line="+67"/>
         <source>Up to date</source>

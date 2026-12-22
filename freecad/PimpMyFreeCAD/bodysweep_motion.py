@@ -11,6 +11,24 @@ ANGLE = 0.05                                               # rad, facets of the 
 POINTS = 1500                                              # path samples, whatever the length
 
 
+def _z_ups(pts):
+    """World Z up. Where the path is vertical that says nothing: the last direction is kept, as the ray-traced method does
+    (the Exact method refuses such a path)."""
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    tg = np.gradient(pts, s, axis=0)
+    tg /= np.linalg.norm(tg, axis=1, keepdims=True)
+    ups = np.array([0, 0, 1.0]) - tg * tg[:, 2:3]
+    n = np.linalg.norm(ups, axis=1)
+    last = np.array([1.0, 0, 0])
+    for i in range(len(ups)):
+        if n[i] < 1e-6:
+            ups[i] = last
+        else:
+            ups[i] /= n[i]
+            last = ups[i]
+    return ups, bool(n.min() < 1e-3)
+
+
 class ToolMotion(object):
     def __init__(self, tool, edges, orient="path", support=None, twist_deg=0.0):
         from . import bodysweep as bs
@@ -19,8 +37,14 @@ class ToolMotion(object):
         c = np.array([c.x, c.y, c.z])
         pts, _ = bs.guide_points(edges, c, step=sum(e.Length for e in edges) / float(POINTS))
         pts = pts[np.r_[True, np.linalg.norm(np.diff(pts, axis=0), axis=1) > 1e-9]]
-        ups = bs.surface_ups(support, pts) if support is not None else None
-        self.s, self.T, ups = frames_for(pts, orient, ups)
+        self.vertical = False                              # World Z on a path that is vertical somewhere
+        if support is not None:
+            ups = bs.surface_ups(support, pts)
+        elif orient == "path":
+            ups = None
+        else:
+            ups, self.vertical = _z_ups(pts)
+        self.s, self.T, ups = frames_for(pts, "path", ups)
         self.P, self.L = pts, float(self.s[-1])
         if twist_deg:
             th = (np.radians(twist_deg) * self.s / self.L)[:, None]
