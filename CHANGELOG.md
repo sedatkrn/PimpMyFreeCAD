@@ -12,6 +12,11 @@
   does not apply.
 - **Body Sweep panel: move the tool along the path.** A slider and a play button show the tool on the path, with every
   method, orientation and twist. Only a coarse mesh is drawn, outside the document.
+- **Body Sweep panel: preview for the Exact method too.** The swept solid shows see-through by itself, as with Analytic; OK
+  makes it the result. OK pressed while a preview is still being calculated is no longer forgotten.
+- **Fix (Body Sweep with an Offset, Ray-traced and Exact):** an up-to-date sweep could be taken for outdated and calculated
+  again, because the offset tool is not identical to the last digit every time. Sweeps saved with an Offset by earlier
+  versions are calculated once more at their next recompute.
 - New test `tests/fc_bodysweep_analytic3d.py`.
 
 ## 0.6.0 (2026-12-20)

@@ -326,8 +326,11 @@ class Panel(object):
             self._slide(self.slider.value())
 
     def _end_ghost(self):
-        self.play_timer.stop()
-        self._drop_ghost()
+        try:
+            self.play_timer.stop()
+            self._drop_ghost()
+        except RuntimeError:                               # Qt has deleted the panel already (document closed)
+            pass
 
     # --- durum ---
     def _tol_state(self):
@@ -438,9 +441,18 @@ class Panel(object):
             self.refresh()
 
     # --- arka plan hesabi ---
-    # --- preview: the Analytic method is fast, so the shape shows (transparent) without pressing anything ---
+    # --- preview: with the Analytic and the Exact method the shape shows (transparent) without pressing anything;
+    # a change of the inputs starts it again, Stop ends it, OK (also while it is computed) makes it the result ---
+    def _previews(self):
+        return bf.METHODS[self.method.currentIndex()] in ("Analytic", "Exact")
+
     def _schedule_preview(self):
-        if self.finished or bf.METHODS[self.method.currentIndex()] != "Analytic":
+        if self.finished:
+            return
+        if not self._previews():
+            if self.job is not None and self.job.get("preview"):
+                self.job["cancel"].set()                   # changed to a method without a preview
+            self._again = False
             return
         if self.job is not None:
             self.job["cancel"].set()                       # inputs changed: the running preview is outdated
@@ -449,7 +461,7 @@ class Panel(object):
         QtCore.QTimer.singleShot(400, self._preview_now)
 
     def _preview_now(self):
-        if self.finished or self.job is not None or bf.METHODS[self.method.currentIndex()] != "Analytic":
+        if self.finished or self.job is not None or not self._previews():
             return
         if bf.is_stale(self.obj):
             self.run(preview=True)
@@ -536,7 +548,7 @@ class Panel(object):
         o = self.obj
         o.SweptShape = res
         o.InputKey = job["key"]
-        if job.get("preview"):                             # shown transparent; targets are cut only on Compute / OK
+        if job.get("preview") and not self.after_ok:       # shown transparent; targets are cut only on Compute / OK
             o.touch()
             self.doc.recompute()
             self._style(True)
@@ -630,5 +642,8 @@ class Panel(object):
         self.timer.stop()
         if self.job is not None:
             self.job["cancel"].set()
-        self.doc.commitTransaction()
+        try:
+            self.doc.commitTransaction()
+        except ReferenceError:                             # the document was closed
+            pass
         Gui.Control.closeDialog()
