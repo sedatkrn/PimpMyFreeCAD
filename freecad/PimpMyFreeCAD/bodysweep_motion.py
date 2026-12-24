@@ -2,7 +2,10 @@
 # Pimp My FreeCAD - Body Sweep: the tool's position along the path, for the slider in the panel.
 # Copyright (c) 2026 Sedat Kuran - MIT License
 """Only a picture of the motion: nothing is swept. The tool is meshed once; moving it is one matrix per step.
-Same frames as the methods (Follow path / World Z / support face, twist spread evenly over the length)."""
+Every method has its own motion and the picture shows that one: the Ray-traced method starts a closed path at the point
+nearest to the tool, takes no support face, and turns a positive twist the other way than the Exact method."""
+import math
+
 import numpy as np
 
 import FreeCAD as App
@@ -30,14 +33,28 @@ def _z_ups(pts):
 
 
 class ToolMotion(object):
-    def __init__(self, tool, edges, orient="path", support=None, twist_deg=0.0):
+    def __init__(self, tool, edges, orient="path", support=None, twist_deg=0.0, method="exact"):
+        self.vertical, self.rt = False, None
+        if method == "raytraced":
+            import Part
+            from .bodysweep_raytraced import PathFrames
+            b = tool.BoundBox
+            self.rt = PathFrames(Part.Compound(edges), b.Center, step=min(0.5, max(b.XLength, b.YLength, b.ZLength) / 40),
+                                 mode="rmf" if orient == "path" else "zup", twist_deg=twist_deg)
+            self.L = self.rt.L
+            self.p0, self.M0 = self._frame(0.0)
+            self._ends = np.array(tuple(self.rt.P[0])), np.array(tuple(self.rt.P[-1]))
+            self.jump = self._jump(twist_deg)
+            return
+        if method == "analytic":                           # turns as the Ray-traced method; no support face either
+            support, twist_deg = None, -twist_deg
         from . import bodysweep as bs
         from .bodysweep_fast import frames_for
         c = tool.CenterOfMass
         c = np.array([c.x, c.y, c.z])
         pts, _ = bs.guide_points(edges, c, step=sum(e.Length for e in edges) / float(POINTS))
         pts = pts[np.r_[True, np.linalg.norm(np.diff(pts, axis=0), axis=1) > 1e-9]]
-        self.vertical = False                              # World Z, and the Exact method would refuse the path
+        # vertical: World Z, and the Exact method would refuse the path
         if support is not None:
             ups = bs.surface_ups(support, pts)
         elif orient == "path":
@@ -51,9 +68,19 @@ class ToolMotion(object):
             th = (np.radians(twist_deg) * self.s / self.L)[:, None]
             ups = ups * np.cos(th) + np.cross(self.T, ups) * np.sin(th)
         self.U = ups
+        self._ends = pts[0], pts[-1]
         self.p0, self.M0 = self._frame(0.0)
+        self.jump = self._jump(twist_deg)
+
+    def _jump(self, twist_deg):
+        """A closed path and a twist that is not a whole turn: the tool does not come back as it started."""
+        a, b = self._ends
+        return bool(np.linalg.norm(a - b) < 1e-3 and abs(math.remainder(twist_deg, 360.0)) > 1e-6)
 
     def _frame(self, s):
+        if self.rt is not None:
+            return tuple(np.array(q) for q in (lambda o, t, r, b: (tuple(o), np.column_stack([tuple(t), tuple(b), tuple(r)])))(
+                *self.rt.frame(s)))
         p, t, u = (np.array([np.interp(s, self.s, A[:, i]) for i in range(3)]) for A in (self.P, self.T, self.U))
         t /= np.linalg.norm(t)
         u -= t * (t @ u)

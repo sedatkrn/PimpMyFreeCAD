@@ -108,7 +108,12 @@ refused("tube", Part.makeCylinder(5, 12, o - t * 12, t).cut(Part.makeCylinder(3,
 tilted = box.copy()
 tilted.rotate(o, up, 25)
 refused("tilted box", tilted)
-refused("twist", box, twist_deg=90.0)
+refused("box with a twist", box, twist_deg=90.0)
+cyl = Part.makeCylinder(5, 16, o - t * 5 - up * 8, up)
+hg = cone.fuse(Part.makeCone(2.5, 6, 8, o - t * 6, up)).Solids[0]
+for tl, n in ((cyl, "cylinder"), (hg, "hourglass")):       # (the points are tested in fc_bodysweep_motion)
+    good(n + ", twist 180", tl, points=False, twist_deg=180.0)
+    good(n + ", World Z", tl, points=False, orient="z")
 h = Part.makeHelix(6, 30, 12).Edges[0]
 a, d = h.valueAt(h.FirstParameter), h.tangentAt(h.FirstParameter)
 refused("helix over itself", Part.makeCylinder(5, 8, a - d * 8, d), [h])
