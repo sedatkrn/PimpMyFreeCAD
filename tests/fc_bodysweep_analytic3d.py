@@ -138,6 +138,23 @@ arc = Part.Arc(V(0, 0, 0), V(800 * math.sin(a18 / 2), 0, 800 * (1 - math.cos(a18
 octa = [V(-60, 42.7 * math.cos(math.radians(45 * i)), 42.7 * math.sin(math.radians(45 * i))) for i in range(9)]
 good("octagon, planar path", Part.Face(Part.makePolygon(octa)).extrude(V(30, 0, 0)), [line, arc], points=False, faces=18)
 
+# a closed path round a cylinder, the tool across it: a ring without caps
+wave = Part.BSplineCurve()
+wave.interpolate([V(40 * math.cos(x), 40 * math.sin(x), 11.5 * math.cos(2 * x)) for x in np.linspace(0, 2 * math.pi, 48, endpoint=False)],
+                 PeriodicFlag=True)
+wave = wave.toShape()
+q0 = wave.valueAt(wave.getParameterByLength(60.0))
+rad = V(q0.x, q0.y, 0).normalize()
+pin = Part.makeCylinder(5, 16, q0 - rad * 8, rad)
+glass = Part.makeCone(5, 2.5, 6, q0 - rad * 6, rad).fuse(Part.makeCone(2.5, 5, 6, q0, rad)).Solids[0]
+for tl, n in ((pin, "cylinder"), (glass, "hourglass")):
+    for ori in ("path", "z"):
+        ring = good("%s, closed path, %s" % (n, ori), tl, [wave], points=False, orient=ori)
+        drum = Part.makeCylinder(40, 60, V(0, 0, -30))
+        slot = drum.cut(ring)
+        assert slot.isValid() and slot.Volume < drum.Volume - 5000, "groove round a cylinder"
+refused("closed path, quarter turn", pin, [wave], twist_deg=90.0)
+
 # tool, path and target in a moved Part: the sweep and the cut go there with them
 import FreeCAD as App  # noqa: E402
 

@@ -738,6 +738,16 @@ def _edge_sweep(tool, path, why):
 def recognise(tool, edges, orient="path", twist_deg=0.0):
     """(path, Turned or [Prism]); raises Unsupported. With a twist or World Z the path may be a RolledPath."""
     c = tool.CenterOfMass
+    from . import bodysweep_closed3d as c3
+    if c3.is_closed(edges):
+        path = c3.ClosedPath(edges, np.array([c.x, c.y, c.z]), orient, twist_deg)
+        t = turned_tool(tool, path)
+        if t is None:
+            raise Unsupported(c3.E_RING)
+        X = t.outline()
+        path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
+        c3.RingSweep(path, t, max(tool.BoundBox.DiagonalLength / 8.0, path.L / 300.0)).events()
+        return path, t
     if orient != "path" or abs(twist_deg) > 1e-9:
         from . import bodysweep_roll3d as r3
         path = r3.RolledPath(edges, np.array([c.x, c.y, c.z]), orient, twist_deg)
@@ -822,7 +832,11 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
         step = max(size / 8.0, path.L / 300.0)
         vol = None
         if isinstance(t, Turned):
-            if getattr(path, "turns", 0.0) > 1e-5:
+            if getattr(path, "closed", False):
+                from .bodysweep_closed3d import sweep_ring
+                s = sweep_ring(path, t, step, tick)
+                grids = None
+            elif getattr(path, "turns", 0.0) > 1e-5:
                 s = _rolled(path, t, step, tick)
                 grids = None
             else:
@@ -860,7 +874,9 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
     if s is None or s.Volume <= tool.Volume or (vol is not None and abs(s.Volume / vol - 1) > 0.005):
         return E_CLOSED
     sweep.notes = translate("PimpMyFreeCAD", "Analytic (3D): %d faces") % len(s.Faces)
-    if isinstance(t, Turned) and getattr(path, "turns", 0.0) > 1e-5 and _rolled.left_out > 0.005:
+    if getattr(path, "closed", False):
+        sweep.notes += translate("PimpMyFreeCAD", ", closed path: a ring without caps")
+    elif isinstance(t, Turned) and getattr(path, "turns", 0.0) > 1e-5 and _rolled.left_out > 0.005:
         sweep.notes += translate("PimpMyFreeCAD", ", a bump of %.3f mm at an end left out") % _rolled.left_out
     return s
 

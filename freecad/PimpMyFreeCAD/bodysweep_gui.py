@@ -187,7 +187,7 @@ class Panel(object):
                                  "tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms "
                                  "along the path, also stepped, turned tools behind the path start, and tools with flat faces "
                                  "whose contact edges stay the same. Twist and World Z: turned tools across the path and "
-                                 "prisms with flat sides along it"))
+                                 "prisms with flat sides along it. Closed paths: turned tools across the path"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())

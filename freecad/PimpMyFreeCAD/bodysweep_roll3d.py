@@ -42,6 +42,7 @@ def zero(f, a, b, fa, fb, n=11):
 
 class RolledPath(a3.Path):
     """The path with its frames rolled about the tangent: orient "path" or World Z, plus an even twist."""
+    lo, closed = 0.0, False                                # poses run from lo to hi
 
     def __init__(self, edges, hint, orient="path", twist_deg=0.0):
         super().__init__(edges, hint)
@@ -58,6 +59,7 @@ class RolledPath(a3.Path):
             rate = -self.T[:, 2] / n * (self.K * np.cross(self.T, z)).sum(1)
         tw = math.radians(twist_deg)
         psi, self.rate = psi + tw * self.s / self.L, rate + tw / self.L
+        self.hi = self.L
         self.turns = float(np.abs(psi).max())              # largest roll, rad
         c, s = np.cos(psi)[:, None], np.sin(psi)[:, None]
         self.U = c * self.U + s * W
@@ -72,7 +74,7 @@ class RolledPath(a3.Path):
     def fr(self, S):
         """Origins (n, 3) and frames (n, 3, 3), straight beyond the ends."""
         S = np.asarray(S, float)
-        q = np.clip(S, 0, self.L)
+        q = np.clip(S, self.lo, self.hi)
         P, T, U, W = self.frames(q.ravel())
         P = P + (S.ravel() - q.ravel())[:, None] * T
         F = np.empty(T.shape + (3,))
@@ -130,14 +132,14 @@ class Disc:
         out, G = [], self.p.fr(S)
         e = 1e-3 * self.R
         for sg in (1, -1):
-            t = np.clip(S - self.xc - sg * np.sqrt(np.maximum(self.R ** 2 - y ** 2, 0)), 0, self.p.L)
+            t = np.clip(S - self.xc - sg * np.sqrt(np.maximum(self.R ** 2 - y ** 2, 0)), self.p.lo, self.p.hi)
             for _ in range(4):                             # (u, v) runs almost straight over the disc: where it meets the rim
                 u, v, _z = self.at(t, S, y, G)
-                h = np.where(t + e > self.p.L, -e, e)
+                h = np.where(t + e > self.p.hi, -e, e)
                 u2, v2, _z = self.at(t + h, S, y, G)
                 du, dv = (u2 - u) / h, (v2 - v) / h
                 A, B, C = du * du + dv * dv, u * du + v * dv, u * u + v * v - self.R ** 2
-                t = np.clip(t + (-B - sg * np.sqrt(np.maximum(B * B - A * C, 0))) / A, 0, self.p.L)
+                t = np.clip(t + (-B - sg * np.sqrt(np.maximum(B * B - A * C, 0))) / A, self.p.lo, self.p.hi)
             out.append(t)
         return out
 
