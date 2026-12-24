@@ -345,7 +345,7 @@ def _snap_end(sw, s, U):
     """Tube end sections: where the envelope has settled onto the static end body's own cut (excess <= 1 %),
     use that exact cut, so the tube end ring IS the body's section and the two share one plane face."""
     te = getattr(sw, "tube_ends", None)
-    if sw.ends != "tube" or te is None or U is None:
+    if sw.ends != "tube" or te is None or U is None or getattr(sw, "free_ends", False):
         return U
     L = sw.path.L
     for k, se in ((0, te[0]), (-1, te[1])):
@@ -366,6 +366,64 @@ def _mid_stations(L, ds):
     if len(st) > 1 and L - st[-1] < 0.5 * ds:
         st = st[:-1]
     return np.r_[st, L]
+
+
+def _fixed_lattice(sw, stations, cache, features, seg_step, workers=None):
+    """Lattice whose strip boundaries are known beforehand: the corners of the tool's outline seen along the path.
+    Corners searched section by section appear and vanish when the tool turns; matched wrongly, the strips crossed and
+    the surface folded over itself.
+    features: rows (x_rear, x_front, y, z) in the tool's frame, anticlockwise in (y, z)."""
+    L = sw.path.L
+    st = np.unique(np.asarray(stations, float))
+    prefetch_sections(sw, st, cache, workers)
+    secs = []
+    for s in st:
+        P, M, U = cache[s]
+        if U is None or U.area < 1e-6:
+            continue
+        c = ccw_ring(U, 0.002)
+        secs.append(dict(s=s, P=P, M=M, c=c, cl=cum_len(c)))
+    K, nS = len(features), len(secs)
+    size = np.ptp(np.concatenate([T.V for T in sw.parts]), axis=0).max()
+    guess, turn, pos = np.zeros((nS, K, 2)), np.zeros((nS, K)), np.zeros((nS, K))
+    for i, S in enumerate(secs):
+        S["tr"] = turning_deg(S["c"])
+        for k, (xr, xf, y, z) in enumerate(features):
+            # the tool line through this corner sweeps the plane between these two poses; its middle is the corner
+            a, b = np.clip(S["s"] - xr, 0.0, L), np.clip(S["s"] - xf, 0.0, L)
+            Q = []
+            for q in (a, 0.5 * (a + b), b):
+                p, M = sw.path.at(q)
+                X = p + M @ np.array([S["s"] - q, y, z])
+                Q.append([(X - S["P"]) @ S["M"][:, 1], (X - S["P"]) @ S["M"][:, 2]])
+            guess[i, k] = Q[1]
+            r = 0.04 * size + np.linalg.norm(np.subtract(Q[0], Q[2]))
+            d = np.linalg.norm(S["c"] - Q[1], axis=1)
+            w = np.where(d < r, np.maximum(S["tr"], 0.0) * (1 - d / r), 0.0)
+            turn[i, k] = S["tr"][d < r].sum()
+            if w.sum() > 0:
+                S.setdefault("mean", {})[k] = (w[:, None] * S["c"]).sum(0) / w.sum()
+    sharp = np.median(turn, axis=0) > 20.0
+    for i, S in enumerate(secs):
+        for k in range(K):
+            q = S.get("mean", {}).get(k) if sharp[k] else None
+            pos[i, k] = project_arclen(S["c"], S["cl"], guess[i, k] if q is None else q)
+        Lp = S["cl"][-1]
+        rel = (pos[i] - pos[i, 0]) % Lp
+        if np.any(np.diff(rel) <= 0):
+            raise ValueError("the corners of the tool change their order on the section at %.2f mm" % S["s"])
+        pos[i] = pos[i, 0] + rel
+    seg = np.array([np.r_[pos[i, 1:], pos[i, 0] + S["cl"][-1]] - pos[i] for i, S in enumerate(secs)])
+    m = np.maximum(4, np.ceil(seg.max(0) / seg_step).astype(int))
+    # columns closer together beside the corners: a turning tool rounds them over a fraction of a millimetre
+    at = [(k, 0.25 * q / m[k] + 0.375 * (1 - np.cos(np.pi * q / m[k])) if sharp[k] or sharp[(k + 1) % K] else q / m[k])
+          for k in range(K) for q in range(m[k])]
+    rings = np.zeros((nS, len(at), 3))
+    for i, S in enumerate(secs):
+        uv = np.array([point_at(S["c"], S["cl"], pos[i, k] + seg[i, k] * f) for k, f in at])
+        rings[i] = S["P"] + uv[:, :1] * S["M"][:, 1] + uv[:, 1:] * S["M"][:, 2]
+    return dict(secs=secs, tracks=[dict.fromkeys(range(nS), 0) for _ in range(K)], pos=pos, m=m, N=int(m.sum()),
+                rings=rings, K=K, ends=sw.ends)
 
 
 def build_envelope(sw, ds_mid=5.0, n_end=8, corner_deg=12.0, corner_lo=4.0, match_mm=12.0, seg_step=2.0,
@@ -774,10 +832,11 @@ def check_intervals(env, sw, cache, workers=None):
 
 
 def build_envelope_adaptive(sw, tol=0.01, rev_tol=None, ds0=None, ds_min=0.25, ds_birth=1.0,
-                            tube_ext=(0.0, 0.0), fixed=(), max_iter=16, max_st=1500, log=None, workers=None, **kw):
+                            tube_ext=(0.0, 0.0), span=None, ramp0=0.0, features=None, fixed=(), max_iter=16, max_st=1500, log=None, workers=None, **kw):
     """Few stations where the envelope is calm, many where it changes: start sparse
     (path ends, tube ends and guide breaks always included), check every interval
     against a true mid section, split the ones that miss the tolerance, repeat.
+    span: (first, last) station given outright (the ends are built elsewhere).
     Interval ends where a corner track is born or dies are also split down to
     ds_birth, so new corners are located precisely."""
     import time
@@ -825,9 +884,20 @@ def build_envelope_adaptive(sw, tol=0.01, rev_tol=None, ds0=None, ds_min=0.25, d
     if e1 > 0:
         st.append(np.linspace(L, L + e1, max(2, int(np.ceil(e1 / ds0))) + 1))
     st = np.unique(np.r_[np.concatenate(st), [float(x) for x in fixed if 0 < x < L]])
+    if span is not None:
+        lo, hi = span
+        sw.free_ends = True
+        inner = [float(x) for x in fixed if lo + 2 * ds_min < x < hi - 2 * ds_min]
+        # the rows of the ends are close together: let the spacing grow from there, a sudden jump makes the fit swing
+        ramp = [r for r in np.cumsum(ramp0 * 1.7 ** np.arange(40)) if r < 0.5 * (hi - lo)] if ramp0 else []
+        ramp = [r for i, r in enumerate(ramp) if ramp0 * 1.7 ** i < ds0]
+        far = ramp[-1] if ramp else 0.0
+        mid = np.linspace(lo + far, hi - far, max(1, int(np.ceil((hi - lo - 2 * far) / ds0))) + 1)
+        st = np.unique(np.r_[lo, hi, mid, [lo + r for r in ramp], [hi - r for r in ramp], inner])
     t0 = time.time()
     for it in range(max_iter):
-        env = build_envelope(sw, stations=st, cache=cache, tube_ext=(e0, e1), coarse_gap=2 * ds_birth, workers=workers, **kw)
+        env = _fixed_lattice(sw, st, cache, features, kw.get("seg_step", 1.0), workers) if features is not None else \
+            build_envelope(sw, stations=st, cache=cache, tube_ext=(e0, e1), coarse_gap=2 * ds_birth, workers=workers, **kw)
         fwd, rev, mids = check_intervals(env, sw, cache, workers)
         sv = np.array([S["s"] for S in env["secs"]]); gap = np.diff(sv)
         bad = ((fwd > tol) | (rev > rev_tol)) & (gap > 2 * ds_min)

@@ -105,7 +105,16 @@ def column_curves(env, st_step=1, tol=0.005, deg=3, max_spans=400, log=None):
     def wild(P):
         Pc = P.reshape(-1, 3)
         return np.any(Pc < lo) or np.any(Pc > hi)
-    if err > tol or wild(P):
+    def swings():
+        """Between the rows the sparse fit must stay on the curve through all rows: with nearly as many knots as rows
+        it met every row and swung out by millimetres in between."""
+        from scipy.interpolate import make_interp_spline
+        t = np.r_[[0.0] * (deg + 1), inner, [1.0] * (deg + 1)]
+        um = np.unique(np.concatenate([u[:-1] + f * np.diff(u) for f in (0.25, 0.5, 0.75)]))
+        A = (BSpline.design_matrix(um, t, deg) @ P).reshape(len(um), -1, 3)
+        return _ring_dev(A, make_interp_spline(u, Y, k=min(deg, n - 1))(um).reshape(len(um), -1, 3)).max()
+
+    if err > tol or wild(P) or swings() > 2 * tol:
         # the sparse fit cannot follow a sharp change (or it swung out between rows: a helix with a flat-ended tool
         # square to the path, at the tube end): interpolate every row instead (one common knot vector for all
         # columns, exact through the data)

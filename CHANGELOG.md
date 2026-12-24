@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Body Sweep, Exact and Ray-traced: the ends are part of the solid.** Both methods fused half a tool onto each end; the seam
+  stayed visible as a line and an extra face, and the fuse was the slowest step. The sides now start on the tool's own outline and
+  the end is the tool's own surface (new module `bodysweep_ends.py`): a cylinder or a box sweeps to 6 faces, a ball to 3.
+- **Exact: tools with corners can twist.** The corners come from the tool and stay the same along the path; searched section by
+  section they were matched wrongly and the surface folded over itself. A box with 90 degrees of twist takes about a second.
+- **Ray-traced: round tools use the shadow caps again** (they always fell back to the slow method and gave some 50 slivers), and
+  convex tools are traced against the tool itself, without sections.
 - **Body Sweep, Analytic method: 3D paths.** The method worked on planar paths only. On 3D paths it now calculates the
   envelope from formulas (new module `bodysweep_analytic3d.py`): every wall is one continuous surface from the start to the
   end of the path, in a few seconds. It takes prisms along the path (box, L, T, D, stepped ones, with fillets) and turned
