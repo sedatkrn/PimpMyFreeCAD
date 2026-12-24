@@ -23,6 +23,8 @@
 - **Analytic method: tools with flat faces standing in any direction**, also with slanted walls (module `bodysweep_edges3d.py`).
   As long as the tool's contact edges stay the same along the path, every one of them sweeps a single surface: a tool that took
   114 seconds and gave 4958 faces now takes under 2 seconds and gives 18.
+- **Analytic method: closed paths** (3D or planar) for turned tools across the path, with Follow path, World Z and whole turns of
+  twist (module `bodysweep_closed3d.py`). There are no caps: 4 to 8 surfaces go once round and make a ring, in about a second.
 - **Twist of turned tools about ten times faster** (one search per pose, better root finding, no work done twice).
 - **Analytic method, planar paths: prisms with slanted walls** (hexagon, octagon) come out with smooth walls. They were cut
   into thin layers, which gave a staircase of hundreds of faces. Tools with level and upright walls still use the arcs.

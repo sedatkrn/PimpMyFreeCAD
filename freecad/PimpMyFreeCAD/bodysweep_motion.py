@@ -35,7 +35,8 @@ def _z_ups(pts):
 class ToolMotion(object):
     def __init__(self, tool, edges, orient="path", support=None, twist_deg=0.0, method="exact"):
         self.vertical, self.rt = False, None
-        if method == "raytraced":
+        from .bodysweep_closed3d import is_closed
+        if method == "raytraced" or (method == "analytic" and is_closed(edges)):       # (the same motion on a closed path)
             import Part
             from .bodysweep_raytraced import PathFrames
             b = tool.BoundBox
