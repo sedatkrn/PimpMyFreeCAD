@@ -298,6 +298,8 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
     res = out.get("res")
     if res is None or res.isNull() or not res.Solids:
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the sweep gave no solid")
+    if len(res.Solids) > 1:
+        LAST_NOTES.append(translate("PimpMyFreeCAD", "Exact: the ends could not be joined, the result is in %d pieces") % len(res.Solids))
     return res.Solids[0] if len(res.Solids) == 1 else res
 
 

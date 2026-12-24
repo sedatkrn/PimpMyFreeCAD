@@ -106,7 +106,7 @@ r = good("box with offset (sharp)", box, points=False, offset=0.5, join="Sharp")
 assert r.Volume > b0.Volume * 1.2
 
 refused("box, round offset", box, offset=0.5, join="Round")
-refused("cylinder over the path start", Part.makeCylinder(5, 16, o - up * 8, up))
+good("cylinder over the path start", Part.makeCylinder(5, 16, o - up * 8, up), faces=6)
 refused("tube", Part.makeCylinder(5, 12, o - t * 12, t).cut(Part.makeCylinder(3, 12, o - t * 12, t)).Solids[0])
 tilted = box.copy()
 tilted.rotate(o, up, 25)

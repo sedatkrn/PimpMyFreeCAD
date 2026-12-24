@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+328"/>
+        <location filename="../../bodysweep_feature.py" line="+330"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analytisch): eine Stützfläche wird nicht unterstützt; entfernen Sie sie oder verwenden Sie eine andere Methode</translation>
     </message>
@@ -100,7 +100,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-322"/>
+        <location filename="../../bodysweep_feature.py" line="-324"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: Das Werkzeug hat keinen Volumenkörper</translation>
     </message>
@@ -171,7 +171,7 @@
         <translation>Body Sweep (Analytisch): das Ergebnis ist nicht geschlossen; eine andere Methode versuchen</translation>
     </message>
     <message>
-        <location line="+786"/>
+        <location line="+796"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analytische Austragung: Hüllfläche bei %d von %d mm...</translation>
     </message>
@@ -232,20 +232,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+270"/>
+        <location line="+272"/>
         <location line="+28"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: Das Werkzeug konnte nicht um %.3f mm versetzt werden</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-280"/>
-        <location line="+201"/>
+        <location filename="../../bodysweep_feature.py" line="-282"/>
+        <location line="+203"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: Der Pfad konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-199"/>
+        <location filename="../../bodysweep_feature.py" line="-201"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: Pfad auswählen (Kanten oder eine Skizze)</translation>
     </message>
@@ -273,6 +273,11 @@
         <location line="+6"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Body Sweep: Die Austragung ergab keinen Volumenkörper</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Exact: the ends could not be joined, the result is in %d pieces</source>
+        <translation>Exakt: Die Enden konnten nicht verbunden werden, das Ergebnis besteht aus %d Teilen</translation>
     </message>
     <message>
         <location line="+23"/>

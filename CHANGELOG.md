@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1 (unreleased)
+
+- **Fix (Body Sweep, Exact): the calculation never came back** for a cylinder with rounded edges. The new ends of 0.7.0 did not
+  recognise a rounded edge, and the fuse used instead hung in FreeCAD's geometry kernel. Rounded edges now get the seamless ends
+  too (Exact and Ray-traced), and where the fuse is still needed it runs apart: it can be stopped and ends after two minutes.
+- **Analytic: the path may run through the tool.** Turned tools standing across the path (cylinder, cone, hourglass) had to lie
+  behind its start, or came out as a staircase of some 200 faces on planar paths. New module `bodysweep_centred.py`.
+- **Analytic: rounded edges.** Such tools may have rounded edges and round ends: a drink can sweeps to 14 smooth faces in about a
+  second. Without twist, on open paths, with the path through the tool's axis; elsewhere use Exact or Ray-traced.
+
 ## 0.7.0 (2026-12-24)
 
 - **Body Sweep, Exact and Ray-traced: the ends are part of the solid.** Both methods fused half a tool onto each end; the seam

@@ -370,29 +370,19 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
                 L_("hacim: OCC %.1f | ag %.1f | beklenen %.1f" % (res.Volume, mesh_volume(res, vt), exp))
         else:
             t = time.time()
-            # uc parcalarini tupe yapistir. Fuzzy fuse bazen sessizce gecersiz, 3 yuzlu, hacimsiz sonuc veriyordu
-            # (pahli kutu, burulmasiz 3B yol): sonuc denetlenir, baska fuzzy degerleri denenir; hicbiri tutmazsa tup
-            # ve uc parcalari tek bilesik olarak verilir (hedeften kesmek icin yeterli: cut bilesigi de kabul eder)
-            want = sol.Volume + sum(q.Volume for q in pieces)
-            res = None
-            for fz in ((fuzzy, 0.01, 1e-3, 0.0) if pieces else (None,)):
-                try:
-                    if fz is None:
-                        r_ = sol.copy()
-                    else:
-                        r_ = sol.fuse(pieces, fz) if fz > 0 else sol.fuse(pieces)
-                    try:
-                        r_ = r_.removeSplitter()
-                    except Exception:
-                        pass
-                    if r_.Solids and len(r_.Solids) == 1:
-                        r_ = r_.Solids[0]
-                except Exception:
-                    continue
-                if r_.isValid() and r_.Solids and 0.9 * sol.Volume <= r_.Volume <= 1.001 * want:
-                    res = r_
-                    break
-                L_("uc parcalari birlesimi gecersiz (fuzzy %s), yeniden deneniyor" % fz)
+            # uc parcalarini tupe yapistir (bodysweep_fuse_worker); tutmazsa tup ve uc parcalari tek bilesik olarak
+            # verilir (hedeften kesmek icin yeterli: cut bilesigi de kabul eder)
+            from . import bodysweep_fuse_worker as fw
+            from .bodysweep_feature import _freecadcmd
+            exe = _freecadcmd() if pieces else None
+            if not pieces:
+                res = sol
+            elif exe is None:
+                res = fw.glue(sol, pieces, fuzzy, L_)
+            else:                                          # OCC may never return from it: where it can be stopped
+                res = fw.glue_apart(exe, sol, pieces, fuzzy, lambda: cancel is not None and cancel.is_set(), log=L_)
+                if cancel is not None and cancel.is_set():
+                    raise Cancelled()
             if res is None:
                 L_("UYARI: uc parcalari yapistirilamadi, tup ve uc parcalari bilesik olarak verildi")
                 res = Part.makeCompound([sol] + pieces)

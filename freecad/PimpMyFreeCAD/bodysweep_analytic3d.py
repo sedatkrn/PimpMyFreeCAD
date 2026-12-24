@@ -768,12 +768,22 @@ def recognise(tool, edges, orient="path", twist_deg=0.0):
             path.ready.events()
             return path, t
     path = Path(edges, np.array([c.x, c.y, c.z]))
+    from .bodysweep_centred import centred_sweep
     t = turned_tool(tool, path)
     if t is not None:
         X = t.outline()
         path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
-        TurnedSweep(path, t, 2.5).events()
+        try:
+            TurnedSweep(path, t, 2.5).events()
+        except Unsupported:                                # the path runs through the tool
+            c = centred_sweep(path, tool)
+            if c is None:
+                raise
+            return path, c
         return path, t
+    c = centred_sweep(path, tool)                          # also with rounded edges
+    if c is not None:
+        return path, c
     try:
         parts = prism_parts(tool, path)
     except Unsupported as e:
@@ -843,7 +853,7 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
                 grids, flats = TurnedSweep(path, t, step, tick=tick).build()
         elif not isinstance(t, list):
             grids, flats, vol = t.build(step, tick=tick)
-            vol += tool.Volume
+            vol = None if vol is None else vol + tool.Volume
         else:
             wide = max(CHAMFER, 6e-4 * size)               # enough for OCC's strict check on a large tool too
             rolled = getattr(path, "turns", 0.0) > 1e-5

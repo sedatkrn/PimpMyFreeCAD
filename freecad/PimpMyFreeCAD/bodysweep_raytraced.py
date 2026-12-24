@@ -1365,6 +1365,45 @@ def _whole_or_part(f, sg):
     return [face]
 
 
+def _half_torus(f, sg):
+    """The half of a torus face (axis across x) that looks along sg * x, cut exactly at the plane through its axis; None
+    when that fails. A full turn is trimmed anew by its parameters: a cut whose plane holds the seam gave nothing."""
+    s = f.Surface
+    u0, u1, v0, v1 = f.ParameterRange
+    if abs(u1 - u0 - 2 * math.pi) < 1e-6:
+        try:
+            p = f.valueAt(u0, v0) - s.Center
+            a = V(s.Axis)
+            a.normalize()
+            r = p - a * (p * a)
+            x = r.normalize() * (1.0 if s.MajorRadius + s.MinorRadius * math.cos(v0) > 0 else -1.0)
+            y = a.cross(x)
+            c = V(s.Center)
+            q = f.valueAt(u0 + 0.1, v0) - s.Center             # does u turn with the axis or against it
+            if (q - a * (q * a)) * y < 0:
+                y = y * -1
+            u = math.atan2(sg * y.x, sg * x.x)                 # the direction that looks along the path
+            t = s.copy()
+            t.rotate(App.Placement(c, App.Rotation(a, math.degrees((u - math.pi / 2) * (1 if a.cross(x) * y > 0 else -1)))))
+            g = t.toShape(u0, u0 + math.pi, v0, v1)
+            if abs(g.Area / f.Area - 0.5) < 1e-6:
+                m = g.valueAt(u0 + math.pi / 2, (v0 + v1) / 2)
+                n, n0 = g.normalAt(u0 + math.pi / 2, (v0 + v1) / 2), f.normalAt(*s.parameter(m))
+                if n * n0 < 0:
+                    g.reverse()
+                if (m - c).x * sg > 0:
+                    return [g]
+        except Exception:
+            pass
+    try:
+        big = 10.0 * f.BoundBox.DiagonalLength
+        box = Part.makeBox(big, 2 * big, 2 * big, V(0, -big, -big))
+        box.Placement = App.Placement(V(s.Center), App.Rotation(V(1, 0, 0), (V(1, 0, 0) - V(s.Axis) * s.Axis.x) * -sg))
+        return f.cut(box).Faces or None
+    except Exception:
+        return None
+
+
 def _cap_faces(tl, sg, size):
     """sg=-1: faces facing against +x (start cap); sg=+1: facing along +x (end cap).
     Planar faces are taken whole, curved ones are split at the shadow line by a tiny shift."""
@@ -1402,6 +1441,14 @@ def _cap_faces(tl, sg, size):
                 kept.extend(f.cut(halfspace).Faces)
             except Exception:
                 curved.append(f)
+        elif f.Surface.TypeId == "Part::GeomToroid" and abs(f.Surface.Axis.x) < 2e-3:
+            # the rounded edge of a turned tool across the path: its shadow line lies in the plane through the axis (the
+            # tangent of the sampled path is off by some 1e-4 rad; the line moves by less than that)
+            g = _half_torus(f, sg)
+            if g is None:
+                curved.append(f)
+            else:
+                kept.extend(g)
         elif f.Surface.TypeId == "Part::GeomCone":
             pieces = _split_cone_at_silhouette(f, size)
             if pieces is None:

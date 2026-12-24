@@ -394,6 +394,21 @@ def _strip(cols, idx):
     return f.toShape(), [f.vIso(v).toShape() for v in (0.0, 1.0)]
 
 
+def _turned(srf, wire):
+    """(surface, outline) to try for a cap face. On a torus or a ball the outline bounds two faces: which one OCC takes
+    follows from the outline's direction, and with the surface's seam on the outline it may find none or a crooked one."""
+    yield srf, wire
+    if srf.TypeId in ("Part::GeomToroid", "Part::GeomSphere", "Part::GeomCylinder", "Part::GeomCone"):
+        back = wire.copy()
+        back.reverse()
+        yield srf, back
+        for a in (90.0, 270.0, 180.0):
+            q = srf.copy()
+            q.rotate(App.Placement(srf.Center, App.Rotation(srf.Axis, a)))
+            yield q, wire
+            yield q, back
+
+
 def _on_outline(face, sides, loop, tol):
     """The cap face again, its outline edges replaced by the very curves the sides end on (OCC does not sew a circle
     to a spline lying on it). loop: outline edges of the whole cap."""
@@ -412,12 +427,25 @@ def _on_outline(face, sides, loop, tol):
         if len(q) != 1:
             raise EndError("open cap outline")
         out.append(Part.Wire(q[0]))
-    f = Part.Face(face.Surface, out[0]) if len(out) == 1 else Part.Face(out)
-    if not f.isValid():
-        f.fix(tol, 1e-7, 4 * tol)
-    if not f.isValid() or abs(f.Area - face.Area) > 0.01 * face.Area:
-        raise EndError("cap face not rebuilt")
-    return f
+    good = None
+    for srf in _turned(face.Surface, out[0]) if len(out) == 1 else [None]:
+        try:
+            f = Part.Face(srf[0], srf[1]) if srf is not None else Part.Face(out)
+            if not f.isValid():
+                f.fix(tol, 1e-7, 4 * tol)
+            if not f.isValid() or abs(f.Area - face.Area) > 0.01 * face.Area:
+                continue
+        except Exception:
+            continue
+        good = good or f
+        try:
+            f.check(True)
+            return f
+        except Exception:                           # valid, but the strict check minds it: try the next one
+            continue
+    if good is not None:
+        return good
+    raise EndError("cap face not rebuilt")
 
 
 def _caps(faces, sides, pts, size, log):

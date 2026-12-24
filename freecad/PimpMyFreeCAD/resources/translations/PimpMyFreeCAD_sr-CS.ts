@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+328"/>
+        <location filename="../../bodysweep_feature.py" line="+330"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analitički): oslonačko lice nije podržano; uklonite ga ili koristite drugu metodu</translation>
     </message>
@@ -100,7 +100,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-322"/>
+        <location filename="../../bodysweep_feature.py" line="-324"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: alat nema puno telo</translation>
     </message>
@@ -171,7 +171,7 @@
         <translation>Body Sweep (Analitički): rezultat nije zatvoren; probajte drugu metodu</translation>
     </message>
     <message>
-        <location line="+786"/>
+        <location line="+796"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analitičko izvlačenje: obvojnica na %d od %d mm...</translation>
     </message>
@@ -232,20 +232,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+270"/>
+        <location line="+272"/>
         <location line="+28"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: alat nije moguće pomeriti za %.3f mm</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-280"/>
-        <location line="+201"/>
+        <location filename="../../bodysweep_feature.py" line="-282"/>
+        <location line="+203"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: putanju nije moguće pročitati</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-199"/>
+        <location filename="../../bodysweep_feature.py" line="-201"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: izaberite putanju (ivice ili skicu)</translation>
     </message>
@@ -273,6 +273,11 @@
         <location line="+6"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Body Sweep: izvlačenje nije dalo puno telo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Exact: the ends could not be joined, the result is in %d pieces</source>
+        <translation>Тачно: крајеви нису могли да се споје, резултат има %d делова</translation>
     </message>
     <message>
         <location line="+23"/>
