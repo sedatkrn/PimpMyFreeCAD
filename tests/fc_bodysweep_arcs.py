@@ -101,10 +101,14 @@ assert isinstance(sol5, str) and "prism along the path" in sol5, sol5
 print("box across a 3D path refused:", sol5)
 
 # 6. unsupported settings are refused with a clear message
-for kw in (dict(orient="z"), dict(twist_deg=30.0), dict(offset=-1.0)):
+for kw in (dict(twist_deg=30.0), dict(offset=-1.0)):
     s6, _ = run(box, [arc2], **kw)
     assert isinstance(s6, str), kw
 print("unsupported options refused")
+# on a level path World Z and Follow path are one and the same motion
+s6a, s6b = run(box, [arc2])[0], run(box, [arc2], orient="z")[0]
+assert not isinstance(s6b, str) and abs(s6a.Volume - s6b.Volume) < 1e-3, s6b
+print("World Z on a level path")
 
 # 7. positive offset = offset of the plain sweep (sweep of the offset tool); tool with a cone; arc tighter than the tool
 s7a, _ = run(box, [arc2])
