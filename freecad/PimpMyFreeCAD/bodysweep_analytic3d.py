@@ -38,7 +38,7 @@ E_PATH = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): 3D paths mus
 E_ENDS = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the path turns the other way too close to its end for this tool; use "
                            "another method")
 E_ROLL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with a twist or World Z the tool must be a turned solid (cylinders, "
-                           "cones) across the path; use another method")
+                           "cones) across the path or a prism with flat sides along it; use another method")
 E_CLOSED = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the result is not closed; try another method")
 
 
@@ -54,6 +54,7 @@ class Cancelled(Exception):
 class Path:
     """Points, tangents, curvature vectors (exact, from the edges) and rotation-minimizing frames over arc length;
     extended straight at both ends."""
+    _tab = None
 
     def __init__(self, edges, hint, samples=3000):
         total = sum(e.Length for e in edges)
@@ -106,14 +107,21 @@ class Path:
     def frames(self, t):
         """P, T, U, W (n, 3) at arc lengths t inside the path."""
         t = np.atleast_1d(np.asarray(t, float))
-
-        def ip(A):
-            return np.stack([np.interp(t, self.s, A[:, i]) for i in range(3)], 1)
-        P, T, U = ip(self.P), ip(self.T), ip(self.U)
-        T /= np.linalg.norm(T, axis=1)[:, None]
-        U -= (U * T).sum(1)[:, None] * T
-        U /= np.linalg.norm(U, axis=1)[:, None]
-        return P, T, U, np.cross(T, U)
+        if self._tab is None or self._tab[0] is not self.U:
+            self._tab = self.U, np.hstack([self.P, self.T, self.U])
+        A, s = self._tab[1], self.s
+        i = np.clip(np.searchsorted(s, t, side="right") - 1, 0, len(s) - 2)
+        f = np.clip((t - s[i]) / (s[i + 1] - s[i]), 0.0, 1.0)[:, None]
+        q = A[i] * (1 - f) + A[i + 1] * f
+        P, T, U = q[:, :3], q[:, 3:6], q[:, 6:]
+        T = T / np.sqrt(np.einsum("ij,ij->i", T, T))[:, None]
+        U = U - np.einsum("ij,ij->i", U, T)[:, None] * T
+        U = U / np.sqrt(np.einsum("ij,ij->i", U, U))[:, None]
+        W = np.empty_like(T)
+        W[:, 0] = T[:, 1] * U[:, 2] - T[:, 2] * U[:, 1]
+        W[:, 1] = T[:, 2] * U[:, 0] - T[:, 0] * U[:, 2]
+        W[:, 2] = T[:, 0] * U[:, 1] - T[:, 1] * U[:, 0]
+        return P, T, U, W
 
     def frame(self, s):
         """Origin and 3 x 3 frame (columns T, U, W) at s; straight beyond the ends."""
@@ -405,10 +413,15 @@ def sweep_prism(path, parts, step, tick=None):
                     raise Unsupported(E_TOOL)
     grids, rings, vol = [], [], 0.0
     for i, a, b in spans:
-        g, v = parts[i].build(a, b, step, tick=tick)
+        r = parts[i].build(a, b, step, tick=tick)
+        if len(r) == 4:                                    # RolledPrism: cut across the path, with its own end rows
+            g, r0, r1, v = r
+        else:
+            g, v = r
+            r0, r1 = [q[:, 0] for q in g], [q[:, -1] for q in g]
         grids += g
         vol += v
-        rings.append(([q[:, 0] for q in g], [q[:, -1] for q in g]))
+        rings.append((r0, r1))
     flats = [rings[0][0], rings[-1][1]] + [a[1] + b[0] for a, b in zip(rings[:-1], rings[1:])]
     return grids, flats, vol
 
@@ -713,6 +726,15 @@ def make_solid(grids, flats, tol=1e-3):
 
 
 # ------------------------------------------------------------------ entry points
+def _edge_sweep(tool, path, why):
+    """The tool as one whose contact edges stay the same (bodysweep_edges3d), or Unsupported with the text why."""
+    from .bodysweep_edges3d import EdgeSweep
+    try:
+        return EdgeSweep(path, tool)
+    except Unsupported as e:
+        raise Unsupported(str(e) if str(e) == E_TIGHT else why) from None
+
+
 def recognise(tool, edges, orient="path", twist_deg=0.0):
     """(path, Turned or [Prism]); raises Unsupported. With a twist or World Z the path may be a RolledPath."""
     c = tool.CenterOfMass
@@ -722,10 +744,18 @@ def recognise(tool, edges, orient="path", twist_deg=0.0):
         if path.turns > 1e-5:                              # (a planar path that is level or upright has no roll in World Z)
             t = turned_tool(tool, path)
             if t is None:
-                raise Unsupported(E_ROLL)
+                from .bodysweep_rollprism import RolledPrism
+                try:
+                    parts = [RolledPrism(q) for q in prism_parts(tool, path)]
+                except Unsupported:
+                    return path, _edge_sweep(tool, path, E_ROLL)
+                path.check_room(np.vstack([q.outline() for q in parts]), parts[-1].xb - parts[0].xa)
+                return path, parts
             X = t.outline()
             path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
-            r3.RolledSweep(path, t, 2.5).events()
+            size = max(tool.BoundBox.DiagonalLength, 1e-3)
+            path.ready = r3.RolledSweep(path, t, max(size / 8.0, path.L / 300.0))      # sweep() goes on with it
+            path.ready.events()
             return path, t
     path = Path(edges, np.array([c.x, c.y, c.z]))
     t = turned_tool(tool, path)
@@ -734,7 +764,10 @@ def recognise(tool, edges, orient="path", twist_deg=0.0):
         path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
         TurnedSweep(path, t, 2.5).events()
         return path, t
-    parts = prism_parts(tool, path)
+    try:
+        parts = prism_parts(tool, path)
+    except Unsupported as e:
+        return path, _edge_sweep(tool, path, str(e))
     path.check_room(np.vstack([q.outline() for q in parts]), parts[-1].xb - parts[0].xa)
     return path, parts
 
@@ -753,7 +786,8 @@ def _rolled(path, t, step, tick):
     first = None
     for na in (25, 33, 17):
         try:
-            w = RolledSweep(path, t, step, na=na, tick=tick)
+            w = path.ready if first is None and na == 25 else RolledSweep(path, t, step, na=na, tick=tick)
+            w.tick = tick
             s = make_solid(*w.build())
             _rolled.left_out = max(d.left_out for d in w.d)
             if s is None:
@@ -793,10 +827,26 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
                 grids = None
             else:
                 grids, flats = TurnedSweep(path, t, step, tick=tick).build()
+        elif not isinstance(t, list):
+            grids, flats, vol = t.build(step, tick=tick)
+            vol += tool.Volume
         else:
-            for q in t:                                    # wide enough for OCC's strict check on a large tool too
-                q.chamfer = max(CHAMFER, 6e-4 * size)
-            grids, flats, vol = sweep_prism(path, t, step, tick=tick)
+            wide = max(CHAMFER, 6e-4 * size)               # enough for OCC's strict check on a large tool too
+            rolled = getattr(path, "turns", 0.0) > 1e-5
+            for ch in (wide, 2 * wide, 4 * wide):
+                for q in t:
+                    q.chamfer = ch
+                grids, flats, vol = sweep_prism(path, t, step, tick=tick)
+                if not rolled:
+                    break
+                try:
+                    s = make_solid(grids, flats)
+                    for f in s.Faces:
+                        f.check(True)
+                    grids = None
+                    break
+                except Exception:                          # a corner strip that OCC minds: a little wider
+                    continue
         if progress:
             progress(translate("PimpMyFreeCAD", "Analytic sweep: building the solid..."))
         try:

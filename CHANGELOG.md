@@ -18,8 +18,12 @@
   again, because the offset tool is not identical to the last digit every time. Sweeps saved with an Offset by earlier
   versions are calculated once more at their next recompute.
 - **Body Sweep, Analytic method: Twist and World Z** for turned tools (cylinder, hourglass, screw head) across an open 3D path
-  (new module `bodysweep_roll3d.py`). Both are a roll of the tool about the path. Prisms are still refused with a twist or a
-  World Z that rolls the tool.
+  (new module `bodysweep_roll3d.py`). Both are a roll of the tool about the path.
+- **Analytic method: Twist and World Z for prisms along the path** (box, octagon, L, T; module `bodysweep_rollprism.py`).
+- **Analytic method: tools with flat faces standing in any direction**, also with slanted walls (module `bodysweep_edges3d.py`).
+  As long as the tool's contact edges stay the same along the path, every one of them sweeps a single surface: a tool that took
+  114 seconds and gave 4958 faces now takes under 2 seconds and gives 18.
+- **Twist of turned tools about ten times faster** (one search per pose, better root finding, no work done twice).
 - **Analytic method, planar paths: prisms with slanted walls** (hexagon, octagon) come out with smooth walls. They were cut
   into thin layers, which gave a staircase of hundreds of faces. Tools with level and upright walls still use the arcs.
 - **Fix (Body Sweep): tool and path inside a moved Part.** The Part's own position was ignored and the sweep appeared

@@ -58,14 +58,17 @@ def solid_points(tool, edges, m=70, steps=700, seed=1):
     return X, ins
 
 
-def good(name, tool, edges=None, points=True, faces=None, **kw):
+def good(name, tool, edges=None, points=True, faces=None, strict=True, **kw):
     edges = edges or [edge]
     t0 = time.time()
     r = bf.compute(tool, edges, None, dict(P, **kw))
     dt = time.time() - t0
     assert not isinstance(r, str), (name, r)
     assert r.isValid() and len(r.Solids) == 1 and r.Shells[0].isClosed(), name
-    r.check(True)
+    if strict:
+        r.check(True)
+    else:                                                  # (the whole check takes minutes on a twisted prism)
+        [f.check(True) for f in r.Faces]
     if faces:
         assert len(r.Faces) == faces, (name, len(r.Faces))
     bad = 0
@@ -107,8 +110,18 @@ refused("cylinder over the path start", Part.makeCylinder(5, 16, o - up * 8, up)
 refused("tube", Part.makeCylinder(5, 12, o - t * 12, t).cut(Part.makeCylinder(3, 12, o - t * 12, t)).Solids[0])
 tilted = box.copy()
 tilted.rotate(o, up, 25)
-refused("tilted box", tilted)
-refused("box with a twist", box, twist_deg=90.0)
+refused("box turned about one axis only", tilted)          # its level faces: the contact line wanders over them
+tilted.rotate(o, side, 20)
+good("box turned about two axes", tilted, points=False, faces=12)
+good("box, twist 90", box, points=False, strict=False, twist_deg=90.0)
+good("L, twist -120", prism([(-5, -6), (5, -6), (5, -2), (-1, -2), (-1, 6), (-5, 6)], -10, 0), points=False, strict=False, twist_deg=-120.0)
+good("box turned about two axes, twist 150", tilted, points=False, twist_deg=150.0)
+# slanted walls, 23 degrees off a planar path: each contact edge is one surface; the points of the tool prove it
+prof = [(-71.6, -25.1), (-71.6, 30.5), (-40.5, 54.4), (-32.9, 111.8), (23.6, 113.8), (57.9, 58.8), (103.7, 48.3), (107.3, -25.1)]
+bez = Part.BSplineCurve()
+bez.buildFromPolesMultsKnots([V(0, 0, 0), V(221.7, 532.4, 0), V(827.7, 237, 0), V(596.7, -334.2, 0)], [4, 4], [0., 1.], False, 3)
+good("slanted walls off the path", Part.Face(Part.makePolygon([V(x, 0, z) for x, z in prof + prof[:1]])).extrude(V(0, -33.57, 0)),
+     [bez.toShape()], faces=18)
 cyl = Part.makeCylinder(5, 16, o - t * 5 - up * 8, up)
 hg = cone.fuse(Part.makeCone(2.5, 6, 8, o - t * 6, up)).Solids[0]
 for tl, n in ((cyl, "cylinder"), (hg, "hourglass")):       # (the points are tested in fc_bodysweep_motion)

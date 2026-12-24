@@ -101,7 +101,7 @@ assert isinstance(sol5, str) and "prism along the path" in sol5, sol5
 print("box across a 3D path refused:", sol5)
 
 # 6. unsupported settings are refused with a clear message
-for kw in (dict(twist_deg=30.0), dict(offset=-1.0)):
+for kw in (dict(offset=-1.0),):
     s6, _ = run(box, [arc2], **kw)
     assert isinstance(s6, str), kw
 print("unsupported options refused")

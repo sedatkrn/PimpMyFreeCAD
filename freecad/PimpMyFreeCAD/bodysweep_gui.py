@@ -185,8 +185,9 @@ class Panel(object):
                                  "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
                                  "sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: "
                                  "tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms "
-                                 "along the path, also stepped, and turned tools behind the path start. Twist and World Z: "
-                                 "turned tools (cylinders, cones) across the path"))
+                                 "along the path, also stepped, turned tools behind the path start, and tools with flat faces "
+                                 "whose contact edges stay the same. Twist and World Z: turned tools across the path and "
+                                 "prisms with flat sides along it"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())

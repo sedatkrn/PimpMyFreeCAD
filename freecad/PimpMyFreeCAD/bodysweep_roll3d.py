@@ -23,6 +23,23 @@ def sm(y):
     return y * y * (3 - 2 * y)
 
 
+def zero(f, a, b, fa, fb, n=11):
+    """Roots of f between a and b (arrays; only where the signs differ): false position with the Illinois step."""
+    a, b, fa, fb = (np.array(q, float) for q in np.broadcast_arrays(a, b, fa, fb))
+    c = (a + b) / 2
+    for i in range(n):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            c = (a * fb - b * fa) / (fb - fa)
+        c = np.where(np.isfinite(c), c, (a + b) / 2)
+        if i % 4 == 3:                                     # never slower than halving for long
+            c = (a + b) / 2
+        fc = f(c)
+        up = fc * fa > 0
+        fa, fb = np.where(up, fc, fa / 2), np.where(up, fb / 2, fc)
+        a, b = np.where(up, c, a), np.where(up, b, c)
+    return c
+
+
 class RolledPath(a3.Path):
     """The path with its frames rolled about the tangent: orient "path" or World Z, plus an even twist."""
 
@@ -58,7 +75,9 @@ class RolledPath(a3.Path):
         q = np.clip(S, 0, self.L)
         P, T, U, W = self.frames(q.ravel())
         P = P + (S.ravel() - q.ravel())[:, None] * T
-        return P.reshape(S.shape + (3,)), np.stack([T, U, W], -1).reshape(S.shape + (3, 3))
+        F = np.empty(T.shape + (3,))
+        F[..., 0], F[..., 1], F[..., 2] = T, U, W
+        return P.reshape(S.shape + (3,)), F.reshape(S.shape + (3, 3))
 
     def station(self, q, S):
         """Stations of the points q (n, 3); S: first guess."""
@@ -89,16 +108,17 @@ class Disc:
         q = np.cross(w, self.C) + np.array([1.0, 0, 0])
         return np.array([self.n @ q, self.n @ np.cross(w, self.e1), self.n @ np.cross(w, self.e2)])
 
-    def at(self, t, S, y):
-        """Pose t's disc plane over the footprint (S, y): u, v in the disc and the height. Arrays of one shape."""
+    def at(self, t, S, y, over=None):
+        """Pose t's disc plane over the footprint (S, y): u, v in the disc and the height. Arrays of one shape.
+        over: the frames at S, if they are known already."""
         P, F = self.p.fr(t)
-        Q, G = self.p.fr(S)
+        Q, G = over or self.p.fr(S)
         o = P + F @ self.C - Q
         a, b = F @ self.e1, F @ self.e2
         x, l, m = G[..., 0], G @ self.e2, G @ self.m
 
         def d(p, q):
-            return (p * q).sum(-1)
+            return np.einsum("...i,...i->...", p, q)
         a1, b1, c1 = d(x, a), d(x, b), -d(x, o)
         a2, b2, c2 = d(l, a), d(l, b), y + self.y0 - d(l, o)
         D = a1 * b2 - a2 * b1
@@ -107,14 +127,14 @@ class Disc:
 
     def edges(self, S, y):
         """Poses whose front and whose rear rim pass over (S, y), held at the ends of the path."""
-        out = []
+        out, G = [], self.p.fr(S)
         e = 1e-3 * self.R
         for sg in (1, -1):
             t = np.clip(S - self.xc - sg * np.sqrt(np.maximum(self.R ** 2 - y ** 2, 0)), 0, self.p.L)
-            for _ in range(5):                             # (u, v) runs almost straight over the disc: where it meets the rim
-                u, v, _z = self.at(t, S, y)
+            for _ in range(4):                             # (u, v) runs almost straight over the disc: where it meets the rim
+                u, v, _z = self.at(t, S, y, G)
                 h = np.where(t + e > self.p.L, -e, e)
-                u2, v2, _z = self.at(t + h, S, y)
+                u2, v2, _z = self.at(t + h, S, y, G)
                 du, dv = (u2 - u) / h, (v2 - v) / h
                 A, B, C = du * du + dv * dv, u * du + v * dv, u * u + v * v - self.R ** 2
                 t = np.clip(t + (-B - sg * np.sqrt(np.maximum(B * B - A * C, 0))) / A, 0, self.p.L)
@@ -197,7 +217,8 @@ class Disc:
     def balance(self, S, y):
         """Front rim's height over the rear rim's, per unit of time between them."""
         tf, tr = self.edges(S, y)
-        return (self.at(tf, S, y)[2] - self.at(tr, S, y)[2]) / np.maximum(tr - tf, 1e-9)
+        G = self.p.fr(S)
+        return (self.at(tf, S, y, G)[2] - self.at(tr, S, y, G)[2]) / np.maximum(tr - tf, 1e-9)
 
     def root(self, S):
         """Where both rims are equally high, solved at the stations S up to the very edge of the footprint."""
@@ -208,11 +229,8 @@ class Disc:
         ok = fa * fb < 0                                   # (right at the contact the two rims are one: nothing to compare)
         if ok.sum() < len(S) / 2:
             raise Unsupported(E_ENDS)
-        for _ in range(40):
-            c = (a + b) / 2
-            up = self.balance(S, c) * fa > 0
-            a, b = np.where(up, c, a), np.where(up, b, c)
-        x = np.where(ok, ((a + b) / 2 - m) / h, 0.0)
+        c = zero(lambda q: self.balance(S, q), a, b, fa, fb)
+        x = np.where(ok, (c - m) / h, 0.0)
         return m + h * np.interp(S, S[ok], x[ok])
 
     def make_seam(self, sweep):
@@ -226,12 +244,8 @@ class Disc:
         lo, hi = mid - EDGE * hw, mid + EDGE * hw
         fa, fb = self.balance(S, lo), self.balance(S, hi)
         inside = fa * fb < 0
-        a, b = lo.copy(), hi.copy()
-        for _ in range(45):
-            c = (a + b) / 2
-            up = self.balance(S, c) * fa > 0
-            a, b = np.where(up, c, a), np.where(up, b, c)
-        y = np.where(inside, (a + b) / 2, np.where(np.abs(fa) < np.abs(fb), lo, hi))
+        c = zero(lambda q: self.balance(S, q), lo, hi, fa, fb)
+        y = np.where(inside, c, np.where(np.abs(fa) < np.abs(fb), lo, hi))
         self.inside = inside
         self.strength = np.abs(fb - fa)
         i, n = 0, len(S)                                   # outside the disc the seam may change sides: a straight walk
@@ -310,14 +324,8 @@ class Disc:
         i = np.nonzero(r[:-1] * r[1:] < 0)[0]
         if len(i) != 1:
             return None
-        a, b, fa = v[i[0]], v[i[0] + 1], r[i[0]]
-        for _ in range(45):
-            c = (a + b) / 2
-            if f(np.array([c]))[0] * fa > 0:
-                a = c
-            else:
-                b = c
-        return (a + b) / 2
+        i = i[0]
+        return float(zero(f, v[i:i + 1], v[i + 1:i + 2], r[i:i + 1], r[i + 1:i + 2], 14)[0])
 
     def seam0(self, S):
         return np.interp(S, self.sS, self.sy)
@@ -343,6 +351,8 @@ class Disc:
 
 
 class RolledSweep(a3.TurnedSweep):
+    d = None
+
     def __init__(self, path, tool, step, nh=4, na=25, tick=None):
         super().__init__(path, tool, step, nh, na, tick)
         d = np.abs(path.rate).max()
@@ -526,7 +536,8 @@ class RolledSweep(a3.TurnedSweep):
                                             for x, y, t in zip(h, r, th)]))
 
     def build(self):
-        self.events()
+        if self.d is None:
+            self.events()
         for k in range(len(self.t.pr) - 1):
             for left in (True, False):
                 self.grids.append(np.transpose([self.side(s, k, left) for s in self.S], (1, 0, 2)))
