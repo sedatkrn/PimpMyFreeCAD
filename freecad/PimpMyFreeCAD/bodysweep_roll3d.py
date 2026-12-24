@@ -14,7 +14,7 @@ from . import bodysweep_analytic3d as a3
 from .bodysweep_analytic3d import Unsupported, E_ENDS, E_PATH, E_TOOL, QT_TRANSLATE_NOOP
 
 E_VERTICAL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with World Z the path must not run vertically; use another method")
-SLIVER = 0.01          # mm: height that may be lost at the tip of an end copy
+SLIVER = 0.015         # mm: height that may be lost at the tip of an end copy
 EDGE = 0.95            # the seam stays inside this part of the disc; further out both rims are at the same height
 
 
@@ -198,6 +198,20 @@ class Disc:
         tf, tr = self.edges(S, y)
         return (self.at(tf, S, y)[2] - self.at(tr, S, y)[2]) / np.maximum(tr - tf, 1e-9)
 
+    def root(self, S):
+        """Where both rims are equally high, solved at the stations S up to the very edge of the footprint."""
+        lo, hi = self.width(S)
+        m, h = (lo + hi) / 2, (hi - lo) / 2 * 0.998
+        a, b = m - h, m + h
+        fa, fb = self.balance(S, a), self.balance(S, b)
+        if (fa * fb > 0).any():
+            raise Unsupported(E_ENDS)
+        for _ in range(40):
+            c = (a + b) / 2
+            up = self.balance(S, c) * fa > 0
+            a, b = np.where(up, c, a), np.where(up, b, c)
+        return (a + b) / 2
+
     def make_seam(self, sweep):
         """Lateral position of the seam over the station."""
         R, L = self.R, self.p.L
@@ -226,12 +240,14 @@ class Disc:
             while j < n and not inside[j]:
                 j += 1
             x = (y - mid) / hw
-            xa, xb = np.sign(x[i - 1] if i else x[i]) * EDGE, np.sign(x[j] if j < n else x[j - 1]) * EDGE
-            if i == 0:
+            xa, xb = x[i - 1] if i else 0.0, x[j] if j < n else 0.0
+            if i == 0 and j == n:
+                xa = xb = float(np.sign(np.median(x))) * EDGE
+            elif i == 0:
                 xa = xb
             elif j == n:
                 xb = xa
-            if xa * xb < 0 and S[j - 1] - S[i] < R:
+            if abs(xa - xb) > 0.3 and S[j - 1] - S[i] < R:
                 raise Unsupported(E_ENDS)
             y[i:j] = mid[i:j] + hw[i:j] * (xa + (xb - xa) * sm((S[i:j] - S[i]) / max(S[j - 1] - S[i], 1e-9)))
             i = j
@@ -339,260 +355,166 @@ class RolledSweep(a3.TurnedSweep):
             d.make_seam(self)
 
     def disc_wall(self, d):
-        """The two surfaces of one end disc, left and right of the seam, and the flat rest of the end copies."""
+        """The two surfaces of one end disc, left and right of the seam. Where the seam crosses an end copy, one half of
+        that copy stays flat and the other is lifted by the neighbouring poses: a fan from the rim's contact to the seam.
+        No corner of a face lies inside an edge of another one. Returns the rim angles where the end caps must be split."""
         L, R, na = self.p.L, d.R, self.na
-        ramp = min(3.0 * R, L / 3)
-        rim = {0: (d.ph[0], d.be[0]), -1: (d.ph[-1], d.be[-1])}
-        E = {}
-        gs = [d.g(0.0), d.g(L)]
-        flats, shared = [], None
-        for left in (True, False):
-            side = 1 if left else -1
-            mode = []
-            for k in (0, 1):                               # does this side start (end) at the rear or the front rim
-                mode.append(1 if (gs[k][2] * side if d.cross[k] else gs[k][0]) < 0 else -1)
-            S = self.S
-
-            def rows(S):
-                """The rows from the contact at S (left or right) to the other one; where they meet the seam."""
-                _p, _b, e = d.rim_at(S)
-                (q, Se, ye), (_q, So, yo) = e[left], e[not left]
-                w = (1 - sm(S / ramp)) * mode[0] + (1 - sm((L - S) / ramp)) * mode[1]    # they lean to the rims at the ends
-
-                def row(y):
-                    f = (y - yo[:, None]) / (ye - yo)[:, None]
-                    h = np.sqrt(np.maximum((ye[:, None] - y) * (y - yo[:, None]), 0))
-                    return So[:, None] + (Se - So)[:, None] * f + w[:, None] * h
-                lo, hi = np.minimum(ye, yo), np.maximum(ye, yo)
-                lo, hi = lo + 0.01 * (hi - lo), hi - 0.01 * (hi - lo)
-                yc = np.clip(d.seam(S + d.xc), lo, hi)
-                for _ in range(60):
-                    yc = 0.5 * yc + 0.5 * np.clip(d.seam(row(yc[:, None])[:, 0]), lo, hi)
-                return q, ye, yo, row, yc, row(yc[:, None])[:, 0]
-            sc = rows(S)[5]
-            cuts, at = {}, []
-            for k in (0, 1):                               # one row passes exactly where the seam leaves an end copy
-                if not d.cross[k] or mode[k] != (-1 if k == 0 else 1):
-                    continue
-                v = d.cross[k][1 if k == 0 else 0]
-                s0 = 0.0 if k == 0 else L
-                X = d.C + (1 if k == 0 else -1) * math.sqrt(R * R - v * v) * d.e1 + v * d.e2
-                q1 = self.put(s0, X)
-                S1, y1 = (float(z[0]) for z in d.foot(q1[None], np.array([s0 + X[0]])))
-                o = np.maximum.accumulate(sc)
-                j = min(max(int(np.searchsorted(o, S1)), 1), len(S) - 1)
-                a, b = S[max(j - 2, 0)], S[min(j + 1, len(S) - 1)]
-                for _ in range(30):
-                    t1 = (a + b) / 2
-                    if rows(np.array([t1]))[5][0] < S1:
-                        a = t1
-                    else:
-                        b = t1
-                if not 1e-3 * R < t1 < L - 1e-3 * R:
-                    raise Unsupported(E_ENDS)
-                at.append((k, t1, y1, q1))
-            ks, S = [0], [np.zeros(1)]
-            both = 1 if d.cross[0] and mode[0] < 0 else 0  # the piece of the seam that the two sides share
-            for i, (a, b) in enumerate(zip([0.0] + [c[1] for c in at], [c[1] for c in at] + [L])):
-                if i == both and shared is not None:       # the same nodes on it, so that both edges are one curve
-                    x, y = np.full(len(shared), a), np.full(len(shared), b)
-                    for _ in range(44):
-                        m = (x + y) / 2
-                        up = rows(m)[5] < shared
-                        x, y = np.where(up, m, x), np.where(up, y, m)
-                    S.append(np.r_[(x + y) / 2, b])
-                else:
-                    S.append(self.nodes(a, b)[1:])
-                ks.append(ks[-1] + len(S[-1]))
-            S = np.concatenate(S)
-            n = len(S)
-            for i, (k, _t, y1, q1) in enumerate(at):
-                cuts[k] = (ks[i + 1], y1, q1)
-            q, ye, yo, row, yc, sc = rows(S)
-            if shared is None:
-                shared = sc[ks[both] + 1:ks[both + 1]]
+        S, ramp = self.S, min(3.0 * R, L / 3)
+        mode, raised = [], []
+        for k, s in ((0, 0.0), (1, L)):
+            g = d.g(s)
+            if d.cross[k]:
+                mode.append(1 if k == 0 else -1)
+                raised.append(bool(g[2] > 0) if k == 0 else bool(g[2] < 0))        # is it the left half
             else:
-                sc[ks[both] + 1:ks[both + 1]] = shared
-            for m, y1, _q in cuts.values():
-                yc[m] = y1
-            for k, i in ((0, 0), (1, -1)):
-                if d.cross[k]:
-                    yc[i] = d.cross[k][0 if mode[k] < 0 else 1]
-            mid, hw = (ye + yo) / 2, np.abs(ye - yo) / 2
-            a1 = np.arccos(np.clip((yc - mid) / hw * side, -1, 1))
-            al = a1[:, None] * np.linspace(0, 1, na)
-            y = mid[:, None] + side * hw[:, None] * np.cos(al)
-            SS = row(y)
-            G = d.point(SS, y, d.top_of(SS, y))
-            G[:, 0] = q
-            for k, (m, _y, q1) in cuts.items():            # along the end copy the seam lies in its disc
-                j = slice(0, m) if k == 0 else slice(m + 1, n)
-                G[j, -1] = d.point(sc[j], yc[j], d.at(np.full(len(sc[j]), 0.0 if k == 0 else L), sc[j], yc[j])[2])
-                G[m, -1] = q1
-            for k, i in ((0, 0), (1, -1)):                 # the end rows are the rim itself
-                p, b = rim[i]
-                P0, F0 = self.p.fr(np.array(0.0 if i == 0 else L))
-                v1 = yc[i]
-                if d.cross[k]:
-                    v = d.cross[k][0 if mode[k] < 0 else 1]
-                    t1 = math.acos(np.clip(mode[k] * math.sqrt(R * R - v * v) / R, -1, 1)) * (1 if v > 0 else -1)
-                else:
-                    t1 = None
-                t0 = p + (b if left else -b)
-                if t1 is None:                             # uncrossed: the rim point at the seam's lateral
-                    v = float(np.clip(v1, -R, R))
-                    t1 = math.atan2(v, mode[k] * math.sqrt(max(R * R - v * v, 0)))
-                t1 = t0 + (t1 - t0 + math.pi) % (2 * math.pi) - math.pi
-                th = t0 + (t1 - t0) * np.linspace(0, 1, na)
-                X = d.C + R * (np.cos(th)[:, None] * d.e1 + np.sin(th)[:, None] * d.e2)
-                G[i] = P0 + X @ F0.T
-                E[("t", left, k)] = t1
-            H = np.transpose(G, (1, 0, 2))
-            self.grids += [H[:, i:j + 1] for i, j in zip(ks[:-1], ks[1:])]
-            for k, c in cuts.items():
-                E[("chord", k)] = H[-1, :c[0] + 1] if k == 0 else H[-1, c[0]:]
-            E[("mode", left)] = mode
-        # flat rest of the end copies
-        for k, i, s in ((0, 0, 0.0), (1, -1, L)):
-            ml, mr = E[("mode", True)][k], E[("mode", False)][k]
-            want = 1 if k == 0 else -1                     # the flat lies where the wall does not start (end) at this rim
-            p, b = rim[i]
+                mode.append(1 if g[0] < 0 else -1)
+                raised.append(None)
+        _p, _b, e = d.rim_at(S)
+        (ql, Sl, yl), (qr, Sr, yr) = e[True], e[False]
+        w = (1 - sm(S / ramp)) * mode[0] + (1 - sm((L - S) / ramp)) * mode[1]        # the rows lean to the rims at the ends
 
-            def arc(t0, t1):
-                return self.put(s, d.C + R * (np.cos(np.linspace(t0, t1, na))[:, None] * d.e1
-                                              + np.sin(np.linspace(t0, t1, na))[:, None] * d.e2))
-            if ml == mr:
-                if ml == want:
-                    flats.append([arc(p - b, p + b), arc(p + b, p - b + 2 * math.pi)])
-                continue
-            left = ml == want
-            t0 = p + (b if left else -b)
-            fr = [math.atan2(d.cross[k][j], q * math.sqrt(R * R - d.cross[k][j] ** 2)) for j, q in ((0, -1), (1, 1))]
-            rel = [t0 + (x - t0 + math.pi) % (2 * math.pi) - math.pi for x in fr]
-            flats.append([arc(t0, rel[0]), arc(t0, rel[1]), E[("chord", k)]])
-        self.flats += flats
+        ml, mr = np.gradient(yl, Sl), np.gradient(yr, Sr)  # a row leaves its contact along the footprint's border
+
+        def row(y):
+            """Footprint of the rows, y: lateral place on the straight line between the two contacts."""
+            y = np.clip(y, yr[:, None], yl[:, None])
+            f = (y - yr[:, None]) / (yl - yr)[:, None]
+            h = w[:, None] * np.sqrt((yl[:, None] - y) * (y - yr[:, None]))
+            return Sr[:, None] + (Sl - Sr)[:, None] * f + h, y + h * (ml[:, None] * f + mr[:, None] * (1 - f))
+        lo, hi = yr + 0.02 * (yl - yr), yl - 0.02 * (yl - yr)
+        y0 = np.clip(d.seam(S + d.xc), lo, hi)
+        for _ in range(80):
+            sc, yc = (q[:, 0] for q in row(y0[:, None]))
+            y0 = np.clip(y0 + 0.5 * (d.seam(sc) - yc), lo, hi)
+        sc, yc = (q[:, 0] for q in row(y0[:, None]))
+
+        def body(th):
+            return d.C + R * (np.cos(th)[..., None] * d.e1 + np.sin(th)[..., None] * d.e2)
+
+        def turn(t0, t1):
+            return t0 + (t1 - t0 + math.pi) % (2 * math.pi) - math.pi
+
+        def over(X, s):
+            """Footprint of points of an end copy."""
+            q = self.put(s, X)
+            return d.foot(q, s + X[:, 0])
+
+        # the seam's end on the first and on the last row, as an angle on the rim of the end copy
+        ang = []
+        for k, i, s in ((0, 0, 0.0), (1, -1, L)):
+            if d.cross[k]:
+                v = d.cross[k][1 if k == 0 else 0]
+                u = mode[k] * math.sqrt(R * R - v * v)
+            else:
+                u, v, _z = (float(q[0]) for q in d.at(np.array([s]), sc[i:][:1], yc[i:][:1]))
+                n = math.hypot(u, v)
+                u, v = u * R / n, v * R / n
+            ang.append(math.atan2(v, u))
+            q = over(body(np.array([ang[-1]])), s)
+            sc[i], yc[i] = q[0][0], q[1][0]
+        mid, hw = (yl + yr) / 2, (yl - yr) / 2
+        x01 = np.linspace(0, 1, na)
+        rim = {0: (d.ph[0], d.be[0]), 1: (d.ph[-1], d.be[-1])}
+        lifted, G2 = {}, {}
+        inner = d.point(sc, yc, d.top_of(sc, yc))
+        for k, i, s in ((0, 0, 0.0), (1, -1, L)):
+            inner[i] = self.put(s, body(np.array(ang[k])))
+        for left, q in ((True, ql), (False, qr)):
+            sg = 1 if left else -1
+            a1 = np.arccos(np.clip((y0 - mid) / hw * sg, -1, 1))
+            SS, y = row(mid[:, None] + sg * hw[:, None] * np.cos(a1[:, None] * x01))
+            G = d.point(SS, y, d.top_of(SS, y))
+            for k, i, s in ((0, 0, 0.0), (1, -1, L)):      # the end rows lie over the rim, or are the rim itself
+                t0 = rim[k][0] + sg * rim[k][1]
+                X = body(np.linspace(t0, turn(t0, ang[k]), na))
+                if raised[k] is not None and raised[k] == left:
+                    A, B = over(X, s)
+                    G[i] = d.point(A, B, d.top_of(A, B))
+                    lifted[k] = (A, B, G[i])
+                else:
+                    G[i] = self.put(s, X)
+            G[:, 0], G[:, -1] = q, inner
+            G2[left] = G
+            self.grids.append(np.transpose(G, (1, 0, 2)))
+        # the end copies
+        split = []
+        for k, s in ((0, 0.0), (1, L)):
+            p, b = rim[k]
+            own = -1 if k == 0 else 1                      # the rim that also bounds the cap
+            if d.cross[k]:
+                v = d.cross[k][0 if k == 0 else 1]
+                to = math.atan2(v, own * math.sqrt(R * R - v * v))
+                split.append(to)
+                chord, height = self._chord(d, k, s, na)
+                for left in (True, False):
+                    t0 = p + (b if left else -b)
+                    X = body(np.linspace(t0, turn(t0, to), na))
+                    if raised[k] != left:                  # flat
+                        self.flats.append([self.put(s, X), self.put(s, body(np.linspace(t0, turn(t0, ang[k]), na))), height])
+                        continue
+                    A, B = over(X, s)
+                    A2, B2, Q2 = lifted[k]
+                    j, l = x01[None, :], x01[:, None]      # j from the cap's rim to the lifted row, l from the contact out
+                    ca, cb = chord
+                    SF = (1 - j) * A[:, None] + j * A2[:, None] + l * l * (ca - (1 - j) * A[-1] - j * A2[-1])
+                    yF = (1 - j) * B[:, None] + j * B2[:, None] + l * l * (cb - (1 - j) * B[-1] - j * B2[-1])
+                    H = d.point(SF, yF, d.top_of(SF, yF))
+                    H[-1] = height
+                    H[:, 0], H[:, -1] = self.put(s, X), Q2
+                    H[0] = Q2[0]
+                    self.grids.append(H)
+            elif mode[k] == own:                           # the wall starts at the cap's rim
+                split.append(ang[k])
+            else:                                          # flat, whole
+                to = p + (math.pi if k == 0 else 0.0)
+                split.append(to)
+                r = []
+                for left in (True, False):
+                    t0 = p + (b if left else -b)
+                    for t1 in (to, ang[k]):
+                        r.append(self.put(s, body(np.linspace(t0, turn(t0, t1), na))))
+                self.flats.append(r)
+        return split
+
+    def _chord(self, d, k, s, na):
+        """The seam over an end copy, from the cap's rim to the other one: footprint and points in its disc."""
+        if d.line[k] is not None:
+            A, B = d.line[k]
+            i = np.linspace(0, len(A) - 1, na)
+            A, B = np.interp(i, np.arange(len(A)), A), np.interp(i, np.arange(len(B)), B)
+        else:
+            v = np.array(d.cross[k])
+            X = d.C + (np.array([-1.0, 1.0]) * np.sqrt(d.R ** 2 - v * v))[:, None] * d.e1 + v[:, None] * d.e2
+            E = d.foot(self.put(s, X), s + X[:, 0])
+            x = np.linspace(0, 1, na)
+            A = E[0][0] + (E[0][1] - E[0][0]) * x
+            B = np.r_[E[1][0], d.root(A[1:-1]), E[1][1]]
+        if k == 1:
+            A, B = A[::-1], B[::-1]
+        return (A, B), d.point(A, B, d.at(np.full(na, s), A, B)[2])
+
+    def caps(self, k, split):
+        """The end cap over the whole profile in two halves that meet where the seams of the two discs arrive."""
+        s, C = (0.0, self.p.L)[k], self.contact((0.0, self.p.L)[k])
+        h0, h1 = C[0][0][0], C[-1][0][-1]
+        base = math.pi if k == 0 else 0.0
+
+        def rel(t, ph):
+            return (t - ph - base + math.pi) % (2 * math.pi) - math.pi
+        r0, r1 = rel(split[0], C[0][2][0]), rel(split[1], C[-1][2][-1])
+        for h, r, ph, be in C:
+            m = ph + base + r0 + (r1 - r0) * (h - h0) / (h1 - h0)
+            for t0 in (ph + be, ph - be + (2 * math.pi if k == 0 else 0.0)):
+                th = t0[:, None] + (m - t0)[:, None] * np.linspace(0, 1, self.na)
+                self.grids.append(np.array([self.put(s, self.t.point(np.full(self.na, x), np.full(self.na, y), t))
+                                            for x, y, t in zip(h, r, th)]))
 
     def build(self):
         self.events()
         for k in range(len(self.t.pr) - 1):
             for left in (True, False):
                 self.grids.append(np.transpose([self.side(s, k, left) for s in self.S], (1, 0, 2)))
-        for d in self.d:
-            self.disc_wall(d)
-        self.cap(0.0, False)
-        self.cap(self.p.L, True)
+        sp = [self.disc_wall(d) for d in self.d]
+        self.caps(0, [sp[0][0], sp[1][0]])
+        self.caps(1, [sp[0][1], sp[1][1]])
         return self.grids, self.flats
-
-
-# ------------------------------------------------------------------ faces
-def make_solid(grids, flats, tol=2e-3, near=0.02):
-    """As a3.make_solid, but a corner of one face may lie inside an edge of another one: the edge is cut there."""
-    import Part
-    from FreeCAD import Vector as V
-    corners = [G[i, j] for G in grids for i in (0, -1) for j in (0, -1)] + [c[i] for r in flats for c in r for i in (0, -1)]
-    pts = []
-    for c in corners:
-        if all(np.linalg.norm(c - q) > near for q in pts):
-            pts.append(c)
-
-    known = []
-
-    def params(curve):
-        """Where the corners cut a boundary curve, with its ends."""
-        a, b = curve.FirstParameter, curve.LastParameter
-        ends = [np.array(tuple(curve.value(x))) for x in (a, b)]
-        ps = []
-        for c in pts:
-            if min(np.linalg.norm(c - q) for q in ends) <= near:
-                continue
-            x = curve.parameter(V(*map(float, c)))
-            if np.linalg.norm(np.array(tuple(curve.value(x))) - c) < near:
-                ps.append(x)
-        return [a] + sorted(ps) + [b]
-
-    def pieces(curve):
-        """Edges of a boundary curve; one that a neighbour has already is used again."""
-        out, ps = [], params(curve)
-        for p, q in zip(ps[:-1], ps[1:]):
-            e = [np.array(tuple(curve.value(p + (q - p) * x))) for x in (0.0, 0.5, 1.0)]
-            for (k0, _m, k1), o in known:
-                if (np.linalg.norm(e[0] - k0) + np.linalg.norm(e[2] - k1) < 2 * near
-                        or np.linalg.norm(e[0] - k1) + np.linalg.norm(e[2] - k0) < 2 * near) \
-                        and o.distToShape(Part.Vertex(V(*map(float, e[1]))))[0] < near:
-                    out.append(o)
-                    break
-            else:
-                o = curve.toShape(p, q)
-                o.fixTolerance(2e-4)
-                known.append((e, o))
-                out.append(o)
-        return out
-
-    surf = []
-    for G in grids:
-        U, W = a3._Interp(G.shape[0]), a3._Interp(G.shape[1])
-        P = np.transpose(W.poles(np.transpose(U.poles(G), (1, 0, 2))), (1, 0, 2))
-        q = Part.BSplineSurface()
-        q.buildFromPolesMultsKnots([[V(*map(float, c)) for c in r] for r in P], U.mults, W.mults, U.knots, W.knots,
-                                   False, False, 3, 3)
-        surf.append(q)
-    iso = [(q.uIso(0.0), q.vIso(1.0), q.uIso(1.0), q.vIso(0.0)) for q in surf]
-    whole = [all(len(params(c)) == 2 for c in r) for r in iso]
-    for r, w in zip(iso, whole):                           # uncut edges first: the pieces of the others follow them
-        if w:
-            for c in r:
-                pieces(c)
-    faces = []
-    for q, r, w in zip(surf, iso, whole):
-        if w:
-            faces.append(q.toShape())
-            continue
-        r = [pieces(c) for c in r]
-        f = Part.Face(q, Part.Wire(r[0] + r[1] + r[2][::-1] + r[3][::-1]))
-        f.fix(1e-7, 1e-7, 1e-3)
-        faces.append(f)
-    for rows in flats:
-        es = []
-        for c in rows:
-            U = a3._Interp(len(c))
-            b = Part.BSplineCurve()
-            b.buildFromPolesMultsKnots([V(*map(float, x)) for x in U.poles(c)], U.mults, U.knots, False, 3)
-            es += pieces(b)
-        faces += Part.makeFace([Part.Wire(g) for g in Part.sortEdges(es, 1e-3)], "Part::FaceMakerBullseye").Faces
-    c = Part.makeCompound(faces)
-    c.sewShape(tol)
-    make_solid.last = c
-    if len(c.Shells) != 1 or not c.Shells[0].isClosed():
-        return None
-    s = Part.Solid(c.Shells[0])
-    if s.Volume < 0:
-        s.reverse()
-    honest(s)
-    return s if s.isValid() else None
-
-
-def honest(s, limit=0.05):
-    """Give every edge the tolerance it really needs: the distance between its curve and its traces on both faces."""
-    of = {}
-    for f in s.Faces:
-        for e in f.Edges:
-            of.setdefault(e.hashCode(), (e, []))[1].append(f)
-    for e, fs in of.values():
-        d = 0.0
-        for f in fs:
-            c = f.curveOnSurface(e)
-            if c is None:
-                continue
-            c, a, b = c
-            for x in np.linspace(0, 1, 80):
-                q = c.value(a + (b - a) * x)
-                d = max(d, (f.Surface.value(q.x, q.y) - e.Curve.value(e.FirstParameter + (e.LastParameter - e.FirstParameter) * x)).Length)
-        if e.Tolerance < 1.5 * d < limit:
-            e.fixTolerance(1.5 * d + 1e-6)
-    for e, _f in of.values():
-        for v in e.Vertexes:
-            if v.Tolerance < e.Tolerance:
-                v.fixTolerance(1.01 * e.Tolerance)
-
-
-make_solid.last = None
