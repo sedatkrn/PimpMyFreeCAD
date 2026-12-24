@@ -181,9 +181,9 @@ class Panel(object):
         self.method = QtWidgets.QComboBox()
         for v, text in zip(bf.METHODS, (translate("PimpMyFreeCAD", "Ray-traced (experimental)"), translate("PimpMyFreeCAD", "Exact"), translate("PimpMyFreeCAD", "Analytic"))):
             self.method.addItem(text, v)
-        self.method.setToolTip(translate("PimpMyFreeCAD", "Ray-traced (experimental, default): works for most solids, tries a shadow-cap method "
-                                 "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
-                                 "sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: "
+        self.method.setToolTip(translate("PimpMyFreeCAD", "Ray-traced (experimental, default): works for most solids, also with hollows; if the fast way "
+                                 "fails it tries slower ones and finally the Exact method. Exact: exact sections of convex tools, "
+                                 "in seconds. Analytic: calculated from formulas, in seconds. 2D (planar) paths: "
                                  "tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms "
                                  "along the path, also stepped, turned tools behind the path start, and tools with flat faces "
                                  "whose contact edges stay the same. Twist and World Z: turned tools across the path and "

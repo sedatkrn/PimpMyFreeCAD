@@ -1,6 +1,5 @@
 # Body Sweep, Exact and Ray-traced: the ends are part of the solid (no fused half tool, no seam across a round end).
 # run: freecadcmd tests/fc_bodysweep_ends.py
-import math
 import os
 import sys
 import time

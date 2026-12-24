@@ -12,12 +12,12 @@ strip faces), not as a boolean of many tool copies. In FreeCAD select, in this o
 Needs numpy, scipy and shapely. Every step is logged to log_file() (in FreeCAD's per-user cache folder) and kept
 in LAST_LOG; the last result dict is kept in LAST_RESULT, for inspection from the Python console.
 """
-import math
 import os
 import tempfile
 import time
 import numpy as np
 import FreeCAD as App, Part
+from .i18n import translate
 
 LAST_LOG = []           # son calismanin gunlugu (konsoldan incelemek icin; eskiden builtins._bslog)
 LAST_RESULT = None      # son calismanin sonuc sozlugu (eskiden builtins._BS)
@@ -61,7 +61,7 @@ def guide_points(edges, start_hint, step=0.25):
         chain.append(ps[::-1] if rev else ps)
         acc += e.Length; breaks.append(acc)
     if edges:
-        raise ValueError("kilavuz kenarlari tek bir zincir olusturmuyor (%d kenar artti)" % len(edges))
+        raise ValueError(translate("PimpMyFreeCAD", "Body Sweep (Exact): the path edges do not form a single chain"))
     pts = np.concatenate([chain[0]] + [c[1:] for c in chain[1:]])
     breaks = breaks[:-1]
     if np.linalg.norm(pts[0] - pts[-1]) < 1e-4:            # closed path: it starts at the tool, not at the joint
@@ -150,7 +150,7 @@ def _solid(x):
     s = _shape(x)
     if s.ShapeType != "Solid":
         if len(s.Solids) != 1:
-            raise ValueError("tek bir kati bekleniyordu, %d kati bulundu" % len(s.Solids))
+            raise ValueError(translate("PimpMyFreeCAD", "Body Sweep (Exact): the tool must be a single solid"))
         s = s.Solids[0]
     return s
 
@@ -242,8 +242,8 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
         from scipy.spatial import ConvexHull
         hv = ConvexHull(Pw).volume
         if hv > tsh.Volume * 1.01:
-            raise ValueError("alet disbukey degil (zarf hacmi %%%.1f fazla); disbukey parcalara bolunmeli"
-                             % (100 * (hv / tsh.Volume - 1)))
+            raise ValueError(translate("PimpMyFreeCAD", "Body Sweep (Exact): the tool must be convex (without hollows); use the "
+                                       "Ray-traced method"))
         c = tsh.CenterOfMass
         pts, breaks = guide_points(gedges, np.array([c.x, c.y, c.z]))
         if not tsh.isInside(App.Vector(*pts[0]), 1e-3, True):
@@ -258,7 +258,8 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
         else:
             ups = np.array([0, 0, 1.0]) - tg * tg[:, 2:3]; frame = "dunya Z"
             if np.linalg.norm(ups, axis=1).min() < 1e-3:
-                raise ValueError("yol bir yerde dikey: dunya Z yukari yon olamaz, destek yuzeyi verin")
+                raise ValueError(translate("PimpMyFreeCAD", "Body Sweep (Exact): the path is vertical somewhere, World Z cannot be "
+                                           "kept up; use Follow path or a support face"))
         ups = ups - tg * np.sum(ups * tg, axis=1, keepdims=True)
         ups /= np.linalg.norm(ups, axis=1, keepdims=True)
         if twist_deg:
@@ -325,7 +326,8 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
         env["breaks"] = breaks
         if tgt is None and (env["K"] > 12 and len(env["secs"]) > 150):
             # so many short strips never fuse with the end pieces: OCC works on it for minutes and holds FreeCAD up
-            raise ValueError("this tool and twist are too much for the Exact method, use Ray-traced or Analytic")
+            raise ValueError(translate("PimpMyFreeCAD", "Body Sweep (Exact): this tool with this twist is too much for the "
+                                       "method; use another method"))
         L_("kafes: istasyon %d, kose izi %d, halka noktasi %d" % (len(env["secs"]), env["K"], env["N"]))
         # slot ends: the exact tool at the first / last pose, clipped at the tube end planes;
         # the tube's end rings are snapped onto those exact sections so the seam is shared
