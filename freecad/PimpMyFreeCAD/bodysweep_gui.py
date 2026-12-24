@@ -8,6 +8,8 @@
 import threading
 import time
 
+import numpy as np
+
 import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
@@ -45,10 +47,13 @@ class Ghost(object):
     """The tool drawn at a place on the path: a coarse mesh under one matrix node, outside the document. The edges show
     through solids, so the tool can be followed inside the block it cuts."""
 
-    def __init__(self, view, tool, motion):
+    def __init__(self, view, tool, motion, frame):
         from pivy import coin
         from .bodysweep_motion import tool_mesh
         self.motion = motion
+        m = frame.toMatrix()                               # the Part the sweep lies in
+        self.A = np.array([[m.A11, m.A12, m.A13], [m.A21, m.A22, m.A23], [m.A31, m.A32, m.A33]])
+        self.b = np.array([m.A14, m.A24, m.A34])
         pts, tris, lines = tool_mesh(tool)
         pick, self.mx, hints, mat = coin.SoPickStyle(), coin.SoMatrixTransform(), coin.SoShapeHints(), coin.SoMaterial()
         pick.style = coin.SoPickStyle.UNPICKABLE
@@ -78,6 +83,7 @@ class Ghost(object):
 
     def move(self, f):
         R, d = self.motion.at(f)
+        R, d = self.A @ R, self.A @ d + self.b
         self.mx.matrix.setValue(*[float(x) for i in range(3) for x in (R[0, i], R[1, i], R[2, i], 0.0)],
                                 *[float(x) for x in d], 1.0)
 
@@ -283,7 +289,7 @@ class Panel(object):
                     p = bf.params(o)
                     view = Gui.getDocument(self.doc.Name).ActiveView
                     self.ghost = Ghost(view, tool, ToolMotion(tool, edges, p["orient"], bf.support_face(o), p["twist_deg"],
-                                                                p["method"]))
+                                                                p["method"]), bf._frame_of(o))
                 except Exception as e:
                     err = str(e) or e.__class__.__name__
             if err is not None:
@@ -384,6 +390,7 @@ class Panel(object):
         if tool in self.obj.Targets:
             self._set_targets([t for t in self.obj.Targets if t is not tool])
         self.obj.Tool = tool
+        self._settle()
         self._auto_method()
         self.refresh()
         self._ghost_changed()
@@ -401,6 +408,7 @@ class Panel(object):
             App.Console.PrintWarning(translate("PimpMyFreeCAD", "Body Sweep: select the path (edges or a sketch)\n"))
             return
         self.obj.Path = path
+        self._settle()
         self._auto_method()
         self.refresh()
         self._ghost_changed()
@@ -421,6 +429,11 @@ class Panel(object):
         self.refresh()
         self._ghost_changed()
 
+    def _settle(self):
+        if not bf.cuts_of(self.obj):
+            bf.settle(self.obj)
+            self._ghost_changed()
+
     def _set_targets(self, items):
         self.obj.setPropertyStatus("Targets", "-ReadOnly")
         self.obj.Targets = items
@@ -433,6 +446,7 @@ class Panel(object):
             if hasattr(o, "Shape") and o.Shape.Solids and o is not self.obj.Tool and o not in new and o is not self.obj:
                 new.append(o)
         self._set_targets(new)
+        self._settle()
         self.refresh()
 
     def remove_target(self):

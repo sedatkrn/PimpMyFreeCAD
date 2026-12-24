@@ -27,7 +27,45 @@ TWIST_MAX = 360.0
 ICONS = ICONPATH
 
 
-# --- girdiler (dunya koordinatinda) ---
+# --- girdiler (supurme nesnesinin kendi koordinatinda: bir Part icinde degilse dunya) ---
+def _frame_of(o):
+    """Placement of the coordinates an object's shape is given in: the Part / Body it lies in; identity outside."""
+    g, p = App.Placement(), o.getParentGeoFeatureGroup()
+    while p is not None:
+        g = p.Placement.multiply(g)
+        p = p.getParentGeoFeatureGroup()
+    return g
+
+
+def _local(sh, o, obj):
+    """The shape sh of the object o in the coordinates of the sweep object obj: both may lie in moved Parts."""
+    d = _frame_of(obj).inverse().multiply(_frame_of(o))
+    if d.isIdentity(1e-9):
+        return sh
+    sh = sh.copy()
+    sh.Placement = d.multiply(sh.Placement)
+    return sh
+
+
+def part_of(o):
+    """The App::Part an object lies in (through its Body, if any), or None."""
+    p = o.getParentGeoFeatureGroup() if o is not None else None
+    if p is not None and p.TypeId == "PartDesign::Body":
+        p = p.getParentGeoFeatureGroup()
+    return p if p is not None and p.TypeId == "App::Part" else None
+
+
+def settle(obj):
+    """Tool, path and targets in one and the same Part: the sweep belongs there too, so that it moves with them and the
+    cuts are made in one coordinate system. A sweep that lies in a Part already stays."""
+    objs = [o for o in [obj.Tool] + [o for o, _ in (obj.Path or [])] + list(obj.Targets) if o is not None]
+    if not objs or part_of(obj) is not None:
+        return
+    p = part_of(objs[0])
+    if p is not None and all(part_of(o) is p for o in objs):
+        p.addObject(obj)
+
+
 def tool_shape(obj, offset=True):
     """The tool solid or error text; offset=False: the tool itself, without the clearance."""
     o = obj.Tool
@@ -41,7 +79,7 @@ def tool_shape(obj, offset=True):
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the tool has no solid")
     if len(sh.Solids) != 1:
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the tool must be one solid")
-    sol = sh.Solids[0]
+    sol = _local(sh, o, obj).Solids[0]
     off = float(getattr(obj, "Offset", 0.0))
     if not offset or getattr(obj, "Method", "Exact") == "Analytic":
         off = 0.0                        # Analytic: the sweep is offset afterwards (sweep(offset tool) = offset(sweep))
@@ -69,9 +107,10 @@ def path_edges(obj):
         subs = [s for s in subs if s]
         try:
             if subs:
-                edges += [Part.getShape(o, s, needSubElement=True) for s in subs if s.split(".")[-1].startswith("Edge")]
+                edges += [_local(Part.getShape(o, s, needSubElement=True), o, obj)
+                          for s in subs if s.split(".")[-1].startswith("Edge")]
             else:
-                edges += Part.getShape(o).Edges
+                edges += _local(Part.getShape(o), o, obj).Edges
         except Exception:
             return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the path could not be read")
     if not edges:
@@ -283,6 +322,12 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
     if q.get("orient") != "path" and abs(q.get("twist_deg", 0.0)) < 1e-9 and np.ptp(pts[:, 2]) < 1e-6:
         q["orient"] = "path"                               # a level path: World Z and Follow path are the same motion
     planar = not isinstance(arcs.path_frame(pts), str)
+    if planar and _slanted(tool, pts):
+        # walls neither level nor upright would become a staircase of thin layers in the 2D method; the envelope from
+        # formulas gives them as smooth surfaces, if the tool fits
+        from . import bodysweep_analytic3d as a3
+        if a3.fits(tool, edges, q.get("orient", "path"), -q.get("twist_deg", 0.0)):
+            planar = False
     if planar:
         r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
         if not isinstance(r, str) and arcs.sweep.notes:
@@ -318,6 +363,17 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         return translate("PimpMyFreeCAD", "Body Sweep: the tool could not be offset by %.3f mm") % off
     LAST_NOTES.append("offset %.3f" % off)
     return o2
+
+
+def _slanted(tool, pts):
+    """True when the 2D method would cut the tool into thin layers."""
+    from . import bodysweep_arcs as arcs
+    try:
+        tl = tool.copy()
+        tl.transformShape(arcs._matrix(*arcs.path_frame(pts)), True)
+        return isinstance(arcs.tool_layers(tl), str) or bool(arcs.tool_layers.approx)
+    except Exception:
+        return False
 
 
 def _offset_sharp(tool, off, join):
@@ -539,8 +595,8 @@ class BodySweepCut:
             return
         swept = sw.Shape.copy()
         body = obj.getParentGeoFeatureGroup()
-        if body is not None:                               # zarf dunya koordinatinda: Body'nin kendi koordinatina
-            swept.transformShape(body.getGlobalPlacement().inverse().toMatrix())
+        if body is not None:                               # zarftan Body'nin kendi koordinatina
+            swept.transformShape(_frame_of(obj).inverse().multiply(_frame_of(sw)).toMatrix())
         # dogrudan kesme: rp._combine'in hacim denetimi burada kullanilmaz, cunku hizli yontemin yogun B-spline
         # katisinda OCC Volume %5'e kadar yanlis cikiyor ve dogru kesimi reddediyordu (3d-sweep-box: 2.4 s, None)
         res = None
@@ -662,6 +718,9 @@ def sync_targets(sweep):
                 _display(c)
         else:
             c = doc.addObject("Part::Cut", "BodySweepCut")
+            p = part_of(t)
+            if p is not None and p is part_of(sweep):
+                p.addObject(c)
             c.Base, c.Tool = t, sweep
         made.append(c)
     return made
@@ -697,6 +756,7 @@ def make(doc, tool=None, path=None, targets=None):
         auto_method(obj)
     if targets:
         obj.Targets = targets
+    settle(obj)
     if App.GuiUp:
         ViewProviderBodySweep(obj.ViewObject)
         _display(obj)

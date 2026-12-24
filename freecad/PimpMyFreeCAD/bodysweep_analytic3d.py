@@ -189,6 +189,8 @@ class Wall:
 
 
 class Prism:
+    chamfer = CHAMFER
+
     def __init__(self, path, walls, xa, xb):
         self.p, self.w, self.xa, self.xb = path, walls, xa, xb
         self.kind = []                                     # corner between wall i and i + 1
@@ -274,8 +276,8 @@ class Prism:
                 j = (i + 1) % m
                 out[i][-1] = out[j][0] = (out[i][-1] + out[j][0]) / 2
         for i, q in enumerate(out):
-            a = CHAMFER * (self.kind[i - 1] == "convex")
-            b = CHAMFER * (self.kind[i] == "convex")
+            a = self.chamfer * (self.kind[i - 1] == "convex")
+            b = self.chamfer * (self.kind[i] == "convex")
             s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
             t = a + (s[-1] - a - b) * np.linspace(0, 1, nu)
             out[i] = np.column_stack([np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])])
@@ -751,17 +753,23 @@ def _rolled(path, t, step, tick):
     first = None
     for na in (25, 33, 17):
         try:
-            s = make_solid(*RolledSweep(path, t, step, na=na, tick=tick).build())
+            w = RolledSweep(path, t, step, na=na, tick=tick)
+            s = make_solid(*w.build())
+            _rolled.left_out = max(d.left_out for d in w.d)
             if s is None:
                 continue
             first = first or s
-            s.check(True)
+            for f in s.Faces:                              # (face by face: the check of the whole solid takes seconds)
+                f.check(True)
             return s
         except (Unsupported, Cancelled):
             raise
         except Exception:                                  # (check raises ValueError, a refused face OCCError)
             continue
     return first
+
+
+_rolled.left_out = 0.0
 
 
 def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0):
@@ -786,6 +794,8 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
             else:
                 grids, flats = TurnedSweep(path, t, step, tick=tick).build()
         else:
+            for q in t:                                    # wide enough for OCC's strict check on a large tool too
+                q.chamfer = max(CHAMFER, 6e-4 * size)
             grids, flats, vol = sweep_prism(path, t, step, tick=tick)
         if progress:
             progress(translate("PimpMyFreeCAD", "Analytic sweep: building the solid..."))
@@ -800,6 +810,8 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
     if s is None or s.Volume <= tool.Volume or (vol is not None and abs(s.Volume / vol - 1) > 0.005):
         return E_CLOSED
     sweep.notes = translate("PimpMyFreeCAD", "Analytic (3D): %d faces") % len(s.Faces)
+    if isinstance(t, Turned) and getattr(path, "turns", 0.0) > 1e-5 and _rolled.left_out > 0.005:
+        sweep.notes += translate("PimpMyFreeCAD", ", a bump of %.3f mm at an end left out") % _rolled.left_out
     return s
 
 

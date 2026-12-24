@@ -114,6 +114,51 @@ hg = cone.fuse(Part.makeCone(2.5, 6, 8, o - t * 6, up)).Solids[0]
 for tl, n in ((cyl, "cylinder"), (hg, "hourglass")):       # (the points are tested in fc_bodysweep_motion)
     good(n + ", twist 180", tl, points=False, twist_deg=180.0)
     good(n + ", World Z", tl, points=False, orient="z")
+for w in (45.0, 90.0, -80.0):                              # the flat rest of the end copies changes its shape in between
+    good("hourglass, twist %d" % w, hg, points=False, twist_deg=w)
+
+# a planar path and a prism with slanted walls: smooth walls, not a staircase of layers
+line = Part.makeLine(V(-30, 0, 0), V(0, 0, 0))
+a18 = math.radians(18)
+arc = Part.Arc(V(0, 0, 0), V(800 * math.sin(a18 / 2), 0, 800 * (1 - math.cos(a18 / 2))),
+               V(800 * math.sin(a18), 0, 800 * (1 - math.cos(a18)))).toShape()
+octa = [V(-60, 42.7 * math.cos(math.radians(45 * i)), 42.7 * math.sin(math.radians(45 * i))) for i in range(9)]
+good("octagon, planar path", Part.Face(Part.makePolygon(octa)).extrude(V(30, 0, 0)), [line, arc], points=False, faces=18)
+
+# tool, path and target in a moved Part: the sweep and the cut go there with them
+import FreeCAD as App  # noqa: E402
+
+
+def build(moved):
+    d = App.newDocument()
+    p = d.addObject("App::Part", "P") if moved else None
+    q = []
+    for n, s in (("tool", cyl), ("path", Part.Wire([edge])), ("block", Part.makeBox(60, 60, 40, V(20, -20, -20)))):
+        f = d.addObject("Part::Feature", n)
+        f.Shape = s
+        q.append(f)
+        if p:
+            p.addObject(f)
+    if p:
+        p.Placement = App.Placement(V(5, 90, -7), App.Rotation(V(1, 2, 3), 40))
+    sw = bf.make(d, q[0], [(q[1], "")], [q[2]])
+    sw.Pending = False
+    bf.sync_targets(sw)
+    d.recompute()
+    cut = [c for c in d.Objects if c.TypeId == "Part::Cut"][0]
+    out = []
+    for o_ in (sw, cut):
+        s = o_.Shape.copy()
+        s.Placement = bf._frame_of(o_).multiply(s.Placement)
+        out.append(s.Solids[0])
+    return out, (p.Placement if p else App.Placement())
+
+
+(s0, c0), _pl = build(False)
+(s1, c1), pl = build(True)
+assert (s1.CenterOfMass - pl.multVec(s0.CenterOfMass)).Length < 1e-4, "sweep in a moved Part"
+assert (c1.CenterOfMass - pl.multVec(c0.CenterOfMass)).Length < 1e-4 and abs(c1.Volume - c0.Volume) < 1e-3, "cut in a moved Part"
+print("tool, path and target in a moved Part")
 h = Part.makeHelix(6, 30, 12).Edges[0]
 a, d = h.valueAt(h.FirstParameter), h.tangentAt(h.FirstParameter)
 refused("helix over itself", Part.makeCylinder(5, 8, a - d * 8, d), [h])

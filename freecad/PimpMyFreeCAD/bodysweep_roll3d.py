@@ -14,7 +14,7 @@ from . import bodysweep_analytic3d as a3
 from .bodysweep_analytic3d import Unsupported, E_ENDS, E_PATH, E_TOOL, QT_TRANSLATE_NOOP
 
 E_VERTICAL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with World Z the path must not run vertically; use another method")
-SLIVER = 0.015         # mm: height that may be lost at the tip of an end copy
+SLIVER = 0.007         # of the disc's radius: a bump this low at the rim of an end copy is left out (and reported)
 EDGE = 0.95            # the seam stays inside this part of the disc; further out both rims are at the same height
 
 
@@ -205,13 +205,15 @@ class Disc:
         m, h = (lo + hi) / 2, (hi - lo) / 2 * 0.998
         a, b = m - h, m + h
         fa, fb = self.balance(S, a), self.balance(S, b)
-        if (fa * fb > 0).any():
+        ok = fa * fb < 0                                   # (right at the contact the two rims are one: nothing to compare)
+        if ok.sum() < len(S) / 2:
             raise Unsupported(E_ENDS)
         for _ in range(40):
             c = (a + b) / 2
             up = self.balance(S, c) * fa > 0
             a, b = np.where(up, c, a), np.where(up, b, c)
-        return (a + b) / 2
+        x = np.where(ok, ((a + b) / 2 - m) / h, 0.0)
+        return m + h * np.interp(S, S[ok], x[ok])
 
     def make_seam(self, sweep):
         """Lateral position of the seam over the station."""
@@ -253,7 +255,7 @@ class Disc:
             y[i:j] = mid[i:j] + hw[i:j] * (xa + (xb - xa) * sm((S[i:j] - S[i]) / max(S[j - 1] - S[i], 1e-9)))
             i = j
         self.sS, self.sy = S, y
-        self.cross, self.line = [None, None], [None, None]
+        self.cross, self.line, self.left_out = [None, None], [None, None], 0.0
         self.sign = [0.0, 0.0]
         for k, s in enumerate((0.0, L)):
             g0, gu, gv = self.g(s)
@@ -261,7 +263,20 @@ class Disc:
             h = np.array([0.0, 0.2, 0.4]) * R * (1 if k == 0 else -1)
             z = self.at(s + h, np.full(3, s + self.xc), np.zeros(3))[2]
             smooth = z[0] - 2 * z[1] + z[2] < 0            # the height over a fixed place rises, then falls
-            e = [self._arc_end(g0, gu, gv, k, s, sg, smooth) for sg in (-1, 1)]
+            m = math.hypot(gu, gv) * R
+            if abs(g0) >= m * (1 - 1e-9):                  # one sign all over the end copy
+                continue
+            al, be = math.atan2(gv, gu), math.acos(-g0 / m)
+            line = [al + be, al - be]                      # where <n, v> = 0 meets the rim
+            rim = [math.cos(q) > 0 for q in line]
+            own = k == 1                                   # the rim away from the sweep: front at the end, rear at the start
+            e = [None, None]
+            if rim[0] != rim[1]:
+                e = [R * math.sin(line[rim.index(q)]) for q in (False, True)]
+                if not smooth:
+                    e[0 if own else 1] = self._arc_end(k, s, -1 if own else 1)
+            elif smooth and rim[0] == own:
+                continue                                   # the flat rest runs smoothly into the wall: no edge
             if None not in e:
                 self.cross[k] = e
                 if smooth:
@@ -271,28 +286,26 @@ class Disc:
                     X = self.C + (u[0] + x * (u[1] - u[0])) * self.e1 + (v[0] + x * (v[1] - v[0])) * self.e2
                     self.line[k] = self.foot(P + X @ F.T, s + X[:, 0])
                 continue
-            m = math.hypot(gu, gv) * R                     # <n, v> has the other sign on a sliver at most
-            lost = max(m - abs(g0), 0.0) ** 2 / (2 * max(abs(gu), 1e-12)) if abs(g0) < m else 0.0
-            if e != [None, None] or (smooth and lost > SLIVER):
-                if min(lost, max(m - abs(g0), 0.0) * R) > SLIVER:
-                    raise Unsupported(E_ENDS)
+            # the other sign only on a sliver at the rim: how high it stands
+            low = (m - abs(g0)) ** 2 / (2 * max(abs(gu), 1e-12))
+            if low > SLIVER * R:
+                raise Unsupported(E_ENDS)
+            self.left_out = max(self.left_out, low)
 
-    def _arc_end(self, g0, gu, gv, k, s, sg, smooth):
-        """Lateral at which the seam leaves the rear (sg -1) or the front rim of an end copy, or None. On the rim away from
-        the sweep the seam starts at <n, v> = 0; on the other one also, if the disc is smooth there, else in balance."""
+    def _arc_end(self, k, s, sg):
+        """Lateral on the rear (sg -1) or the front rim of an end copy at which both rims are equally high, or None."""
         P, F = self.p.fr(np.array(s))
 
         def f(v):
             u = sg * np.sqrt(np.maximum(self.R ** 2 - v * v, 0))
-            if smooth or (sg < 0) == (k == 0):
-                return g0 + gu * u + gv * v
             q = P + (self.C + u[:, None] * self.e1 + v[:, None] * self.e2) @ F.T
             S, y = self.foot(q, s + self.xc + u)
             a, b = self.width(S)
             r = self.balance(S, y)
-            r[(y <= a + 0.02 * self.R) | (y >= b - 0.02 * self.R)] = np.nan
+            r[(y <= a + 1e-3 * self.R) | (y >= b - 1e-3 * self.R)] = np.nan
             return r
-        v = np.linspace(-0.98, 0.98, 98) * self.R
+        th = np.linspace(-1.555, 1.555, 160)               # denser towards the contacts
+        v = np.sin(th) * self.R
         r = f(v)
         i = np.nonzero(r[:-1] * r[1:] < 0)[0]
         if len(i) != 1:

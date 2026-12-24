@@ -20,6 +20,10 @@
 - **Body Sweep, Analytic method: Twist and World Z** for turned tools (cylinder, hourglass, screw head) across an open 3D path
   (new module `bodysweep_roll3d.py`). Both are a roll of the tool about the path. Prisms are still refused with a twist or a
   World Z that rolls the tool.
+- **Analytic method, planar paths: prisms with slanted walls** (hexagon, octagon) come out with smooth walls. They were cut
+  into thin layers, which gave a staircase of hundreds of faces. Tools with level and upright walls still use the arcs.
+- **Fix (Body Sweep): tool and path inside a moved Part.** The Part's own position was ignored and the sweep appeared
+  somewhere else. If tool, path and bodies to cut lie in one Part, the sweep and the cut are put there too.
 - **Fix (Body Sweep slider):** the tool was shown in the wrong place on a closed path whose joint is not at the tool, turned
   the wrong way with a Twist and the Ray-traced method, and followed a support face that this method does not use. The slider
   now shows the motion of the chosen method. The support face can be set with the Exact method only, the one that uses it.
