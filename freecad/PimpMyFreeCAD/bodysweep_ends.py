@@ -302,7 +302,7 @@ def snap(poses, hull, X, D, near, reach, step):
 def _match(cap, ring_t, bounds, spacing):
     """Loop position of every column. Every corner of the loop gets a column of its own, a strip boundary if one is
     near; between the corners the columns keep the spacing they have on the ring. -> (positions, boundary columns)"""
-    N, total = len(ring_t), cap.t[-1]
+    total = cap.t[-1]
 
     def gap(a, b):
         return (a - b + 0.5 * total) % total - 0.5 * total

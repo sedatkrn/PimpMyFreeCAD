@@ -11,7 +11,7 @@ import math
 import numpy as np
 
 from . import bodysweep_analytic3d as a3
-from .bodysweep_analytic3d import Unsupported, E_ENDS, E_PATH, E_TOOL, QT_TRANSLATE_NOOP
+from .bodysweep_analytic3d import Unsupported, E_ENDS, QT_TRANSLATE_NOOP
 
 E_VERTICAL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with World Z the path must not run vertically; use another method")
 SLIVER = 0.007         # of the disc's radius: a bump this low at the rim of an end copy is left out (and reported)

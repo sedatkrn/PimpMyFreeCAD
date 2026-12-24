@@ -4,7 +4,7 @@
 <context>
     <name>PimpMyFreeCAD</name>
     <message>
-        <location filename="../../bodysweep_feature.py" line="+35"/>
+        <location filename="../../bodysweep_feature.py" line="+73"/>
         <source>Body Sweep: select the tool solid</source>
         <translation>Gövde Süpürme: alet katısını seçin</translation>
     </message>
@@ -68,19 +68,17 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+294"/>
+        <location filename="../../bodysweep_feature.py" line="+328"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Gövde Süpürme (Analitik): destek yüzü desteklenmiyor; kaldırın ya da başka yöntem kullanın</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep (Analytic): set the orientation to &apos;Follow path&apos; (the tool turns with the path)</source>
         <translation>Gövde Süpürme (Analitik): yönelimi &apos;Yolu takip et&apos; yapın (alet yolla birlikte döner)</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../../bodysweep_feature.py" line="+2"/>
         <source>Body Sweep (Analytic): twist is not supported; set it to 0 or use another method</source>
         <translation>Gövde Süpürme (Analitik): burulma desteklenmiyor; 0 yapın ya da başka yöntem kullanın</translation>
     </message>
@@ -102,7 +100,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-292"/>
+        <location filename="../../bodysweep_feature.py" line="-322"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Gövde Süpürme: aletin katısı yok</translation>
     </message>
@@ -163,17 +161,22 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): with a twist or World Z the tool must be a turned solid (cylinders, cones) across the path or a prism with flat sides along it; use another method</source>
+        <translation>Gövde Süpürme (Analitik): burulma ya da Dünya Z ile alet, yola çapraz duran dönel bir katı (silindir, koni) ya da yol boyunca uzanan düz yüzlü bir prizma olmalıdır; başka bir yöntem kullanın</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Gövde Süpürme (Analitik): sonuç kapalı değil; başka yöntem deneyin</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+786"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analitik süpürme: zarf %d / %d mm...</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+37"/>
         <source>Analytic sweep: building the solid...</source>
         <translation>Analitik süpürme: katı oluşturuluyor...</translation>
     </message>
@@ -181,6 +184,16 @@
         <location line="+11"/>
         <source>Analytic (3D): %d faces</source>
         <translation>Analitik (3B): %d yüz</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>, closed path: a ring without caps</source>
+        <translation>, kapalı yol: kapaksız halka</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>, a bump of %.3f mm at an end left out</source>
+        <translation>, uçta %.3f mm&apos;lik bir çıkıntı dışarıda bırakıldı</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="+2"/>
@@ -219,20 +232,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+247"/>
-        <location line="+17"/>
+        <location line="+270"/>
+        <location line="+28"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Gövde Süpürme: alete %.3f mm boşluk verilemedi</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-247"/>
-        <location line="+189"/>
+        <location filename="../../bodysweep_feature.py" line="-280"/>
+        <location line="+201"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Gövde Süpürme: yol okunamadı</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-187"/>
+        <location filename="../../bodysweep_feature.py" line="-199"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)</translation>
     </message>
@@ -242,7 +255,7 @@
         <translation>Gövde Süpürme: yol kenarları tek bir zincir olmalı</translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+167"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Işın izleme başarısız oldu, Kesin yöntemle yapıldı</translation>
     </message>
@@ -252,7 +265,12 @@
         <translation>Işın izleme başarısız, Kesin yöntem kullanılıyor...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+6"/>
+        <source>Exact sweep... %d s</source>
+        <translation>Kesin süpürme... %d sn</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Gövde Süpürme: süpürmeden katı çıkmadı</translation>
     </message>
@@ -262,12 +280,12 @@
         <translation>Body Sweep (Analitik): negatif ofset desteklenmez; pozitif ofset ya da başka bir yöntem kullanın</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+64"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Gövde Süpürme (Analitik): 3B yollarda boşluk yalnızca Keskin köşelerle çalışır</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+36"/>
         <source>Body Sweep (experimental): freecadcmd was not found next to FreeCAD&apos;s Python</source>
         <translation>Gövde Süpürme (deneysel): FreeCAD&apos;in Python&apos;unun yanında freecadcmd bulunamadı</translation>
     </message>
@@ -325,7 +343,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../bodysweep_gui.py" line="+526"/>
+        <location filename="../../bodysweep_gui.py" line="+556"/>
         <source>Body Sweep: the sweep failed (%s)</source>
         <translation>Gövde Süpürme: süpürme başarısız (%s)</translation>
     </message>
@@ -340,7 +358,7 @@
         <translation>Gövde Süpürme: Body&apos;den kesme başarısız</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_gui.py" line="-425"/>
+        <location filename="../../bodysweep_gui.py" line="-449"/>
         <source>Edit Body Sweep</source>
         <translation>Gövde Süpürmeyi düzenle</translation>
     </message>
@@ -441,12 +459,7 @@
         <translation>Destek yüzü</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Optional: the tool stays normal to this face (overrides Orientation)</source>
-        <translation>İsteğe bağlı: alet bu yüze dik kalır (Yön ayarını geçersiz kılar)</translation>
-    </message>
-    <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Clear</source>
         <translation>Temizle</translation>
     </message>
@@ -477,7 +490,7 @@
         <translation>Kesin</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+54"/>
         <source>Move the tool along the path</source>
         <translation>Aleti yol boyunca gezdir</translation>
     </message>
@@ -492,32 +505,37 @@
         <translation>Aletin yolun neresinde olduğunu gösterir. Yalnızca görüntüdür (kaba ağ): hiçbir şey hesaplanmaz ya da değişmez. Başa dönünce kaybolur</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+55"/>
         <source>The path is vertical somewhere: the Exact method cannot keep World Z up there. Use Follow path or the Ray-traced method</source>
         <translation>Yol bir yerde dikey: Kesin yöntem orada Dünya Z yukarı yönünü koruyamaz. Yolu takip et ya da Işın izleme yöntemini kullanın</translation>
     </message>
     <message>
-        <location line="+250"/>
+        <location line="+272"/>
         <source>Preview (press OK to apply)</source>
         <translation>Önizleme (uygulamak için Tamam)</translation>
     </message>
     <message>
-        <location line="-356"/>
+        <location line="-379"/>
         <source>Offset</source>
         <translation>Boşluk</translation>
     </message>
     <message>
-        <location line="-12"/>
+        <location line="-36"/>
+        <source>Optional, Exact method only: the tool stays normal to this face (overrides Orientation)</source>
+        <translation>İsteğe bağlı, yalnız Kesin yöntemde: alet bu yüzeye dik kalır (Yönelim&apos;in yerine geçer)</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Analytic</source>
         <translation>Analitik</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Ray-traced (experimental, default): works for most solids, tries a shadow-cap method first, then slower ones, and finally the Exact method if it fails. Exact: exact sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms along the path, also stepped, and turned tools behind the path start. Needs Follow path and no twist</source>
-        <translation>Işın izleme (deneysel, varsayılan): çoğu katıda çalışır; önce gölge-kapak yöntemini, sonra daha yavaş olanları, başarısız olursa en son Kesin yöntemi dener. Kesin: kesin kesitler ve köşe izleri (dışbükey aletler, dakikalar sürer). Analitik: kesin ve hızlı (saniyeler). 2B (düzlemsel) yollar: sabit kesitlerden oluşan aletler (ekstrüzyonlar, T / haç profiller, silindirler). 3B yollar: yol boyunca uzanan prizmalar (kademeli olanlar da) ve yolun başlangıcının gerisindeki dönel aletler. Yolu takip et seçili olmalı, burulma olmamalıdır</translation>
+        <source>Ray-traced (experimental, default): works for most solids, also with hollows; if the fast way fails it tries slower ones and finally the Exact method. Exact: exact sections of convex tools, in seconds. Analytic: calculated from formulas, in seconds. 2D (planar) paths: tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms along the path, also stepped, turned tools behind the path start, and tools with flat faces whose contact edges stay the same. Twist and World Z: turned tools across the path and prisms with flat sides along it. Closed paths: turned tools across the path</source>
+        <translation>Işın izleme (deneysel, varsayılan): girintili olanlar dahil çoğu katıda çalışır; hızlı yol olmazsa daha yavaş olanları, en sonunda Kesin yöntemi dener. Kesin: dışbükey aletlerin tam kesitleri, saniyeler içinde. Analitik: formüllerle hesaplanır, saniyeler içinde. 2B (düzlemsel) yollar: sabit kesitlerden oluşan aletler (ekstrüzyonlar, T / artı profiller, silindirler). 3B yollar: yol boyunca uzanan, kademeli de olabilen prizmalar, yolun başlangıcının gerisindeki dönel aletler ve temas kenarları değişmeyen düz yüzlü aletler. Burulma ve Dünya Z: yola çapraz dönel aletler ve yol boyunca uzanan düz yüzlü prizmalar. Kapalı yollar: yola çapraz dönel aletler</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>Clearance: the swept volume grows by this much on every side (e.g. a channel wider than the part that runs through it); negative shrinks it</source>
         <translation>Boşluk: süpürülen hacim her yönde bu kadar büyür (örneğin içinden parça geçecek kanal parçadan geniş olur); eksi değer küçültür</translation>
     </message>
@@ -567,14 +585,19 @@
         <translation>Durdur</translation>
     </message>
     <message>
-        <location line="+104"/>
-        <location line="+123"/>
+        <location line="+42"/>
+        <source>Closed path: with a twist that is not a whole turn (360°) the tool does not come back as it started; the result is not exact near the start</source>
+        <translation>Kapalı yol: tam tur (360°) olmayan bir burulmada alet başladığı duruma dönmez; sonuç başlangıç yakınında tam doğru olmaz</translation>
+    </message>
+    <message>
+        <location line="+68"/>
+        <location line="+140"/>
         <location line="+67"/>
         <source>Up to date</source>
         <translation>Güncel</translation>
     </message>
     <message>
-        <location line="-188"/>
+        <location line="-205"/>
         <source>Press Compute (or OK) to build the sweep</source>
         <translation>Süpürmeyi kurmak için Hesapla&apos;ya (ya da OK&apos;e) basın</translation>
     </message>
@@ -586,21 +609,21 @@
 </translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Body Sweep: select the path (edges or a sketch)
 </source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)
 </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Body Sweep: select a face
 </source>
         <translation>Gövde Süpürme: bir yüz seçin
 </translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+92"/>
         <source>Starting...</source>
         <translation>Başlıyor...</translation>
     </message>
@@ -1945,6 +1968,46 @@
         <location line="+0"/>
         <source>Error</source>
         <translation>Hata</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_closed3d.py" line="+15"/>
+        <source>Body Sweep (Analytic): on a closed path the twist must be a whole number of turns (0 or 360 degrees)</source>
+        <translation>Gövde Süpürme (Analitik): kapalı yolda burulma tam tur olmalıdır (0 ya da 360 derece)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Body Sweep (Analytic): on a closed path the tool must be a turned solid (cylinders, cones) across the path; use another method</source>
+        <translation>Gövde Süpürme (Analitik): kapalı yolda alet, yola çapraz duran dönel bir katı (silindir, koni) olmalıdır; başka bir yöntem kullanın</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep_roll3d.py" line="+16"/>
+        <source>Body Sweep (Analytic): with World Z the path must not run vertically; use another method</source>
+        <translation>Gövde Süpürme (Analitik): Dünya Z ile yol dikey gitmemelidir; başka bir yöntem kullanın</translation>
+    </message>
+    <message>
+        <location filename="../../bodysweep.py" line="+64"/>
+        <source>Body Sweep (Exact): the path edges do not form a single chain</source>
+        <translation>Gövde Süpürme (Kesin): yol kenarları tek bir zincir oluşturmuyor</translation>
+    </message>
+    <message>
+        <location line="+89"/>
+        <source>Body Sweep (Exact): the tool must be a single solid</source>
+        <translation>Gövde Süpürme (Kesin): alet tek bir katı olmalıdır</translation>
+    </message>
+    <message>
+        <location line="+92"/>
+        <source>Body Sweep (Exact): the tool must be convex (without hollows); use the Ray-traced method</source>
+        <translation>Gövde Süpürme (Kesin): alet dışbükey (girintisiz) olmalıdır; Işın izleme yöntemini kullanın</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Body Sweep (Exact): the path is vertical somewhere, World Z cannot be kept up; use Follow path or a support face</source>
+        <translation>Gövde Süpürme (Kesin): yol bir yerde dikey, Dünya Z yukarıda tutulamaz; Yolu takip et&apos;i ya da bir destek yüzü kullanın</translation>
+    </message>
+    <message>
+        <location line="+68"/>
+        <source>Body Sweep (Exact): this tool with this twist is too much for the method; use another method</source>
+        <translation>Gövde Süpürme (Kesin): bu alet bu burulmayla yöntem için fazla zor; başka bir yöntem kullanın</translation>
     </message>
 </context>
 <context>

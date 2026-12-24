@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-24)
 
 - **Body Sweep, Exact and Ray-traced: the ends are part of the solid.** Both methods fused half a tool onto each end; the seam
   stayed visible as a line and an extra face, and the fuse was the slowest step. The sides now start on the tool's own outline and
@@ -44,7 +44,8 @@
 - **Changed (Body Sweep, Exact method): a Twist now turns the tool the same way as with the Ray-traced and Analytic methods.**
   It used to turn the other way. A saved sweep made with the Exact method and a Twist keeps its shape until it is computed
   again; then it turns the other way. Change the sign of the Twist to get the old shape.
-- New tests `tests/fc_bodysweep_analytic3d.py` and `tests/fc_bodysweep_motion.py`.
+- **Fix (Body Sweep, Exact method):** error messages and the progress line appeared in Turkish in every language.
+- New tests `tests/fc_bodysweep_analytic3d.py`, `tests/fc_bodysweep_motion.py` and `tests/fc_bodysweep_ends.py`.
 
 ## 0.6.0 (2026-12-20)
 

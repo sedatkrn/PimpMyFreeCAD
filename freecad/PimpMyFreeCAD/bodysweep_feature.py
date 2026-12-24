@@ -288,7 +288,11 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
             progress(translate("PimpMyFreeCAD", "Ray-traced failed, using the Exact method..."))
         meth = "exact"
     from . import bodysweep as bs
-    out = bs.run(None, tool, edges, None, sup, show=False, verify=False, progress=progress, cancel=cancel, **p) or {}
+    import time
+    t0 = time.time()
+    # (the method's own log is for developers; the panel shows the seconds, in the user's language)
+    say = None if progress is None else (lambda _s: progress(translate("PimpMyFreeCAD", "Exact sweep... %d s") % (time.time() - t0)))
+    out = bs.run(None, tool, edges, None, sup, show=False, verify=False, progress=say, cancel=cancel, **p) or {}
     if "error" in out:
         return out["error"]
     res = out.get("res")

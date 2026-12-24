@@ -166,12 +166,14 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
 
 - **Orientation:** *Follow path* turns the tool with the path without twisting (rotation-minimizing frame, so vertical and 3D
   paths and helices work); *World Z up* keeps it upright. **Twist** goes from -360 to 360 degrees.
-- **Method:** *Ray-traced* (default) builds the swept envelope without booleans of many copies: sections along the path, and
-  start / end caps made from the faces hidden from the first / last section plane. It also handles non-convex tools (L, T,
+- **Method:** *Ray-traced* (default) builds the swept envelope without booleans of many copies: rays from
+  outside find the surface, and the ends are the tool's own faces that look away from the path. It also handles non-convex tools (L, T,
   hourglass). If it fails it falls back to the exact method, so most shapes finish; if none works, a message says the shape is
-  outside the tool's limits. *Exact* is slower (minutes) and for convex tools. It runs in a separate process: FreeCAD stays
-  responsive and *Stop* ends it.
-- **Analytic:** computes the swept surfaces directly; seconds instead of minutes. It is selected by itself when the path and
+  outside the tool's limits. Ray-traced runs in a separate process: FreeCAD stays
+  responsive and *Stop* ends it. *Exact* is for convex tools: exact sections along the path, more where the shape changes.
+  Both take seconds for most tools, with or without a twist, and give one surface per side of the tool. A path shorter
+  than the tool is the weak spot of both.
+- **Analytic:** computes the swept surfaces directly from formulas, in seconds. It is selected by itself when the path and
   the tool fit, and otherwise says why it does not apply (it does not fall back). Takes no support face; *Twist* and
   *World Z up* work on open paths with turned tools (cylinders, cones) across the path and with flat-sided prisms along it. Closed
   paths work with turned tools across the path.
@@ -179,7 +181,7 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
     For tools with flat or Z-axis round faces.
   - *3D paths:* every wall is one continuous surface from start to end, calculated from the envelope formulas. For prisms
     along the path (box, L, T, D and stepped ones like a hammer, also with fillets) and for turned tools (cylinder,
-    hourglass, screw head) that lie behind the start of the path. The path must be smooth and open, without bends tighter
+    hourglass, screw head) that lie behind the start of the path. The path must be smooth, without bends tighter
     than the tool. Not supported yet: tools with holes, prisms at an angle to the path, turned tools with a flat shoulder,
     and Offset with Round corners (Sharp works). Convex corners of the walls carry a 0.01 mm chamfer.
 - **Move the tool along the path:** a slider and a play button show the tool travelling along the path, with its real
