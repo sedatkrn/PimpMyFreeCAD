@@ -173,7 +173,7 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
   responsive and *Stop* ends it.
 - **Analytic:** computes the swept surfaces directly; seconds instead of minutes. It is selected by itself when the path and
   the tool fit, and otherwise says why it does not apply (it does not fall back). Takes no support face; *Twist* and
-  *World Z up* work with turned tools (cylinders, cones) across an open path.
+  *World Z up* work on open paths with turned tools (cylinders, cones) across the path and with flat-sided prisms along it.
   - *2D (planar) paths:* the path is cut into circular arcs and each one is swept exactly by revolving the tool's faces.
     For tools with flat or Z-axis round faces.
   - *3D paths:* every wall is one continuous surface from start to end, calculated from the envelope formulas. For prisms
