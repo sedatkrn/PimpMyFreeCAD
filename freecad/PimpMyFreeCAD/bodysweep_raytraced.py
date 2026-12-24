@@ -383,6 +383,105 @@ def _clamped(n, p):
 
 
 # ------------------------------------------------------------------ main builder
+def _sibling(name):
+    """A module next to this file; the worker process loads this file by its path, outside the package."""
+    import importlib.util
+    import os
+    import sys
+    key = "pimpmyfreecad_rt_" + name
+    if key not in sys.modules:
+        spec = importlib.util.spec_from_file_location(key, os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.modules[key] = mod
+    return sys.modules[key]
+
+
+def _seamless(tool, path, twist_deg, mode, ncols, log=print):
+    """Open path, no clearance: sides that start on the tool's own outline (bodysweep_ends). A convex tool needs no
+    sections at all, every point is found by one ray against the tool's poses; other tools take the traced sections.
+    Returns (solid, info)."""
+    be, bb = _sibling("bodysweep_ends"), _sibling("bodysweep_brep")
+    t0 = time.time()
+    bbw = tool.BoundBox
+    size = max(bbw.XLength, bbw.YLength, bbw.ZLength)
+    pf = PathFrames(path, bbw.Center, step=min(0.25, size / 40), mode=mode, twist_deg=twist_deg)
+    L = pf.L
+    if pf.closed:
+        raise RuntimeError("closed path")
+    poses = be.Poses(np.arange(pf.n + 1) * pf.ds, [be._a(p) for p in pf.P], _pose_frames(pf))
+    tl = tool.copy()
+    tl.transformShape(poses.matrix(0.0).inverse())
+    b = be.ball(poses, L, tl, path.Edges)
+    if b is not None:
+        return b, {"warnings": [], "faces": len(b.Faces), "t_total": round(time.time() - t0, 2)}
+    size = max(tl.BoundBox.XLength, tl.BoundBox.YLength, tl.BoundBox.ZLength)
+    Vl = np.array([be._a(p) for p in tl.tessellate(size / 300.0)[0]])
+    from scipy.spatial import ConvexHull
+    convex = ConvexHull(Vl).volume < 1.01 * tl.Volume
+    if not convex:
+        raise RuntimeError("not convex")
+    hull = be.Hull(tl)
+    faces = [shadow_cap(tl, end, size, log)[0] for end in (False, True)]
+    if not faces[0] or not faces[1]:
+        raise RuntimeError("no usable cap")
+    c0, c1 = be.Cap(faces[0], size), be.Cap(faces[1], size)
+    gap = 0.03 * size
+    lo, hi = c0.X[:, 0].max() + gap, L + c1.X[:, 0].min() - gap
+    if hi - lo < 4 * gap:
+        raise RuntimeError("the path is too short")
+    feats = be.outline_features(c0, c1, size)
+    # outline seen along the path, columns between its corners
+    t = np.array([c0.nearest(q) for q in feats[:, 2:]])
+    span = (np.roll(t, -1) - t) % c0.t[-1]
+    m = np.maximum(4, np.ceil(span / (c0.length / ncols)).astype(int))
+    T = np.concatenate([c0.at(t[k] + span[k] * (0.25 * (q := np.arange(m[k]) / m[k]) + 0.375 * (1 - np.cos(np.pi * q))))
+                        for k in range(len(m))])[:, 1:]
+    bounds = [int(x) for x in np.r_[0, np.cumsum(m)[:-1]]]
+    # sections: close together beside the ends and where the path bends or the tool turns
+    turn = pf.max_curvature() + abs(pf.twist) / L
+    h = min(L / 12.0, 0.4 * math.radians(SECTION_ANGLE_DEG) / max(turn, 1e-9), size)
+    up, x, d = [], 0.0, 2 * gap
+    while d < h and x + d < 0.5 * (hi - lo):
+        x += d
+        up.append(x)
+        d *= 1.7
+    far = up[-1] if up else 0.0
+    s = np.unique(np.r_[lo, hi, [lo + u for u in up], [hi - u for u in up],
+                        np.linspace(lo + far, hi - far, max(2, int(math.ceil((hi - lo - 2 * far) / h)) + 1))])
+    n2 = np.array(smooth_rays([tuple(q) for q in T], 0.15 * size))
+    # corners first by the tool line through them, the columns between spread on straight chords of the real outline
+    rings = []
+    mid = 0.5 * (hull.x[0] + hull.x[1])
+    for x in s:
+        P, F = poses(x)
+        o = P + (x - np.clip(x, 0.0, L)) * F[:, 0]
+        a, F2 = poses(np.clip(x - mid, 0.0, L))
+        w = np.c_[np.zeros(len(T)), T] @ F2.T
+        w -= np.outer(w @ F[:, 0], F[:, 0])
+        D = np.c_[np.zeros(len(T)), n2] @ F2.T
+        D -= np.outer(D @ F[:, 0], F[:, 0])
+        D /= np.linalg.norm(D, axis=1, keepdims=True)
+        X, lost = be.snap(poses, hull, o + w, D, np.full(len(T), x), 0.25 * size, size / 12.0)
+        if lost:
+            raise RuntimeError("%d rays without a hit" % lost)
+        rings.append(X)
+    sol = be.finish(bb, poses, L, tl, faces, np.array(rings), s, bounds, hull, size, min(0.01, 1e-3 * size), (), log, feats)
+    return sol, {"warnings": [], "faces": len(sol.Faces), "sections": len(s), "t_total": round(time.time() - t0, 2)}
+
+
+def _pose_frames(pf):
+    out = []
+    for i in range(pf.n + 1):
+        t, r = pf.T[i], pf.R[i]
+        b = r.cross(t)
+        th = pf.twist * i / pf.n
+        r = r * math.cos(th) + b * math.sin(th)
+        b = r.cross(t)
+        out.append([[t.x, b.x, r.x], [t.y, b.y, r.y], [t.z, b.z, r.z]])
+    return np.array(out)
+
+
 def _build_impl(tool, path, twist_deg=0.0, mode="rmf", clearance=0.0, fuse_ends=True,
           copy_step=None, path_step=None, log=print, caps="fuse", ncols=None):
     """tool: Part.Shape (solid, placed at the path start); path: Part.Shape with edges.
@@ -1206,6 +1305,66 @@ def run_selection_slab(twist_deg=0.0, mode="rmf", clearance=0.0, end_factor=3.0,
 # against the path direction); faces seen from the plane and faces parallel to the view
 # direction are deleted.  The silhouette loop of the kept faces is the first row of the cage.
 # End cap: mirrored (faces whose normal points along the path direction).
+def _whole_or_part(f, sg):
+    """[face] / [] when a curved face looks away from the sections with all / none of it, the exact part of a
+    round face (cylinder, cone: between two straight lines; full sphere: a half), or None when it must be cut."""
+    u0, u1, v0, v1 = f.ParameterRange
+    kind = f.Surface.TypeId
+    try:
+        nx = [sg * f.normalAt(u0 + (u1 - u0) * i / 12.0, v0 + (v1 - v0) * j / 6.0).x
+              for i in range(13) for j in range(7)]
+    except Exception:
+        return None                                 # a pole or an apex: no normal there
+    small = math.sin(math.radians(0.1))
+    if max(nx) < small:
+        return []
+    if min(nx) > -small:
+        return [f]
+    if kind not in ("Part::GeomCylinder", "Part::GeomCone"):
+        return None
+    flat = f.Surface.toShape(u0, u1, v0, v1)
+    if abs(flat.Area - f.Area) > 1e-6 * f.Area:     # not a plain patch (holes, slanted ends)
+        return None
+    vm = 0.5 * (v0 + v1)
+    sgn = -1.0 if f.Orientation == "Reversed" else 1.0
+
+    def g(u):
+        return sg * sgn * f.Surface.normal(u, vm).x
+    a, b, c = 0.5 * (g(0.0) - g(math.pi)), g(0.5 * math.pi) - 0.5 * (g(0.0) + g(math.pi)), 0.5 * (g(0.0) + g(math.pi))
+    r = math.hypot(a, b)                            # g(u) = a cos u + b sin u + c
+    if r < 1e-9 or abs(c) >= r:
+        return None
+    um, half = math.atan2(b, a), math.acos(-c / r)
+    while um + half < u0 + 1e-9:
+        um += 2 * math.pi
+    while um - half > u0 + 2 * math.pi:
+        um -= 2 * math.pi
+    lo, hi = um - half, um + half
+    if u1 - u0 > 2 * math.pi - 1e-6:                # a full turn: turn the seam to the far side first
+        ax = V(f.Surface.Axis)
+        srf = f.Surface.copy()
+        ctr = V(f.Surface.Center)
+        srf.rotate(App.Placement(ctr, App.Rotation(ax, 180.0)))
+        # the turned surface counts its own angle: find it from the points
+        q0 = srf.parameter(f.Surface.value(lo, vm))[0]
+        P1 = f.Surface.value(um, vm)
+        for end in (q0 + 2 * half, q0 - 2 * half):
+            x0, x1 = min(q0, end), max(q0, end)
+            if (srf.value(0.5 * (x0 + x1), vm) - P1).Length < 1e-6 * max(1.0, P1.Length):
+                break
+        else:
+            return None
+        face = srf.toShape(x0, x1, v0, v1)
+    else:
+        out = []
+        for k in (-2 * math.pi, 0.0, 2 * math.pi):
+            x0, x1 = max(u0, lo + k), min(u1, hi + k)
+            if x1 - x0 > 1e-4:
+                out.append(f.Surface.toShape(x0, x1, v0, v1))
+        return out
+    return [face]
+
+
 def _cap_faces(tl, sg, size):
     """sg=-1: faces facing against +x (start cap); sg=+1: facing along +x (end cap).
     Planar faces are taken whole, curved ones are split at the shadow line by a tiny shift."""
@@ -1221,7 +1380,16 @@ def _cap_faces(tl, sg, size):
         if f.Surface.TypeId == "Part::GeomPlane":
             if sg * f.normalAt((u0 + u1) / 2, (v0 + v1) / 2).x > eps_plane:
                 kept.append(f)
-        elif f.Surface.TypeId == "Part::GeomSphere":
+            continue
+        part = _whole_or_part(f, sg)
+        if part is not None:
+            kept.extend(part)
+            continue
+        if f.Surface.TypeId == "Part::GeomSphere":
+            if abs(f.Area - 4 * math.pi * f.Surface.Radius ** 2) < 1e-6 * f.Area:       # a whole ball: a half with its
+                kept += [g for g in Part.makeSphere(f.Surface.Radius, V(f.Surface.Center), V(sg, 0, 0), 0, 90, 360).Faces
+                         if g.Surface.TypeId == "Part::GeomSphere"]                     # pole on the path
+                continue
             # the silhouette of a sphere is its great circle perpendicular to the view: cut exactly
             # through the centre and keep the half that faces away from the viewer
             cx = f.Surface.Center.x
@@ -1294,7 +1462,8 @@ def _loop_polyline(faces, tolsew):
         # lines differ) must be split first, or they never pair up
         try:
             from BOPTools import JoinAPI
-            fs_ = JoinAPI.connect(list(faces), tolerance=max(tolsew, 1e-6)).Faces
+            fs_ = JoinAPI.connect(list(faces), tolerance=max(tolsew, 1e-6)).Faces or faces   # two halves of one
+            # round face that meet on its seam came back empty
         except Exception:
             fs_ = faces
     sh = Part.Shell(fs_)
@@ -1614,6 +1783,14 @@ def build(tool, path, *args, method="standard", budgets=None, **kw):
         raise BodySweepError(FAIL_MESSAGE + " (closed path: " + note + ")")
     chain = METHODS[METHODS.index(method):]
     notes = []
+    if method == "fast" and not kw.get("clearance"):
+        try:
+            sol, info = _seamless(tool, path, kw.get("twist_deg", 0.0), kw.get("mode", "rmf"), 64)
+            if sol.isValid():
+                info["method"] = "fast"
+                return sol, info
+        except Exception as ex:
+            print("seamless ends not possible: %s" % ex)
     for m in chain:
         tries = ((None, 48) if m == "fast" else (None,))
         for nc in tries:

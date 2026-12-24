@@ -12,6 +12,7 @@ strip faces), not as a boolean of many tool copies. In FreeCAD select, in this o
 Needs numpy, scipy and shapely. Every step is logged to log_file() (in FreeCAD's per-user cache folder) and kept
 in LAST_LOG; the last result dict is kept in LAST_RESULT, for inspection from the Python console.
 """
+import math
 import os
 import tempfile
 import time
@@ -159,6 +160,43 @@ class Cancelled(Exception):
     pass
 
 
+def _one_piece(sw, tool, Vl, start, breaks, sec_tol, fit_tol, min_strip, min_track_len, workers, log, edges=()):
+    """The swept solid without any boolean: exact sections between the two shadow caps, sides that start on the
+    caps' own outline (bodysweep_ends)."""
+    from . import bodysweep_sections as es
+    from . import bodysweep_brep as bb
+    from . import bodysweep_ends as be
+    from . import bodysweep_raytraced as rt
+    p0, M0 = start
+    L = sw.path.L
+    local = tool.copy()
+    local.transformShape(_matrix(M0.T, -M0.T @ p0))
+    size = float(np.ptp(Vl, axis=0).max())
+    st = np.linspace(0.0, L, max(200, int(L / 0.25)))
+    PM = [sw.path.at(x) for x in st]
+    poses = be.Poses(st, [q[0] for q in PM], [q[1] for q in PM])
+    b = be.ball(poses, L, local, edges)
+    if b is not None:
+        return b
+    faces = [rt.shadow_cap(local, end, size, log)[0] for end in (False, True)]
+    if not faces[0] or not faces[1]:
+        raise be.EndError("no usable cap")
+    gap = 0.03 * size
+    c0, c1 = be.Cap(faces[0], size), be.Cap(faces[1], size)
+    lo = c0.X[:, 0].max() + gap
+    hi = L + c1.X[:, 0].min() - gap
+    feats = be.outline_features(c0, c1, size)
+    if hi - lo < 4 * gap:
+        raise be.EndError("the path is too short")
+    env = es.build_envelope_adaptive(sw, tol=sec_tol, fixed=breaks, span=(lo, hi), ramp0=2 * gap, features=feats, ds_min=max(0.1, min(0.25, L / 2000)),
+                                     seg_step=min(1.0, size / 12.0), min_strip=min_strip, min_track_len=min_track_len,
+                                     log=log, workers=workers)
+    m = env["m"]
+    bounds = [int(x) for x in np.r_[0, np.cumsum(m)[:-1]]]
+    return be.finish(bb, poses, L, local, faces, env["rings"], np.array([S["s"] for S in env["secs"]]), bounds,
+                     be.Hull(local), size, fit_tol, breaks, log, feats)
+
+
 def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, min_strip=1.0,
         min_track_len=10.0, twist_deg=0.0, result_name="BodySweepResult", show=True,
         verify=True, adaptive=True, sec_tol=0.01, fuzzy=0.05, workers=None, orient="z", progress=None,
@@ -194,7 +232,12 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
         gedges = list(guide) if isinstance(guide, (list, tuple)) else list(gsh.Edges)
         # convexity: the tool must equal its convex hull
         tess = max(0.005, tsh.BoundBox.DiagonalLength / 5000)     # tool hull resolution
-        v, _ = tsh.tessellate(tess)
+        if any(f.Surface.TypeId not in ("Part::GeomPlane", "Part::GeomCylinder", "Part::GeomCone") for f in tsh.Faces):
+            tess *= 5                                   # balls, fillets: the triangles grow with the square
+        v, _ = tsh.tessellate(tess, True)
+        while len(v) > 1500 and tess < tsh.BoundBox.DiagonalLength / 400:
+            tess *= 2
+            v, _ = tsh.tessellate(tess, True)
         Pw = np.array([(q.x, q.y, q.z) for q in v])
         from scipy.spatial import ConvexHull
         hv = ConvexHull(Pw).volume
@@ -232,9 +275,27 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
            % (path.L, len(breaks) + 1, frame, rmin, half_w))
         if rmin < half_w:
             L_("UYARI: viraj aletten dar, kesit duzlemleri zarfin icinde kesisebilir")
-        pose_step = max(0.25, path.L / 2000)
+        # neighbouring poses are joined by their hull, which fills the hollow a turning face leaves: the faster the
+        # tool turns, the closer the poses
+        turn = np.linalg.norm(np.diff(ups, axis=0), axis=1) + np.linalg.norm(np.diff(tg, axis=0), axis=1)
+        turn = float(np.quantile(turn / np.maximum(np.diff(sv), 1e-9), 0.99))
+        far = np.linalg.norm(tool_c.V, axis=1).max()
+        pose_step = float(np.clip(0.012 / max(turn * far, 1e-9), 0.25, 1.0))
+        pose_step = max(pose_step, path.L / 2000)
         sw = es.Sweep(tool_c, path, pose_step=pose_step, ends="tube")
         sw.cancel = cancel
+        if tgt is None:
+            try:
+                res = _one_piece(sw, tsh, (Pw - p0) @ M0, (p0, M0), breaks, sec_tol, fit_tol, min_strip,
+                                 min_track_len, workers, L_, gedges)
+                out = dict(env=None, sw=sw, path=path, sol=res, pieces=[], res=res)
+                LAST_RESULT = out
+                L_("tek parca kati: %d yuz" % len(res.Faces))
+                return out
+            except Cancelled:
+                raise
+            except Exception as e:
+                L_("uclar tek parca kurulamadi (%s); uc parcalari yapistiriliyor" % e)
         # how far the tube must reach past the path ends: behind the start, back to
         # the rearmost point of the tool's forward-facing faces; past the end, up to the
         # foremost point of its backward-facing faces (0 for a tool centred on the path)
@@ -262,6 +323,9 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
             env = es.build_envelope(sw, ds_mid=ds, seg_step=1.0, min_strip=min_strip,
                                     min_track_len=min_track_len, tube_ext=ext)
         env["breaks"] = breaks
+        if tgt is None and (env["K"] > 12 and len(env["secs"]) > 150):
+            # so many short strips never fuse with the end pieces: OCC works on it for minutes and holds FreeCAD up
+            raise ValueError("this tool and twist are too much for the Exact method, use Ray-traced or Analytic")
         L_("kafes: istasyon %d, kose izi %d, halka noktasi %d" % (len(env["secs"]), env["K"], env["N"]))
         # slot ends: the exact tool at the first / last pose, clipped at the tube end planes;
         # the tube's end rings are snapped onto those exact sections so the seam is shared
