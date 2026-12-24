@@ -17,7 +17,14 @@
 - **Fix (Body Sweep with an Offset, Ray-traced and Exact):** an up-to-date sweep could be taken for outdated and calculated
   again, because the offset tool is not identical to the last digit every time. Sweeps saved with an Offset by earlier
   versions are calculated once more at their next recompute.
-- New test `tests/fc_bodysweep_analytic3d.py`.
+- **Body Sweep, Analytic method: Twist and World Z** for turned tools (cylinder, hourglass, screw head) across an open 3D path
+  (new module `bodysweep_roll3d.py`). Both are a roll of the tool about the path. Prisms are still refused with a twist or a
+  World Z that rolls the tool.
+- **Fix (Body Sweep slider):** the tool was shown in the wrong place on a closed path whose joint is not at the tool, turned
+  the wrong way with a Twist and the Ray-traced method, and followed a support face that this method does not use. The slider
+  now shows the motion of the chosen method. The support face can be set with the Exact method only, the one that uses it.
+- **Fix (Body Sweep, Exact and Analytic):** a closed path starts at the tool, not at the joint of the curve, as with Ray-traced.
+- New tests `tests/fc_bodysweep_analytic3d.py` and `tests/fc_bodysweep_motion.py`.
 
 ## 0.6.0 (2026-12-20)
 

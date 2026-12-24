@@ -99,13 +99,16 @@ def analytic_fits(obj, edges):
     """True when the Analytic method can sweep this tool along this path: a 2D (planar) path with a constant-section
     solid, or any smooth open path with a prism that points along it or a turned solid."""
     tool = tool_shape(obj)
-    return _fits_2d(tool, edges) or (not isinstance(tool, str) and _fits_3d(tool, edges))
+    p = params(obj)
+    roll = p["orient"] != "path" or abs(p["twist_deg"]) > 1e-9
+    return (not roll and _fits_2d(tool, edges)) or \
+        (not isinstance(tool, str) and _fits_3d(tool, edges, p["orient"], -p["twist_deg"]))
 
 
-def _fits_3d(tool, edges):
+def _fits_3d(tool, edges, orient="path", twist_deg=0.0):
     try:
         from . import bodysweep_analytic3d as a3
-        return a3.fits(tool, edges)
+        return a3.fits(tool, edges, orient, twist_deg)
     except Exception:
         return False
 
@@ -277,6 +280,8 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
             return translate("PimpMyFreeCAD", "Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method")
         q["merge"] = False
     r = None
+    if q.get("orient") != "path" and abs(q.get("twist_deg", 0.0)) < 1e-9 and np.ptp(pts[:, 2]) < 1e-6:
+        q["orient"] = "path"                               # a level path: World Z and Follow path are the same motion
     planar = not isinstance(arcs.path_frame(pts), str)
     if planar:
         r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
@@ -287,14 +292,16 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         if why is None:
             from . import bodysweep_analytic3d as a3
             t3 = _offset_sharp(tool, off, p.get("join", "Round")) if off > 1e-9 else tool
-            r3 = t3 if isinstance(t3, str) else a3.sweep(t3, edges, cancel=cancel, progress=progress)
+            r3 = t3 if isinstance(t3, str) else a3.sweep(
+                t3, edges, cancel=cancel, progress=progress, orient=q.get("orient", "path"),
+                twist_deg=-q.get("twist_deg", 0.0))        # a positive twist turns as with the Ray-traced method
             if not isinstance(r3, str):
                 if a3.sweep.notes:
                     LAST_NOTES.append(a3.sweep.notes)
                 if off > 1e-9:
                     LAST_NOTES.append("offset %.3f" % off)
                 return r3                                  # the offset is already in it
-            if r is None or r3 == "cancelled":             # both failed: the 2D method's reason
+            if r is None or r3 == "cancelled" or q.get("orient") != "path" or abs(q.get("twist_deg", 0.0)) > 1e-9:
                 r = r3
         elif r is None:
             r = why
@@ -332,10 +339,6 @@ def _analytic3d_options(p):
     """The settings the closed-form envelope needs (as the 2D method): error text or None."""
     if p.get("has_support"):
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): a support face is not supported; remove it or use another method")
-    if p.get("orient") != "path":
-        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): set the orientation to 'Follow path' (the tool turns with the path)")
-    if abs(p.get("twist_deg", 0.0)) > 1e-9:
-        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): twist is not supported; set it to 0 or use another method")
     return None
 
 

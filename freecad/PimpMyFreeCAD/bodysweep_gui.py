@@ -150,7 +150,7 @@ class Panel(object):
         grid.addWidget(self.orient, 0, 1, 1, 2)
         grid.addWidget(QtWidgets.QLabel(translate("PimpMyFreeCAD", "Support face")), 1, 0)
         self.sup_lbl.setWordWrap(True)
-        self.sup_lbl.setToolTip(translate("PimpMyFreeCAD", "Optional: the tool stays normal to this face (overrides Orientation)"))
+        self.sup_lbl.setToolTip(translate("PimpMyFreeCAD", "Optional, Exact method only: the tool stays normal to this face (overrides Orientation)"))
         grid.addWidget(self.sup_lbl, 1, 1)
         row = QtWidgets.QHBoxLayout()
         self.sup_btns = []
@@ -179,8 +179,8 @@ class Panel(object):
                                  "first, then slower ones, and finally the Exact method if it fails. Exact: exact "
                                  "sections and corner tracks (convex tools, minutes). Analytic: exact and fast (seconds). 2D (planar) paths: "
                                  "tools made of constant sections (extrusions, T / cross profiles, cylinders). 3D paths: prisms "
-                                 "along the path, also stepped, and turned tools behind the path start. Needs Follow path and "
-                                 "no twist"))
+                                 "along the path, also stepped, and turned tools behind the path start. Twist and World Z: "
+                                 "turned tools (cylinders, cones) across the path"))
         self.method.setCurrentIndex(bf.METHODS.index(obj.Method))
         self.method.currentIndexChanged.connect(lambda i: self.set_prop("Method", bf.METHODS[i]))
         self.method.currentIndexChanged.connect(lambda i: self._tol_state())
@@ -282,7 +282,8 @@ class Panel(object):
                     from .bodysweep_motion import ToolMotion
                     p = bf.params(o)
                     view = Gui.getDocument(self.doc.Name).ActiveView
-                    self.ghost = Ghost(view, tool, ToolMotion(tool, edges, p["orient"], bf.support_face(o), p["twist_deg"]))
+                    self.ghost = Ghost(view, tool, ToolMotion(tool, edges, p["orient"], bf.support_face(o), p["twist_deg"],
+                                                                p["method"]))
                 except Exception as e:
                     err = str(e) or e.__class__.__name__
             if err is not None:
@@ -293,6 +294,9 @@ class Panel(object):
             if self.ghost.motion.vertical and bf.METHODS[self.method.currentIndex()] == "Exact":
                 self.status.setText(translate("PimpMyFreeCAD", "The path is vertical somewhere: the Exact method cannot keep World Z up "
                                               "there. Use Follow path or the Ray-traced method"))
+            elif self.ghost.motion.jump:
+                self.status.setText(translate("PimpMyFreeCAD", "Closed path: with a twist that is not a whole turn (360°) the tool does not "
+                                              "come back as it started; the result is not exact near the start"))
         f = v / float(self.slider.maximum())
         self.ghost.move(f)
         self.pos_lbl.setText("%.1f mm" % (f * self.ghost.motion.L))
@@ -339,9 +343,8 @@ class Panel(object):
         self.tol.setEnabled(on)
         an = bf.METHODS[self.method.currentIndex()] == "Analytic"
         self.merge.setEnabled(an)
-        # the Analytic method sweeps with Follow path only, no twist / support face / clearance: those are off
-        for w in [self.orient, self.twist] + self.sup_btns:
-            w.setEnabled(not an)
+        for w in self.sup_btns:                            # only the Exact method uses the support face
+            w.setEnabled(bf.METHODS[self.method.currentIndex()] == "Exact")
 
     def refresh(self):
         o = self.obj
@@ -367,7 +370,7 @@ class Panel(object):
     def set_prop(self, name, val):
         if getattr(self.obj, name) != val:
             setattr(self.obj, name, val)
-            if name in ("Orientation", "Twist"):
+            if name in ("Orientation", "Twist", "Method"):   # (every method has its own motion)
                 self._ghost_changed()
         self.refresh()
         self._schedule_preview()

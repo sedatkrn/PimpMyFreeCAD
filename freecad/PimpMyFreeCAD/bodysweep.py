@@ -62,7 +62,15 @@ def guide_points(edges, start_hint, step=0.25):
     if edges:
         raise ValueError("kilavuz kenarlari tek bir zincir olusturmuyor (%d kenar artti)" % len(edges))
     pts = np.concatenate([chain[0]] + [c[1:] for c in chain[1:]])
-    return pts, breaks[:-1]
+    breaks = breaks[:-1]
+    if np.linalg.norm(pts[0] - pts[-1]) < 1e-4:            # closed path: it starts at the tool, not at the joint
+        d = np.linalg.norm(pts - start_hint, axis=1)
+        k = int(d.argmin())
+        if d[0] - d[k] > 0.05 * acc:
+            s0 = float(np.linalg.norm(np.diff(pts[:k + 1], axis=0), axis=1).sum())
+            pts = np.concatenate([pts[k:], pts[1:k + 1]])
+            breaks = sorted([(b - s0) % acc for b in breaks] + [acc - s0])
+    return pts, breaks
 
 
 def surface_ups(face, pts):

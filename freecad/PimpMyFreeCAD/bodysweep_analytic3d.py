@@ -37,6 +37,8 @@ E_TIGHT = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the path be
 E_PATH = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): 3D paths must be smooth and open; use another method")
 E_ENDS = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the path turns the other way too close to its end for this tool; use "
                            "another method")
+E_ROLL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with a twist or World Z the tool must be a turned solid (cylinders, "
+                           "cones) across the path; use another method")
 E_CLOSED = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the result is not closed; try another method")
 
 
@@ -709,9 +711,20 @@ def make_solid(grids, flats, tol=1e-3):
 
 
 # ------------------------------------------------------------------ entry points
-def recognise(tool, edges):
-    """(path, Turned or [Prism]); raises Unsupported."""
+def recognise(tool, edges, orient="path", twist_deg=0.0):
+    """(path, Turned or [Prism]); raises Unsupported. With a twist or World Z the path may be a RolledPath."""
     c = tool.CenterOfMass
+    if orient != "path" or abs(twist_deg) > 1e-9:
+        from . import bodysweep_roll3d as r3
+        path = r3.RolledPath(edges, np.array([c.x, c.y, c.z]), orient, twist_deg)
+        if path.turns > 1e-5:                              # (a planar path that is level or upright has no roll in World Z)
+            t = turned_tool(tool, path)
+            if t is None:
+                raise Unsupported(E_ROLL)
+            X = t.outline()
+            path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
+            r3.RolledSweep(path, t, 2.5).events()
+            return path, t
     path = Path(edges, np.array([c.x, c.y, c.z]))
     t = turned_tool(tool, path)
     if t is not None:
@@ -724,15 +737,34 @@ def recognise(tool, edges):
     return path, parts
 
 
-def fits(tool, edges):
+def fits(tool, edges, orient="path", twist_deg=0.0):
     try:
-        recognise(tool, edges)
+        recognise(tool, edges, orient, twist_deg)
         return True
     except Exception:
         return False
 
 
-def sweep(tool, edges, cancel=None, progress=None):
+def _rolled(path, t, step, tick):
+    """Twist / World Z: OCC's strict check sometimes minds how finely the faces are sampled; then the next number is taken."""
+    from .bodysweep_roll3d import RolledSweep
+    first = None
+    for na in (25, 33, 17):
+        try:
+            s = make_solid(*RolledSweep(path, t, step, na=na, tick=tick).build())
+            if s is None:
+                continue
+            first = first or s
+            s.check(True)
+            return s
+        except (Unsupported, Cancelled):
+            raise
+        except Exception:                                  # (check raises ValueError, a refused face OCCError)
+            continue
+    return first
+
+
+def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0):
     """Swept solid, or an (untranslated) error text; "cancelled"."""
     from .i18n import translate
     sweep.notes = None
@@ -743,18 +775,22 @@ def sweep(tool, edges, cancel=None, progress=None):
         if progress:
             progress(translate("PimpMyFreeCAD", "Analytic sweep: envelope at %d of %d mm...") % (max(s, 0), path.L))
     try:
-        path, t = recognise(tool, edges)
+        path, t = recognise(tool, edges, orient, twist_deg)
         size = max(tool.BoundBox.DiagonalLength, 1e-3)
         step = max(size / 8.0, path.L / 300.0)
         vol = None
         if isinstance(t, Turned):
-            grids, flats = TurnedSweep(path, t, step, tick=tick).build()
+            if getattr(path, "turns", 0.0) > 1e-5:
+                s = _rolled(path, t, step, tick)
+                grids = None
+            else:
+                grids, flats = TurnedSweep(path, t, step, tick=tick).build()
         else:
             grids, flats, vol = sweep_prism(path, t, step, tick=tick)
         if progress:
             progress(translate("PimpMyFreeCAD", "Analytic sweep: building the solid..."))
         try:
-            s = make_solid(grids, flats)
+            s = make_solid(grids, flats) if grids is not None else s
         except Exception:                                  # OCC refused a face
             s = None
     except Cancelled:

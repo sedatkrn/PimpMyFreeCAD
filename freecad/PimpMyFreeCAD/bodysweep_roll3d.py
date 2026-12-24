@@ -41,6 +41,7 @@ class RolledPath(a3.Path):
             rate = -self.T[:, 2] / n * (self.K * np.cross(self.T, z)).sum(1)
         tw = math.radians(twist_deg)
         psi, self.rate = psi + tw * self.s / self.L, rate + tw / self.L
+        self.turns = float(np.abs(psi).max())              # largest roll, rad
         c, s = np.cos(psi)[:, None], np.sin(psi)[:, None]
         self.U = c * self.U + s * W
         W = np.cross(self.T, self.U)
@@ -352,6 +353,8 @@ class RolledSweep(a3.TurnedSweep):
     def events(self):
         self.d = [Disc(self, top) for top in (False, True)]
         for d in self.d:
+            if self.tick:
+                self.tick(0.0)
             d.make_seam(self)
 
     def disc_wall(self, d):
@@ -514,7 +517,11 @@ class RolledSweep(a3.TurnedSweep):
         for k in range(len(self.t.pr) - 1):
             for left in (True, False):
                 self.grids.append(np.transpose([self.side(s, k, left) for s in self.S], (1, 0, 2)))
-        sp = [self.disc_wall(d) for d in self.d]
+        sp = []
+        for i, d in enumerate(self.d):
+            if self.tick:
+                self.tick(self.p.L * (i + 1) / 3)
+            sp.append(self.disc_wall(d))
         self.caps(0, [sp[0][0], sp[1][0]])
         self.caps(1, [sp[0][1], sp[1][1]])
         return self.grids, self.flats
