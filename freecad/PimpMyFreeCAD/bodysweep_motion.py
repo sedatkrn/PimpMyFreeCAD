@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Sedat Kuran - MIT License
 """Only a picture of the motion: nothing is swept. The tool is meshed once; moving it is one matrix per step.
 Every method has its own motion and the picture shows that one: the Ray-traced method starts a closed path at the point
-nearest to the tool, takes no support face, and turns a positive twist the other way than the Exact method."""
+nearest to the tool, and only the Exact method uses a support face. A twist turns the same way in all of them."""
 import math
 
 import numpy as np
@@ -46,8 +46,8 @@ class ToolMotion(object):
             self._ends = np.array(tuple(self.rt.P[0])), np.array(tuple(self.rt.P[-1]))
             self.jump = self._jump(twist_deg)
             return
-        if method == "analytic":                           # turns as the Ray-traced method; no support face either
-            support, twist_deg = None, -twist_deg
+        if method == "analytic":                           # no support face either
+            support = None
         from . import bodysweep as bs
         from .bodysweep_fast import frames_for
         c = tool.CenterOfMass
@@ -65,7 +65,7 @@ class ToolMotion(object):
         self.s, self.T, ups = frames_for(pts, "path", ups)
         self.P, self.L = pts, float(self.s[-1])
         if twist_deg:
-            th = (np.radians(twist_deg) * self.s / self.L)[:, None]
+            th = (-np.radians(twist_deg) * self.s / self.L)[:, None]
             ups = ups * np.cos(th) + np.cross(self.T, ups) * np.sin(th)
         self.U = ups
         self._ends = pts[0], pts[-1]

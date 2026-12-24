@@ -24,6 +24,9 @@
   the wrong way with a Twist and the Ray-traced method, and followed a support face that this method does not use. The slider
   now shows the motion of the chosen method. The support face can be set with the Exact method only, the one that uses it.
 - **Fix (Body Sweep, Exact and Analytic):** a closed path starts at the tool, not at the joint of the curve, as with Ray-traced.
+- **Changed (Body Sweep, Exact method): a Twist now turns the tool the same way as with the Ray-traced and Analytic methods.**
+  It used to turn the other way. A saved sweep made with the Exact method and a Twist keeps its shape until it is computed
+  again; then it turns the other way. Change the sign of the Twist to get the old shape.
 - New tests `tests/fc_bodysweep_analytic3d.py` and `tests/fc_bodysweep_motion.py`.
 
 ## 0.6.0 (2026-12-20)
