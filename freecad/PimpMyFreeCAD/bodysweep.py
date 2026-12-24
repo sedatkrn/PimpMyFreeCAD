@@ -219,7 +219,7 @@ def run(doc, tool, guide, target=None, support=None, commit=None, fit_tol=0.01, 
         ups = ups - tg * np.sum(ups * tg, axis=1, keepdims=True)
         ups /= np.linalg.norm(ups, axis=1, keepdims=True)
         if twist_deg:
-            th = np.radians(twist_deg) * sv / sv[-1]
+            th = -np.radians(twist_deg) * sv / sv[-1]      # the same direction as the Ray-traced and Analytic methods
             ups = ups * np.cos(th)[:, None] + np.cross(tg, ups) * np.sin(th)[:, None]
             frame += ", burulma %.1f derece" % twist_deg
         path = es.PolyPath(pts, mode="up", ups=ups)

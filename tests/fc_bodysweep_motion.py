@@ -46,6 +46,14 @@ def fan(tool, n=24):
     return q[np.linspace(0, len(q) - 1, min(n, len(q))).astype(int)]
 
 
+# one direction for all methods: the same pose half way, whatever the method
+for twist in (0.0, 90.0, -150.0):
+    for orient in ("path", "z"):
+        poses = [ToolMotion(across(open3d, 0.0), [open3d], orient, None, twist, m).at(0.5) for m in ("raytraced", "exact", "analytic")]
+        for A, d in poses[1:]:
+            assert np.abs(A - poses[0][0]).max() < 0.03, ("turning direction", orient, twist)
+print("same direction in all methods", flush=True)
+
 bad = []
 for name, edge, s in (("open 3D", open3d, 0.0), ("level", level, 0.0), ("closed, joint far away", round_path, 0.38 * round_path.Length)):
     tool = across(edge, s)
