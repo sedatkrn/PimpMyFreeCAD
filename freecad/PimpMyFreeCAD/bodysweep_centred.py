@@ -59,6 +59,37 @@ class Piece:
         return Piece(self.at(x0), self.at(x1), self.c)
 
 
+def _meridian(f, pos, ax, fit):
+    """(start, end, centre or None, middle) of the profile of a face that is turned in fact though not by its type: FreeCAD
+    stores the round edge between a cylinder and a cone as a free-form surface. None when it is not turned, or its
+    profile is neither a line nor an arc within fit."""
+    u0, u1, v0, v1 = f.ParameterRange
+    q = np.array([[tuple(f.valueAt(u, v)) for v in np.linspace(v0, v1, 17)] for u in np.linspace(u0, u1, 17)]) - pos
+    h = q @ ax
+    X = np.stack([np.linalg.norm(q - h[..., None] * ax, axis=-1), h], -1)
+    if np.abs(X - X[:1]).max() > np.abs(X - X[:, :1]).max():
+        X = np.transpose(X, (1, 0, 2))
+    if np.abs(X - X[:1]).max() > fit:
+        return None
+    M = X.mean(0)
+    a, m, b = M[0], M[8], M[16]
+    n = np.array([b[1] - a[1], a[0] - b[0]])
+    w = np.linalg.norm(n)
+    if w < fit:
+        return None
+    n = n / w
+    if np.abs((M - a) @ n).max() < fit:
+        return a, b, None, m
+    e = float((m - a) @ n)                                 # the arc through both ends and the middle
+    t = (b - a) / w
+    y = float((m - a) @ t)
+    k = (e * e + y * y - y * w) / (2 * e)
+    c = a + t * w / 2 + n * k
+    if np.abs(np.linalg.norm(M - c, axis=1) - np.linalg.norm(a - c)).max() > fit:
+        return None
+    return a, b, c, m
+
+
 def _profile(tool):
     """(point on the axis, axis, [Piece] from the bottom of the axis to its top); None: not a full turned solid."""
     ax = pos = None
@@ -67,7 +98,10 @@ def _profile(tool):
         if n in ("Cylinder", "Cone", "Toroid"):
             ax, pos = np.array(tuple(f.Surface.Axis)), np.array(tuple(f.Surface.Center))
             break
-        if n not in ("Plane", "Sphere"):
+        if n == "SurfaceOfRevolution":
+            ax, pos = np.array(tuple(f.Surface.Direction)), np.array(tuple(f.Surface.Location))
+            break
+        if n not in ("Plane", "Sphere", "BSplineSurface"):
             return None
     if ax is None:
         return None
@@ -75,8 +109,19 @@ def _profile(tool):
     size = tool.BoundBox.DiagonalLength
     tol = 1e-6 * size
     raw = []
+
+    def add(a, b, c):
+        if not any(min(np.linalg.norm(a - p) + np.linalg.norm(b - q), np.linalg.norm(a - q) + np.linalg.norm(b - p)) < 4 * tol
+                   for p, q, _ in raw):                    # (a face may come in two halves)
+            raw.append((a, b, c))
     for f in tool.Faces:
         s, n = f.Surface, type(f.Surface).__name__
+        if n in ("BSplineSurface", "SurfaceOfRevolution"):
+            g = _meridian(f, pos, ax, max(1e-3, 1e-5 * size))
+            if g is None:
+                return None
+            add(*g[:3])
+            continue
         if n not in ("Plane", "Cylinder", "Cone", "Toroid", "Sphere"):
             return None
         if n != "Sphere" and np.linalg.norm(np.cross(np.array(tuple(s.Axis)) / s.Axis.Length, ax)) > 1e-6:
@@ -101,9 +146,7 @@ def _profile(tool):
             c = np.array([s.MajorRadius if n == "Toroid" else 0.0, d @ ax])
             if abs(np.linalg.norm(m - c) - (s.MinorRadius if n == "Toroid" else s.Radius)) > tol:
                 return None                                # the inner side of a torus that meets itself
-        if not any(min(np.linalg.norm(a - p) + np.linalg.norm(b - q), np.linalg.norm(a - q) + np.linalg.norm(b - p)) < 4 * tol
-                   for p, q, _ in raw):                    # (a face may come in two halves)
-            raw.append((a, b, c))
+        add(a, b, c)
     # chain from the bottom end; flat faces fill the gaps along r
     ends = [e for p, q, _ in raw for e in (p, q)]
     lo = min(e[1] for e in ends)

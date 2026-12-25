@@ -1799,6 +1799,36 @@ def _run_limited(fn, seconds):
         sys.settrace(old)
 
 
+CHECK_LIMIT = 0.04       # of the tool's size. The method itself is up to 3 % off on small twisted tools (tests/fc_bodysweep_raytraced)
+
+
+def _checked(tool, path, kw, sol, info):
+    """info with a warning when the solid, valid or not, is not the sweep (bodysweep_check)."""
+    bc = _sibling("bodysweep_check")
+    b = tool.BoundBox
+    t = tool
+    if kw.get("clearance"):
+        t = tool.makeOffsetShape(kw["clearance"], 1e-3, join=2)
+    pf = PathFrames(path, b.Center, step=min(0.5, max(b.XLength, b.YLength, b.ZLength) / 40), mode=kw.get("mode", "rmf"),
+                    twist_deg=kw.get("twist_deg", 0.0))
+    if pf.closed and abs(math.remainder(kw.get("twist_deg", 0.0), 360.0)) > 1e-6:
+        return True                         # known to be inexact near the start (the panel says so): nothing to compare with
+
+    def at(s):
+        o, a, r, c = pf.frame(s)
+        return np.array([tuple(a), tuple(c), tuple(r)]).T, np.array(tuple(o))
+    M0 = at(0.0)[0]
+
+    def pose(s):
+        M, o = at(s)
+        return M @ M0.T, o
+    bad = bc.wrong(t, sol, pose, pf.L, CHECK_LIMIT)
+    if bad is not None:
+        info["warnings"].append("wrong shape: %.1f %% of the tool's points outside, %.1f %% of the surface beyond the tool"
+                                % (100 * bad[0], 100 * bad[1]))
+    return bad is None
+
+
 def _good(sol, info, strict):
     bad = [w for w in info["warnings"] if "not closed" in w or "shadow caps failed" in w or "sections are empty" in w]
     return sol.isValid() and len(sol.Solids) == 1 and not (strict and bad)
@@ -1821,7 +1851,7 @@ def build(tool, path, *args, method="standard", budgets=None, **kw):
             curved = any(f.Surface.TypeId != "Part::GeomPlane" for f in tool.Faces)
             f = lambda: _build_impl(tool, path, *args, caps="none", ncols=96 if curved else 48, **kw)
             sol, info = _run_limited(f, budgets.get("closed"))
-            if _good(sol, info, strict=True):
+            if _good(sol, info, strict=True) and _checked(tool, path, kw, sol, info):
                 info["method"] = "closed"
                 return sol, info
             note = "; ".join(info["warnings"]) or "invalid result"
@@ -1833,9 +1863,11 @@ def build(tool, path, *args, method="standard", budgets=None, **kw):
     if method == "fast" and not kw.get("clearance"):
         try:
             sol, info = _seamless(tool, path, kw.get("twist_deg", 0.0), kw.get("mode", "rmf"), 64)
-            if sol.isValid():
+            info.setdefault("warnings", [])
+            if sol.isValid() and _checked(tool, path, kw, sol, info):
                 info["method"] = "fast"
                 return sol, info
+            notes.append("seamless: " + ("; ".join(info["warnings"]) or "invalid result"))
         except Exception as ex:
             print("seamless ends not possible: %s" % ex)
     for m in chain:
@@ -1853,7 +1885,7 @@ def build(tool, path, *args, method="standard", budgets=None, **kw):
                     k2["path_step"] = (kw.get("path_step") or min(0.5, size / 40)) * 2.0
                     f = lambda: _build_impl(tool, path, *args, caps="fuse", **k2)
                 sol, info = _run_limited(f, budgets.get(m))
-                if _good(sol, info, strict=(m == "fast")):
+                if _good(sol, info, strict=(m == "fast")) and _checked(tool, path, kw, sol, info):
                     info["method"] = m
                     if notes:
                         info["warnings"].append("%s failed (%s); result made with: %s"

@@ -7,6 +7,7 @@ import time
 
 import Part
 from FreeCAD import Vector as V
+from freecad.PimpMyFreeCAD import bodysweep_arcs as arcs
 from freecad.PimpMyFreeCAD import bodysweep_feature as bf
 
 P = dict(method="analytic", orient="path", twist_deg=0.0, sec_tol=0.02, fit_tol=0.02, offset=0.0)
@@ -82,8 +83,12 @@ rev = rev.removeSplitter().Solids[0]
 spl = Part.BSplineCurve()
 spl.interpolate([V(0, 0, 120), V(60, -20, 120), V(130, -70, 120), V(200, -150, 120), V(250, -250, 120)])
 pe = [spl.toShape()]
-s_plain, _ = run(rev, pe)
-s_merge, dt = run(rev, pe, merge=True)
+few, _ = run(rev, pe)                                      # a turned tool on a free curve: walls without strips at once
+assert not isinstance(few, str) and few.isValid() and len(few.Faces) <= 14, few
+t0 = time.time()
+s_plain, s_merge = (arcs.sweep(rev, bf._path_points(pe), dict(orient="path", fit_tol=0.02, merge=m)) for m in (False, True))
+dt = time.time() - t0
+assert abs(few.Volume / s_plain.Volume - 1) < 1e-3, (few.Volume, s_plain.Volume)
 assert not isinstance(s_plain, str) and not isinstance(s_merge, str), (s_plain, s_merge)
 assert s_merge.Placement.isIdentity() and s_plain.Placement.isIdentity()
 bp, bm = s_plain.BoundBox, s_merge.BoundBox
@@ -92,7 +97,7 @@ assert abs(bm.ZMin - bp.ZMin) < 1e-6 and abs(bm.ZMax - bp.ZMax) < 1e-6
 xs = lambda sh: max(v.x for v in sh.tessellate(0.05)[0])
 assert abs(xs(s_merge) - xs(s_plain)) < 0.05, (xs(s_merge), xs(s_plain))
 assert len(s_merge.Faces) < len(s_plain.Faces) / 3 and s_merge.isValid()
-print("merge walls: %d -> %d faces (%.1fs) %s" % (len(s_plain.Faces), len(s_merge.Faces), dt, bf.LAST_NOTES[-1:]))
+print("merge walls: %d -> %d faces (%.1fs) %s" % (len(s_plain.Faces), len(s_merge.Faces), dt, arcs.sweep.notes))
 
 # 5. a 3D path goes to the 3D method (fc_bodysweep_analytic3d.py), which refuses this box standing across the path
 helix = Part.makeHelix(20, 40, 15)

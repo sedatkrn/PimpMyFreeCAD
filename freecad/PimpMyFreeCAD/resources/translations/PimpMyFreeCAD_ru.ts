@@ -37,12 +37,12 @@
     <message>
         <location line="+3"/>
         <location line="+2"/>
-        <location line="+365"/>
+        <location line="+391"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation>Body Sweep (Аналитический): протягивание не удалось (%s)</translation>
     </message>
     <message>
-        <location line="-288"/>
+        <location line="-293"/>
         <source>Analytic sweep... %d s</source>
         <translation>Аналитическое протягивание... %d с</translation>
     </message>
@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+330"/>
+        <location filename="../../bodysweep_feature.py" line="+354"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Аналитический): опорная грань не поддерживается; уберите её или используйте другой метод</translation>
     </message>
@@ -88,19 +88,14 @@
         <translation>Body Sweep (Аналитический): смещение не поддерживается; задайте 0 или используйте другой метод</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <location line="+20"/>
+        <location line="+17"/>
+        <location line="+24"/>
         <source>Analytic sweep: fitting arcs...</source>
         <translation>Аналитическое протягивание: подбор дуг...</translation>
     </message>
     <message>
-        <location line="-5"/>
-        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
-        <translation>Аналитический: метод срезов (%d сечений на дугу), объём не проверен</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-324"/>
+        <location line="-2"/>
+        <location filename="../../bodysweep_feature.py" line="-348"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: у инструмента нет твёрдого тела</translation>
     </message>
@@ -166,12 +161,17 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): around the corners of a flat path only extrusions square to its plane and turned tools standing square on it, with the path through their axis, can be followed; use another method</source>
+        <translation>Body Sweep (Аналитический): по углам плоского пути можно вести только тела, выдавленные перпендикулярно его плоскости, и тела вращения, стоящие перпендикулярно к ней, если путь проходит через их ось; используйте другой метод</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Body Sweep (Аналитический): результат не замкнут; попробуйте другой метод</translation>
     </message>
     <message>
-        <location line="+796"/>
+        <location line="+806"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Аналитическое протягивание: огибающая %d из %d мм...</translation>
     </message>
@@ -196,12 +196,23 @@
         <translation>, выступ %.3f мм на конце опущен</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="-50"/>
+        <location line="+52"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation>Аналитическое протягивание: проверка объёма...</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-50"/>
+        <source>Body Sweep (Analytic): the result is not the right shape; use another method</source>
+        <translation>Body Sweep (Аналитический): форма результата неверна; используйте другой метод</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Analytic: slice method (%d cuts per arc), checked against the tool</source>
+        <translation>Аналитический: метод сечений (%d сечений на дугу), сверено с инструментом</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
         <translation>Body Sweep (Аналитический): проверка объёма не пройдена (отклонение %.1f %%); попробуйте другой метод</translation>
     </message>
@@ -232,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+272"/>
-        <location line="+28"/>
+        <location line="+291"/>
+        <location line="+33"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: не удалось сместить инструмент на %.3f мм</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-282"/>
-        <location line="+203"/>
+        <location filename="../../bodysweep_arcs.py" line="-100"/>
+        <location filename="../../bodysweep_feature.py" line="-306"/>
+        <location line="+212"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: не удалось прочитать траекторию</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-201"/>
+        <location filename="../../bodysweep_feature.py" line="-210"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: выберите траекторию (рёбра или эскиз)</translation>
     </message>
@@ -255,7 +266,7 @@
         <translation>Body Sweep: рёбра траектории должны образовывать одну цепочку</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+168"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced не удался, выполнено методом «Точный»</translation>
     </message>
@@ -265,7 +276,7 @@
         <translation>Ray-traced не удался, используется метод «Точный»...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Exact sweep... %d s</source>
         <translation>Точная протяжка... %d с</translation>
     </message>
@@ -285,7 +296,7 @@
         <translation>Body Sweep (Аналитический): отрицательное смещение не поддерживается; используйте положительное смещение или другой метод</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+79"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Body Sweep (Аналитический): на 3D-траекториях смещение работает только с острыми углами</translation>
     </message>

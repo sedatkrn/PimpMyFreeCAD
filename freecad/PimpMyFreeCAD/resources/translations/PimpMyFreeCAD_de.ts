@@ -37,12 +37,12 @@
     <message>
         <location line="+3"/>
         <location line="+2"/>
-        <location line="+365"/>
+        <location line="+391"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation>Body Sweep (Analytisch): die Austragung ist fehlgeschlagen (%s)</translation>
     </message>
     <message>
-        <location line="-288"/>
+        <location line="-293"/>
         <source>Analytic sweep... %d s</source>
         <translation>Analytische Austragung... %d s</translation>
     </message>
@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+330"/>
+        <location filename="../../bodysweep_feature.py" line="+354"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analytisch): eine Stützfläche wird nicht unterstützt; entfernen Sie sie oder verwenden Sie eine andere Methode</translation>
     </message>
@@ -88,19 +88,14 @@
         <translation>Body Sweep (Analytisch): Versatz wird nicht unterstützt; auf 0 setzen oder eine andere Methode verwenden</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <location line="+20"/>
+        <location line="+17"/>
+        <location line="+24"/>
         <source>Analytic sweep: fitting arcs...</source>
         <translation>Analytische Austragung: Bögen werden angepasst...</translation>
     </message>
     <message>
-        <location line="-5"/>
-        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
-        <translation>Analytisch: Schnittmethode (%d Schnitte je Bogen), Volumen nicht geprüft</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-324"/>
+        <location line="-2"/>
+        <location filename="../../bodysweep_feature.py" line="-348"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: Das Werkzeug hat keinen Volumenkörper</translation>
     </message>
@@ -166,12 +161,17 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): around the corners of a flat path only extrusions square to its plane and turned tools standing square on it, with the path through their axis, can be followed; use another method</source>
+        <translation>Body Sweep (Analytisch): Um die Ecken eines ebenen Pfads können nur senkrecht zu seiner Ebene extrudierte Körper und senkrecht darauf stehende Drehkörper geführt werden, durch deren Achse der Pfad läuft; verwenden Sie eine andere Methode</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Body Sweep (Analytisch): das Ergebnis ist nicht geschlossen; eine andere Methode versuchen</translation>
     </message>
     <message>
-        <location line="+796"/>
+        <location line="+806"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analytische Austragung: Hüllfläche bei %d von %d mm...</translation>
     </message>
@@ -196,12 +196,23 @@
         <translation>, eine Erhebung von %.3f mm an einem Ende weggelassen</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="-50"/>
+        <location line="+52"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation>Analytische Austragung: Volumen wird geprüft...</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-50"/>
+        <source>Body Sweep (Analytic): the result is not the right shape; use another method</source>
+        <translation>Body Sweep (Analytisch): Das Ergebnis hat nicht die richtige Form; verwenden Sie eine andere Methode</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Analytic: slice method (%d cuts per arc), checked against the tool</source>
+        <translation>Analytisch: Schnittverfahren (%d Schnitte pro Bogen), mit dem Werkzeug verglichen</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
         <translation>Body Sweep (Analytisch): die Volumenprüfung ist fehlgeschlagen (%.1f %% Abweichung); eine andere Methode versuchen</translation>
     </message>
@@ -232,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+272"/>
-        <location line="+28"/>
+        <location line="+291"/>
+        <location line="+33"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: Das Werkzeug konnte nicht um %.3f mm versetzt werden</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-282"/>
-        <location line="+203"/>
+        <location filename="../../bodysweep_arcs.py" line="-100"/>
+        <location filename="../../bodysweep_feature.py" line="-306"/>
+        <location line="+212"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: Der Pfad konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-201"/>
+        <location filename="../../bodysweep_feature.py" line="-210"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: Pfad auswählen (Kanten oder eine Skizze)</translation>
     </message>
@@ -255,7 +266,7 @@
         <translation>Body Sweep: Die Pfadkanten müssen eine Kette bilden</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+168"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced fehlgeschlagen, mit der Methode Exakt erstellt</translation>
     </message>
@@ -265,7 +276,7 @@
         <translation>Ray-traced fehlgeschlagen, Methode Exakt wird verwendet...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Exact sweep... %d s</source>
         <translation>Exakter Sweep... %d s</translation>
     </message>
@@ -285,7 +296,7 @@
         <translation>Body Sweep (Analytisch): ein negativer Versatz wird nicht unterstützt; einen positiven Versatz oder eine andere Methode verwenden</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+79"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Body Sweep (Analytisch): auf 3D-Pfaden funktioniert der Versatz nur mit scharfen Ecken</translation>
     </message>

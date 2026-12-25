@@ -37,12 +37,12 @@
     <message>
         <location line="+3"/>
         <location line="+2"/>
-        <location line="+365"/>
+        <location line="+391"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation>Gövde Süpürme (Analitik): süpürme başarısız (%s)</translation>
     </message>
     <message>
-        <location line="-288"/>
+        <location line="-293"/>
         <source>Analytic sweep... %d s</source>
         <translation>Analitik süpürme... %d sn</translation>
     </message>
@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+330"/>
+        <location filename="../../bodysweep_feature.py" line="+354"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Gövde Süpürme (Analitik): destek yüzü desteklenmiyor; kaldırın ya da başka yöntem kullanın</translation>
     </message>
@@ -88,19 +88,14 @@
         <translation>Gövde Süpürme (Analitik): boşluk (ofset) desteklenmiyor; 0 yapın ya da başka yöntem kullanın</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <location line="+20"/>
+        <location line="+17"/>
+        <location line="+24"/>
         <source>Analytic sweep: fitting arcs...</source>
         <translation>Analitik süpürme: yaylar uyduruluyor...</translation>
     </message>
     <message>
-        <location line="-5"/>
-        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
-        <translation>Analitik: dilim yöntemi (yay başına %d kesit), hacim denetlenmedi</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-324"/>
+        <location line="-2"/>
+        <location filename="../../bodysweep_feature.py" line="-348"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Gövde Süpürme: aletin katısı yok</translation>
     </message>
@@ -166,12 +161,17 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): around the corners of a flat path only extrusions square to its plane and turned tools standing square on it, with the path through their axis, can be followed; use another method</source>
+        <translation>Gövde Süpürme (Analitik): düz bir yolun köşelerinde yalnız yol düzlemine dik uzatılmış şekiller ve ekseni bu düzleme dik duran, yolun ekseninden geçtiği dönel takımlar kullanılabilir; başka bir yöntem seçin</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Gövde Süpürme (Analitik): sonuç kapalı değil; başka yöntem deneyin</translation>
     </message>
     <message>
-        <location line="+796"/>
+        <location line="+806"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analitik süpürme: zarf %d / %d mm...</translation>
     </message>
@@ -196,12 +196,23 @@
         <translation>, uçta %.3f mm&apos;lik bir çıkıntı dışarıda bırakıldı</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="-50"/>
+        <location line="+52"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation>Analitik süpürme: hacim denetleniyor...</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-50"/>
+        <source>Body Sweep (Analytic): the result is not the right shape; use another method</source>
+        <translation>Gövde Süpürme (Analitik): sonucun şekli doğru değil; başka bir yöntem seçin</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Analytic: slice method (%d cuts per arc), checked against the tool</source>
+        <translation>Analitik: dilim yöntemi (yay başına %d kesit), takımla karşılaştırıldı</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
         <translation>Gövde Süpürme (Analitik): hacim denetimi başarısız (%%%.1f sapma); başka yöntem deneyin</translation>
     </message>
@@ -232,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+272"/>
-        <location line="+28"/>
+        <location line="+291"/>
+        <location line="+33"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Gövde Süpürme: alete %.3f mm boşluk verilemedi</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-282"/>
-        <location line="+203"/>
+        <location filename="../../bodysweep_arcs.py" line="-100"/>
+        <location filename="../../bodysweep_feature.py" line="-306"/>
+        <location line="+212"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Gövde Süpürme: yol okunamadı</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-201"/>
+        <location filename="../../bodysweep_feature.py" line="-210"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)</translation>
     </message>
@@ -255,7 +266,7 @@
         <translation>Gövde Süpürme: yol kenarları tek bir zincir olmalı</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+168"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Işın izleme başarısız oldu, Kesin yöntemle yapıldı</translation>
     </message>
@@ -265,7 +276,7 @@
         <translation>Işın izleme başarısız, Kesin yöntem kullanılıyor...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Exact sweep... %d s</source>
         <translation>Kesin süpürme... %d sn</translation>
     </message>
@@ -285,7 +296,7 @@
         <translation>Body Sweep (Analitik): negatif ofset desteklenmez; pozitif ofset ya da başka bir yöntem kullanın</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+79"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Gövde Süpürme (Analitik): 3B yollarda boşluk yalnızca Keskin köşelerle çalışır</translation>
     </message>

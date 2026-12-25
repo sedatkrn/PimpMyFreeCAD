@@ -777,6 +777,27 @@ def sweep_slices(tl, psi0, arcs, tol, prog=None, cancel=None, n=SLICES):
         return translate("PimpMyFreeCAD", "Body Sweep (Analytic): the sweep failed (%s)") % e
 
 
+def _slices_wrong(tl, sol, psi0, arcs):
+    """The solid against the tool at poses along the arcs."""
+    from .bodysweep_check import wrong
+    knots, P, psi, s = [], (0.0, 0.0), psi0, 0.0
+    for k, ln in arcs:
+        knots.append((s, P, psi, k, ln))
+        P, psi = _pose_next(P, psi, k, ln)
+        s += ln
+
+    def pose(x):
+        a, Q, ph, k, ln = next((q for q in reversed(knots) if x >= q[0]), knots[0])
+        part = min(max(x - a, 0.0), ln)
+        if ln <= 2 * PIVOT:
+            Q, ph = _pose_next(Q, ph, k, ln)
+        elif part > 0:
+            Q, ph = _pose_next(Q, ph, k, part)
+        c, d = math.cos(ph - psi0), math.sin(ph - psi0)
+        return np.array([[c, -d, 0], [d, c, 0], [0, 0, 1.0]]), np.array([Q[0], Q[1], 0.0])
+    return wrong(tl, sol, pose, s) is not None
+
+
 def _job(args):
     """One layer -> BREP text (also the entry point of the worker processes)."""
     psi0, arcs, layer, tol = args
@@ -1075,6 +1096,7 @@ def sweep(tool, pts3, p, cancel=None, progress=None):
     pts3 = np.asarray(pts3, float)
     if len(pts3) < 3:
         return translate("PimpMyFreeCAD", "Body Sweep: the path could not be read")
+    sweep.sliced = False
     fr = path_frame(pts3)
     if isinstance(fr, str):
         return fr
@@ -1092,6 +1114,7 @@ def sweep(tool, pts3, p, cancel=None, progress=None):
             psi0_, arcs_, _S, _psi = fit_arcs(loc[:, :2], tol_)
         except ValueError as e:
             return str(e)
+        sweep.sliced = True
         shape = sweep_slices(tl, psi0_, arcs_, max(1e-5, 2e-8 * tl.BoundBox.DiagonalLength), progress, cancel)
         if isinstance(shape, str):
             return shape
@@ -1100,9 +1123,12 @@ def sweep(tool, pts3, p, cancel=None, progress=None):
         sol = shape.Solids[0]
         if sol.Volume < tool.Volume * (1 - 1e-6):
             return layers
+        prog(translate("PimpMyFreeCAD", "Analytic sweep: checking the volume..."))
+        if _slices_wrong(tl, sol, psi0_, arcs_):           # valid for OCC, yet millimetres off
+            return translate("PimpMyFreeCAD", "Body Sweep (Analytic): the result is not the right shape; use another method")
         sol = sol.copy()
         sol.transformShape(M.inverse(), True)
-        sweep.notes = translate("PimpMyFreeCAD", "Analytic: slice method (%d cuts per arc), volume not checked") % SLICES
+        sweep.notes = translate("PimpMyFreeCAD", "Analytic: slice method (%d cuts per arc), checked against the tool") % SLICES
         return sol.Solids[0] if len(sol.Solids) == 1 else sol
     if not layers:
         return translate("PimpMyFreeCAD", "Body Sweep: the tool has no solid")
@@ -1179,6 +1205,7 @@ def sweep(tool, pts3, p, cancel=None, progress=None):
 
 
 sweep.notes = ""
+sweep.sliced = False       # the last run needed the slice method: the 2D method could not read the tool
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -9,6 +9,15 @@
   behind its start, or came out as a staircase of some 200 faces on planar paths. New module `bodysweep_centred.py`.
 - **Analytic: rounded edges.** Such tools may have rounded edges and round ends: a drink can sweeps to 14 smooth faces in about a
   second. Without twist, on open paths, with the path through the tool's axis; elsewhere use Exact or Ray-traced.
+- **Analytic: turned tools standing square on a flat path, like a milling cutter**, now follow corners and bends tighter than the
+  tool, on any flat path, without layers or arc strips: at every height the outline is the path's offset at the tool's radius,
+  cut exactly where two sides meet. New module `bodysweep_level.py`. Round edges that FreeCAD stores as free-form surfaces (a
+  fillet between a cylinder and a cone) are recognised.
+- **Ray-traced and the slice method of Analytic: wrong shapes are no longer passed as valid.** The finished solid is compared
+  with the moving tool (`bodysweep_check.py`, about a second); a shape off by more than 4 % of the tool's size (slice method: 1 %)
+  is rejected.
+- **Messages:** when Ray-traced and then Exact fail, the panel gives the reason of the chosen method, not Exact's advice to use
+  Ray-traced; Analytic names corners in a flat path as the reason.
 
 ## 0.7.0 (2026-12-24)
 

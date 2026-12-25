@@ -283,10 +283,19 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
         if not isinstance(r, str) or r == "cancelled" or (cancel is not None and cancel.is_set()):
             return r
         App.Console.PrintWarning("Body Sweep: the ray-traced method failed (%s); continuing with the Exact method\n" % r)
+        first = r
         LAST_NOTES.append(QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Ray-traced failed, made with the Exact method"))
         if progress:
             progress(translate("PimpMyFreeCAD", "Ray-traced failed, using the Exact method..."))
-        meth = "exact"
+        r = _compute_exact(tool, edges, sup, p, progress, cancel)
+        if isinstance(r, str) and r != "cancelled":        # its reason ("the tool must be convex, use Ray-traced") would mislead
+            del LAST_NOTES[:]
+            return first
+        return r
+    return _compute_exact(tool, edges, sup, p, progress, cancel)
+
+
+def _compute_exact(tool, edges, sup, p, progress=None, cancel=None):
     from . import bodysweep as bs
     import time
     t0 = time.time()
@@ -334,6 +343,10 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         from . import bodysweep_analytic3d as a3
         if a3.fits(tool, edges, q.get("orient", "path"), -q.get("twist_deg", 0.0)):
             planar = False
+    elif planar and any(type(e.Curve).__name__ not in ("Line", "LineSegment", "Circle", "ArcOfCircle") for e in edges) \
+            and q.get("orient", "path") == "path" and abs(q.get("twist_deg", 0.0)) < 1e-9:
+        from .bodysweep_level import level_sweep           # a free curve would become dozens of arcs, each with its own strip
+        planar = level_sweep(edges, tool) is None
     if planar:
         r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
         if not isinstance(r, str) and arcs.sweep.notes:
@@ -352,7 +365,13 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
                 if off > 1e-9:
                     LAST_NOTES.append("offset %.3f" % off)
                 return r3                                  # the offset is already in it
-            if r is None or r3 == "cancelled" or q.get("orient") != "path" or abs(q.get("twist_deg", 0.0)) > 1e-9:
+            if r is None and _flat_path(pts) and r3 != "cancelled":        # it fitted, but no solid came of it: the 2D method
+                r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
+                if isinstance(r, str) and r != "cancelled" and arcs.sweep.sliced:
+                    r = r3
+                if not isinstance(r, str) and arcs.sweep.notes:
+                    LAST_NOTES.append(arcs.sweep.notes)
+            elif r is None or arcs.sweep.sliced or r3 == "cancelled" or q.get("orient") != "path" or abs(q.get("twist_deg", 0.0)) > 1e-9:
                 r = r3
         elif r is None:
             r = why
@@ -369,6 +388,11 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
         return translate("PimpMyFreeCAD", "Body Sweep: the tool could not be offset by %.3f mm") % off
     LAST_NOTES.append("offset %.3f" % off)
     return o2
+
+
+def _flat_path(pts):
+    from . import bodysweep_arcs as arcs
+    return not isinstance(arcs.path_frame(pts), str)
 
 
 def _slanted(tool, pts):

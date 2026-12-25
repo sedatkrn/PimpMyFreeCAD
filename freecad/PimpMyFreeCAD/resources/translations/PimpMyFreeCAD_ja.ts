@@ -37,12 +37,12 @@
     <message>
         <location line="+3"/>
         <location line="+2"/>
-        <location line="+365"/>
+        <location line="+391"/>
         <source>Body Sweep (Analytic): the sweep failed (%s)</source>
         <translation>Body Sweep (解析): スイープに失敗しました (%s)</translation>
     </message>
     <message>
-        <location line="-288"/>
+        <location line="-293"/>
         <source>Analytic sweep... %d s</source>
         <translation>解析スイープ... %d 秒</translation>
     </message>
@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+330"/>
+        <location filename="../../bodysweep_feature.py" line="+354"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (解析): サポート面には対応していません。外すか、別の方法を使ってください</translation>
     </message>
@@ -88,19 +88,14 @@
         <translation>Body Sweep (解析): オフセットには対応していません。0 にするか、別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <location line="+20"/>
+        <location line="+17"/>
+        <location line="+24"/>
         <source>Analytic sweep: fitting arcs...</source>
         <translation>解析スイープ: 円弧を当てはめ中...</translation>
     </message>
     <message>
-        <location line="-5"/>
-        <source>Analytic: slice method (%d cuts per arc), volume not checked</source>
-        <translation>解析: スライス法 (円弧あたり %d 断面)、体積は未確認</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../../bodysweep_feature.py" line="-324"/>
+        <location line="-2"/>
+        <location filename="../../bodysweep_feature.py" line="-348"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: ツールにソリッドがありません</translation>
     </message>
@@ -166,12 +161,17 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Body Sweep (Analytic): around the corners of a flat path only extrusions square to its plane and turned tools standing square on it, with the path through their axis, can be followed; use another method</source>
+        <translation>Body Sweep（解析）: 平面パスの角を通れるのは、その平面に垂直に押し出した形状と、平面に垂直に立ちパスが軸を通る回転体だけです。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <location filename="../../bodysweep_arcs.py" line="+3"/>
         <source>Body Sweep (Analytic): the result is not closed; try another method</source>
         <translation>Body Sweep (解析): 結果が閉じていません。別の方法を試してください</translation>
     </message>
     <message>
-        <location line="+796"/>
+        <location line="+806"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>解析スイープ: 包絡面 %d / %d mm...</translation>
     </message>
@@ -196,12 +196,23 @@
         <translation>, 端の %.3f mm の突起を省略しました</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="+2"/>
+        <location filename="../../bodysweep_arcs.py" line="-50"/>
+        <location line="+52"/>
         <source>Analytic sweep: checking the volume...</source>
         <translation>解析スイープ: 体積を確認中...</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-50"/>
+        <source>Body Sweep (Analytic): the result is not the right shape; use another method</source>
+        <translation>Body Sweep（解析）: 結果の形状が正しくありません。別の方法を使用してください</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Analytic: slice method (%d cuts per arc), checked against the tool</source>
+        <translation>解析: スライス法（円弧ごとに %d 断面）、ツールと照合済み</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Body Sweep (Analytic): the volume check failed (%.1f %% off); try another method</source>
         <translation>Body Sweep (解析): 体積の確認に失敗しました (%.1f %% のずれ)。別の方法を試してください</translation>
     </message>
@@ -232,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+272"/>
-        <location line="+28"/>
+        <location line="+291"/>
+        <location line="+33"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: ツールを %.3f mm オフセットできませんでした</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_arcs.py" line="-95"/>
-        <location filename="../../bodysweep_feature.py" line="-282"/>
-        <location line="+203"/>
+        <location filename="../../bodysweep_arcs.py" line="-100"/>
+        <location filename="../../bodysweep_feature.py" line="-306"/>
+        <location line="+212"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: パスを読み取れませんでした</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-201"/>
+        <location filename="../../bodysweep_feature.py" line="-210"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: パスを選択してください (エッジまたはスケッチ)</translation>
     </message>
@@ -255,7 +266,7 @@
         <translation>Body Sweep: パスのエッジは1本のチェーンになっている必要があります</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+168"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced に失敗したため、厳密法で作成しました</translation>
     </message>
@@ -265,7 +276,7 @@
         <translation>Ray-traced に失敗しました。厳密法を使用します...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Exact sweep... %d s</source>
         <translation>厳密スイープ... %d 秒</translation>
     </message>
@@ -285,7 +296,7 @@
         <translation>Body Sweep (解析): 負のオフセットには対応していません。正のオフセットか別の方法を使ってください</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+79"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Body Sweep (解析): 3D パスではオフセットはシャープな角でのみ機能します</translation>
     </message>

@@ -39,6 +39,8 @@ E_ENDS = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the path tur
                            "another method")
 E_ROLL = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): with a twist or World Z the tool must be a turned solid (cylinders, "
                            "cones) across the path or a prism with flat sides along it; use another method")
+E_CORNER = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): around the corners of a flat path only extrusions square to its plane and "
+                             "turned tools standing square on it, with the path through their axis, can be followed; use another method")
 E_CLOSED = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): the result is not closed; try another method")
 
 
@@ -767,21 +769,31 @@ def recognise(tool, edges, orient="path", twist_deg=0.0):
             path.ready = r3.RolledSweep(path, t, max(size / 8.0, path.L / 300.0))      # sweep() goes on with it
             path.ready.events()
             return path, t
-    path = Path(edges, np.array([c.x, c.y, c.z]))
     from .bodysweep_centred import centred_sweep
+    from .bodysweep_level import level_sweep
+    try:
+        path = Path(edges, np.array([c.x, c.y, c.z]))
+    except Unsupported:                                    # corners: a tool standing square on a flat path follows them
+        w = level_sweep(edges, tool)
+        if w is None:
+            P = np.vstack([[tuple(q) for q in e.discretize(20)] for e in edges])
+            if np.linalg.svd(P - P.mean(0), compute_uv=False)[2] < 1e-5 * np.ptp(P, axis=0).max():
+                raise Unsupported(E_CORNER) from None
+            raise
+        return w, w
     t = turned_tool(tool, path)
     if t is not None:
         X = t.outline()
-        path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
         try:
+            path.check_room(X[:, 1:], float(np.ptp(X[:, 0])))
             TurnedSweep(path, t, 2.5).events()
-        except Unsupported:                                # the path runs through the tool
-            c = centred_sweep(path, tool)
+        except Unsupported:                                # a tight bend, or the path runs through the tool
+            c = level_sweep(edges, tool) or centred_sweep(path, tool)
             if c is None:
                 raise
             return path, c
         return path, t
-    c = centred_sweep(path, tool)                          # also with rounded edges
+    c = level_sweep(edges, tool) or centred_sweep(path, tool)      # also with rounded edges
     if c is not None:
         return path, c
     try:
