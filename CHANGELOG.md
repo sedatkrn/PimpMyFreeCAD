@@ -3,7 +3,8 @@
 ## 0.8.0 (unreleased)
 
 - **New tool: Curve on Surface.** Lays the lines and curves of a sketch onto a solid, as a curve that follows both. *Wrap* bends
-  the sketch around a cylinder or a wall of cylinders and flat faces at true length; *Project* throws it onto any faces.
+  the sketch around a cylinder or a wall of cylinders and flat faces at true length; *Project* throws it onto any faces;
+  *Section* gives the closed trace of the sketch cutting right through the solid.
 
 ## 0.7.1 (unreleased)
 

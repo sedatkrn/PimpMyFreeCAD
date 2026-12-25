@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (Tačno): ovaj alat sa ovim uvrtanjem je pretežak za metodu; koristite drugu metodu</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Kriva na površini: izaberi skicu (ili njene ivice) i stranice na koje ide</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>Skica je duža od obima tela: kriva prelazi preko same sebe</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>Trag preseka nije zatvoren: skica se završava unutar tela ili nisu izabrane sve njegove stranice</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Uredi krivu na površini</translation>
@@ -2082,12 +2087,17 @@
         <translation>Projektuj pravo na stranice</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>Trag preseka kroz telo (zatvorena kriva)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Druga strana tela</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Dužina: %.2f mm</translation>
     </message>

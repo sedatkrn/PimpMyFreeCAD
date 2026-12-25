@@ -39,25 +39,29 @@ class Panel(object):
         lay = QtWidgets.QVBoxLayout(self.form)
         self.wrap = QtWidgets.QRadioButton(translate("PimpMyFreeCAD", "Wrap around the solid (lengths stay as drawn)"))
         self.project = QtWidgets.QRadioButton(translate("PimpMyFreeCAD", "Project straight onto the faces"))
-        (self.wrap if obj.Mode == "Wrap" else self.project).setChecked(True)
+        self.section = QtWidgets.QRadioButton(translate("PimpMyFreeCAD", "Trace of a cut through the solid (closed curve)"))
+        self.modes = {"Wrap": self.wrap, "Project": self.project, "Section": self.section}
+        self.modes[obj.Mode].setChecked(True)
         self.rev = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Other side of the solid"))
         self.rev.setChecked(bool(obj.Reversed))
         self.status = QtWidgets.QLabel()
         self.status.setWordWrap(True)
-        for w in (self.wrap, self.project, self.rev, self.status):
+        for w in (self.wrap, self.project, self.section, self.rev, self.status):
             lay.addWidget(w)
         lay.addStretch(1)
-        self.wrap.toggled.connect(lambda v: self.changed())
+        for w in self.modes.values():
+            w.toggled.connect(lambda v: v and self.changed())
         self.rev.toggled.connect(lambda v: self.changed())
         self.show_status()
 
     def changed(self):
-        self.obj.Mode = "Wrap" if self.wrap.isChecked() else "Project"
+        self.obj.Mode = next(m for m, w in self.modes.items() if w.isChecked())
         self.obj.Reversed = self.rev.isChecked()
         self.doc.recompute()
         self.show_status()
 
     def show_status(self):
+        self.rev.setEnabled(not self.section.isChecked())   # the trace goes round both sides
         bad = "Invalid" in self.obj.State
         self.status.setText(str(self.obj.getStatusString()) if bad else
                             "\n".join([translate("PimpMyFreeCAD", "Length: %.2f mm") % self.obj.Shape.Length]

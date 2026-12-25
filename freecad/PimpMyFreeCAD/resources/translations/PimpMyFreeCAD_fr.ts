@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (Exacte) : cet outil avec cette torsion est trop difficile pour la méthode ; utilisez une autre méthode</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Courbe sur surface : sélectionnez une esquisse (ou certaines de ses arêtes) et les faces à couvrir</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>L&apos;esquisse est plus longue que le tour du solide : la courbe se recouvre</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>La trace n&apos;est pas fermée : l&apos;esquisse s&apos;arrête dans le solide, ou toutes ses faces ne sont pas sélectionnées</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Modifier la courbe sur surface</translation>
@@ -2082,12 +2087,17 @@
         <translation>Projeter tout droit sur les faces</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>Trace d&apos;une coupe à travers le solide (courbe fermée)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Autre côté du solide</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Longueur : %.2f mm</translation>
     </message>

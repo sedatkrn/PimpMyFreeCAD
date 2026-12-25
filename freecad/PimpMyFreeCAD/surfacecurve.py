@@ -7,7 +7,9 @@ Wrap     around a cylinder, or a wall of cylinders and flat faces: the sketch is
          coordinates (angle, height) that is a mere scaling: the curve is built there exactly and lies in the surface by
          construction. At the border of two faces it goes on with the length already used.
 Project  on any faces: the sketch is thrown onto them straight along its normal. Only the side of the solid nearer
-         to the sketch counts (Reversed: the other side)."""
+         to the sketch counts (Reversed: the other side).
+Section  the sketch cuts right through the solid like a knife along its normal: the trace of the cut runs round the front, the
+         sides and the back, a closed curve where the sketch reaches across the whole solid."""
 import os
 
 import FreeCAD as App
@@ -19,7 +21,7 @@ from .bodysweep_feature import _frame_of, _local, part_of
 from .i18n import translate, QT_TRANSLATE_NOOP
 
 V = App.Vector
-MODES = ["Wrap", "Project"]
+MODES = ["Wrap", "Project", "Section"]
 STEPS = 48             # samples along an edge when it is cut where it leaves the faces or goes out of sight
 
 E_SKETCH = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Curve on Surface: select a sketch (or edges of one) and the faces it goes onto")
@@ -30,6 +32,7 @@ E_AXIS = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Curve on Surface: to wrap, the sket
 E_NONE = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Curve on Surface: the sketch does not meet the selected faces")
 N_CUT = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Parts of the sketch lie beyond the faces and were left out")
 N_OVER = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "The sketch is longer than the way around the solid: the curve runs over itself")
+N_OPEN = QT_TRANSLATE_NOOP("PimpMyFreeCAD", "The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected")
 
 
 # ------------------------------------------------------------------ inputs
@@ -318,8 +321,7 @@ def project(edges, normal, base, faces, flip=False):
     sup = Part.Compound(faces)
     size = max(sup.BoundBox.DiagonalLength, 1e-3)
     tol = 1e-5 * max(size, 1.0)
-    far = max(abs((c - base) * n) for c in (V(x, y, z) for bb in (sup.BoundBox,) for x in (bb.XMin, bb.XMax)
-                                            for y in (bb.YMin, bb.YMax) for z in (bb.ZMin, bb.ZMax))) + size
+    far = _reach(sup, base, n)
     raw = []
     for e in edges:                                        # (a face along the normal gives lines along it: no part of the curve)
         raw += [w for w in sup.makeParallelProjection(e, n).Edges if _flat_length(w, n) > 50 * tol]
@@ -356,6 +358,70 @@ def _flat_length(w, n):
     return sum((a - b).Length for a, b in zip(p[:-1], p[1:]))
 
 
+# ------------------------------------------------------------------ section
+def _reach(sup, base, n):
+    """Longer than the way from the sketch plane to any point of the faces along the normal."""
+    b = sup.BoundBox
+    return b.DiagonalLength + max(abs((V(x, y, z) - base) * n) for x in (b.XMin, b.XMax) for y in (b.YMin, b.YMax)
+                                  for z in (b.ZMin, b.ZMax))
+
+
+def _longer(edges, d):
+    """The edges, and short straight pieces of length d that carry on at the open ends of the sketch."""
+    out = list(edges)
+    for g in Part.sortEdges(edges, 1e-5):
+        w = Part.Wire(g)
+        if w.isClosed():
+            continue
+        for p in (v.Point for v in w.Vertexes):
+            at = [e for e in g if min((e.valueAt(t) - p).Length for t in e.ParameterRange) < 1e-5]
+            if len(at) == 1:
+                e = at[0]
+                a, b = e.ParameterRange
+                if (e.valueAt(a) - p).Length > 1e-5:
+                    a, b = b, a
+                t = (p - e.valueAt(a + (b - a) * 1e-4)).normalize()   # outwards, whichever way the edge runs
+                out.append(Part.makeLine(p, p + t * d))
+    return out
+
+
+def section(edges, normal, base, faces, flip=False):
+    """([edges of the trace], [notes]) or an error text."""
+    n = V(normal).normalize()
+    sup = Part.Compound(faces)
+    far = _reach(sup, base, n)
+
+    def cut(es):
+        out = []
+        for e in es:
+            c = e.copy()
+            c.translate(n * -far)
+            out += [w for w in c.extrude(n * (2 * far)).section(sup).Edges if w.Length > 1e-5]
+        return out
+
+    def trace(es):
+        """The cut as OCC gives it is a chain of short lines where two round faces meet: smooth projected curves instead, and
+        from the cut only what runs along the normal, down the sides. The cut as it is where these do not fit together."""
+        rough = cut(es)
+        if all(type(w.Curve).__name__ != "BSplineCurve" for w in rough):
+            return rough
+        fine = [w for e in es for w in sup.makeParallelProjection(e, n).Edges if w.Length > 1e-5 and _flat_length(w, n) > 1e-5]
+        fine += [w for w in rough if _flat_length(w, n) <= 1e-5]
+        same = abs(sum(w.Length for w in fine) - sum(w.Length for w in rough)) < 1e-3 * sum(w.Length for w in rough)
+        return fine if same and (closed(fine) or not closed(rough)) else rough
+
+    def closed(es):
+        return bool(es) and all(Part.Wire(g).isClosed() for g in Part.sortEdges(es, 1e-4))
+    res = trace(edges)
+    if not closed(res):                                    # a line just as wide as the solid: a hair longer it goes round
+        more = trace(_longer(edges, 1e-3))
+        if closed(more):
+            res = more
+    if not res:
+        return E_NONE
+    return res, ([] if closed(res) else [N_OPEN])
+
+
 def result(edges):
     """One wire, or a compound of the wires."""
     ws = [Part.Wire(g) for g in Part.sortEdges(edges, 1e-4)]
@@ -370,7 +436,7 @@ def compute(obj):
     faces = read_faces(obj)
     if isinstance(faces, str):
         return faces
-    r = (wrap if obj.Mode == MODES[0] else project)(*got, faces, bool(obj.Reversed))
+    r = {MODES[0]: wrap, MODES[1]: project, MODES[2]: section}[obj.Mode](*got, faces, bool(obj.Reversed))
     return r if isinstance(r, str) else (result(r[0]), r[1])
 
 
@@ -381,7 +447,7 @@ class SurfaceCurve:
         obj.addProperty("App::PropertyLinkSubListGlobal", "Support", "Curve on Surface", "The faces, or the solid, the curve lies on")
         obj.addProperty("App::PropertyEnumeration", "Mode", "Curve on Surface",
                         "Wrap: bend the sketch around the wall, all lengths stay as drawn. Project: throw it onto the faces "
-                        "straight along the sketch's normal")
+                        "straight along the sketch's normal. Section: the closed trace of the sketch cutting through the solid")
         obj.Mode = MODES
         obj.addProperty("App::PropertyBool", "Reversed", "Curve on Surface", "Use the other side of the solid")
         obj.addProperty("App::PropertyString", "Notes", "Curve on Surface", "Remarks on the last result")
@@ -394,6 +460,12 @@ class SurfaceCurve:
             raise RuntimeError(translate("PimpMyFreeCAD", r))
         obj.Shape = r[0]
         obj.Notes = "\n".join(r[1])
+
+    def onDocumentRestored(self, obj):
+        if obj.getEnumerationsOfProperty("Mode") != MODES:   # saved before Section existed
+            cur = obj.Mode
+            obj.Mode = MODES
+            obj.Mode = cur
 
     def dumps(self):
         return None

@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (Exakt): dieses Werkzeug mit dieser Verdrehung ist zu schwierig für die Methode; andere Methode verwenden</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Kurve auf Fläche: eine Skizze (oder Kanten davon) und die Zielflächen auswählen</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>Die Skizze ist länger als der Umfang des Körpers: die Kurve überlappt sich selbst</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>Die Schnittspur ist nicht geschlossen: die Skizze endet im Körper, oder es sind nicht alle Flächen ausgewählt</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Kurve auf Fläche bearbeiten</translation>
@@ -2082,12 +2087,17 @@
         <translation>Gerade auf die Flächen projizieren</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>Spur eines Schnitts durch den Körper (geschlossene Kurve)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Andere Seite des Körpers</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Länge: %.2f mm</translation>
     </message>

@@ -204,7 +204,10 @@ and the solid when they change. Select the sketch (or some of its edges), then t
   sketch's origin stays straight across from its place.
 - **Project** throws the sketch straight onto any faces, along its normal. Seen from the front it looks as drawn; on slopes it is
   longer than the sketch. Parts beyond the faces are left out, and the panel says so.
-- **Other side of the solid** puts the curve on the far side.
+- **Trace of a cut** (*Section*): the sketch cuts right through the solid like a knife, along its normal. The trace runs round the
+  front, the sides and the back: a closed curve, if the sketch is as wide as the solid or wider. If it ends inside the solid the
+  trace stays open and the panel says so. A closed sketch gives one closed curve on the front and one on the back.
+- **Other side of the solid** (Wrap and Project) puts the curve on the far side.
 - Wrap is chosen by itself where it fits. The curve can serve as a path or guide for other tools.
 
 ## Matcap
@@ -325,7 +328,8 @@ Delikli halkalar ve çok ince şekiller başarısız olabilir.
 değişince eğri de değişir. Sketch'i, sonra katıyı ya da yüzlerini seçip düğmeye basın. *Sar:* sketch silindirin ya da silindir ve
 düz yüzlerden oluşan duvarın çevresine etiket gibi sarılır, bütün uzunluklar çizildiği gibi kalır, eğri yüzden yüze sürer; sketch
 düzlemi eksene paralel olmalıdır. *İzdüşüm:* sketch kendi normali boyunca herhangi bir yüzeye dümdüz düşürülür; yüzeyin dışında
-kalan parçalar atılır ve panel bunu yazar. *Katının öbür tarafı* eğriyi arkaya alır.
+kalan parçalar atılır ve panel bunu yazar. *Kesim izi:* sketch katıyı bıçak gibi boydan boya keser; ön, yanlar ve arka boyunca
+dönen iz, sketch katı genişliğinde ya da daha genişse kapalı bir eğridir. *Katının öbür tarafı* eğriyi arkaya alır.
 
 **Matcap:** açılır düğmeden Part ve PartDesign şekilleri için Kil, Plastik, Siyah plastik, Seramik ya da Metal görünümünü seçin
 veya kapatın. Yalnız görünümdür, belge ve STEP değişmez; seçim yeniden başlatınca geri gelir. Nesnenin kendi rengi görünmez, seçim

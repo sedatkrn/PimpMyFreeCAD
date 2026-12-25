@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (Exacto): esta herramienta con esta torsión es demasiado difícil para el método; use otro método</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Curva sobre superficie: seleccione un croquis (o aristas suyas) y las caras sobre las que va</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>El croquis es más largo que el contorno del sólido: la curva se superpone a sí misma</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>El trazo no se cierra: el croquis termina dentro del sólido o no están seleccionadas todas sus caras</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Editar curva sobre superficie</translation>
@@ -2082,12 +2087,17 @@
         <translation>Proyectar en línea recta sobre las caras</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>Trazo de un corte a través del sólido (curva cerrada)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Otro lado del sólido</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Longitud: %.2f mm</translation>
     </message>

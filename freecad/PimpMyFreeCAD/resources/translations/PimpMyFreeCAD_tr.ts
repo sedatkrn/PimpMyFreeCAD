@@ -2032,7 +2032,7 @@
         <translation>Gövde Süpürme (Kesin): bu alet bu burulmayla yöntem için fazla zor; başka bir yöntem kullanın</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Yüzeye Eğri: bir sketch (ya da kenarlarını) ve üzerine geleceği yüzleri seçin</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>Sketch katının çevresinden uzun: eğri kendi üstüne biniyor</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>Kesim izi kapanmıyor: sketch katının içinde bitiyor ya da katının bütün yüzleri seçilmemiş</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Yüzeye Eğri&apos;yi düzenle</translation>
@@ -2082,12 +2087,17 @@
         <translation>Yüzlere dümdüz düşür (izdüşüm)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>Kesim izi: katıyı boydan boya keser (kapalı eğri)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Katının öbür tarafı</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Uzunluk: %.2f mm</translation>
     </message>

@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (厳密): このツールとツイストの組み合わせは、この方法では難しすぎます。別の方法を使用してください</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>面上の曲線: スケッチ (またはそのエッジ) と、載せる面を選択してください</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>スケッチがソリッドの一周より長いため、曲線が重なっています</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>切断線が閉じていません: スケッチがソリッドの内部で終わっているか、すべての面が選択されていません</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>面上の曲線を編集</translation>
@@ -2082,12 +2087,17 @@
         <translation>面にまっすぐ投影する</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>ソリッドを貫く切断の跡 (閉じた曲線)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>ソリッドの反対側</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>長さ: %.2f mm</translation>
     </message>

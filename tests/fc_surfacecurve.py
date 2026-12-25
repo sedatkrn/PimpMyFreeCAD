@@ -97,6 +97,40 @@ check("follows a changed line", near(first, V(20 * math.sin(-0.25), -20 * math.c
 sk.addGeometry(Part.Circle(V(0, 80, 0), V(0, 0, 1), 8), False)
 doc.recompute()
 check("follows an added circle", len(first.Shape.Wires) == 2 and abs(first.Shape.Length - math.hypot(15, 40) - 16 * math.pi) < 1e-3)
+
+
+# the trace of a cut right through: closed when the sketch reaches across the solid
+def trace(name, geo, y, body, length, wires=1, closed=True):
+    k = sketch(geo, y)
+    c = sc.make(doc, [(k, [""])], [(body, [""])])
+    c.Mode = "Section"
+    doc.recompute()
+    good = "Invalid" not in c.State and len(c.Shape.Wires) == wires
+    check("section: " + name, good and all(w.isClosed() == closed for w in c.Shape.Wires) and (sc.N_OPEN in c.Notes) != closed
+          and off(c, body) < 1e-5 and abs(c.Shape.Length - length) < 0.02, "length %.4f" % c.Shape.Length)
+    return k, c
+
+
+flat = [Part.LineSegment(V(-100, 40, 0), V(100, 40, 0))]
+k, c = trace("line wider than a box", flat, -60, box, 240)
+trace("line exactly as wide as the box", [Part.LineSegment(V(-40, 40, 0), V(40, 40, 0))], 0, box, 240)
+trace("line ending inside the box", [Part.LineSegment(V(-20, 40, 0), V(20, 40, 0))], 0, box, 80, 2, False)
+trace("line half way into the box", [Part.LineSegment(V(-90, 40, 0), V(0, 40, 0))], 0, box, 120, 1, False)
+trace("line across a cylinder", flat, -60, cyl, 40 * math.pi)
+trace("line exactly as wide as the cylinder", [Part.LineSegment(V(-20, 40, 0), V(20, 40, 0))], 0, cyl, 40 * math.pi)
+trace("line across a wall of several faces", flat, -60, wall, 120 + 40 * math.pi)
+trace("circle: front and back", [Part.Circle(V(0, 50, 0), V(0, 0, 1), 20)], -60, box, 80 * math.pi, 2)
+trace("line from top to bottom", [Part.LineSegment(V(0, -10, 0), V(0, 110, 0))], -60, box, 280)
+arc = Part.ArcOfCircle(Part.Circle(V(0, 0, 0), V(0, 0, 1), 60), 0.1, math.pi - 0.1)
+trace("arc across a box", [arc], 0, box, 80 + 4 * 60 * math.asin(40 / 60.0))
+pts = [V(3 + 30 * math.cos(t), 30 * math.sin(t), math.sqrt(3600 - (3 + 30 * math.cos(t)) ** 2)) for t in
+       (2 * math.pi * i / 5000 for i in range(5001))]
+_, bow = trace("arc across a cylinder, smooth", [arc], 0, solid(Part.makeCylinder(30, 100, V(3, 0, 0))),
+             sum((q - p).Length for p, q in zip(pts[:-1], pts[1:])))
+check("section: no chains of short lines", all(getattr(e.Curve, "Degree", 3) > 1 for e in bow.Shape.Edges))
+k.movePoint(0, 2, V(100, 60, 0)) if hasattr(k, "movePoint") else k.moveGeometry(0, 2, V(100, 60, 0))
+doc.recompute()
+check("section follows a changed line", c.Shape.isClosed() and abs(c.Shape.Length - 80 - 2 * 80 * math.hypot(1, 0.1)) < 1e-3)
 print("FAILED: %s" % FAILED if FAILED else "ALL OK")
 sys.stdout.flush()
 os._exit(1 if FAILED else 0)

@@ -2032,7 +2032,7 @@
         <translation>Body Sweep (Точный): этот инструмент с таким скручиванием слишком сложен для метода; используйте другой метод</translation>
     </message>
     <message>
-        <location filename="../../surfacecurve.py" line="+25"/>
+        <location filename="../../surfacecurve.py" line="+27"/>
         <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
         <translation>Кривая на поверхности: выберите эскиз (или его рёбра) и грани, на которые он ляжет</translation>
     </message>
@@ -2067,6 +2067,11 @@
         <translation>Эскиз длиннее обхвата тела: кривая накладывается сама на себя</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>The trace is not closed: the sketch ends inside the solid, or not all of its faces are selected</source>
+        <translation>След разреза не замкнут: эскиз заканчивается внутри тела или выбраны не все его грани</translation>
+    </message>
+    <message>
         <location filename="../../surfacecurve_gui.py" line="-3"/>
         <source>Edit Curve on Surface</source>
         <translation>Изменить кривую на поверхности</translation>
@@ -2082,12 +2087,17 @@
         <translation>Спроецировать прямо на грани</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Trace of a cut through the solid (closed curve)</source>
+        <translation>След разреза через тело (замкнутая кривая)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Other side of the solid</source>
         <translation>Другая сторона тела</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Length: %.2f mm</source>
         <translation>Длина: %.2f мм</translation>
     </message>
