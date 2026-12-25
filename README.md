@@ -193,6 +193,20 @@ button. A PartDesign Body gets a light *Body Sweep Cut* step, other solids a Par
 - Experimental: rings with through-holes and very thin or odd shapes may fall back to a coarser result or fail. Cylinders, boxes
   and hourglass-like tools are the tested cases. Needs scipy and shapely.
 
+## Curve on Surface
+
+Lays the lines and curves of a sketch onto a solid: the result is a curve that lies exactly on the surface and follows the sketch
+and the solid when they change. Select the sketch (or some of its edges), then the solid or its faces, and press the button.
+
+- **Wrap** bends the sketch around a cylinder, or around a wall of cylinders and flat faces, like a label: every length stays as
+  drawn, and the curve runs on from face to face. The sketch plane must be parallel to the axis; it may stand off the solid,
+  touch it or pass through it. On a cylinder the sketch touches where the cylinder is nearest to it; on other walls the
+  sketch's origin stays straight across from its place.
+- **Project** throws the sketch straight onto any faces, along its normal. Seen from the front it looks as drawn; on slopes it is
+  longer than the sketch. Parts beyond the faces are left out, and the panel says so.
+- **Other side of the solid** puts the curve on the far side.
+- Wrap is chosen by itself where it fits. The curve can serve as a path or guide for other tools.
+
 ## Matcap
 
 The *Matcap* drop-down button shows Part and PartDesign shapes in a Clay, Plastic, Black plastic, Ceramic or Metal look, or turns
@@ -306,6 +320,12 @@ düzleminden görünmeyen yüzlerden yapar, dışbükey olmayan aletlerle (L, T,
 hiçbiri olmazsa şeklin aracın sınırları dışında olduğunu söyler. *Tam* yöntem yavaştır (dakikalar), dışbükey aletler içindir.
 Hesap ayrı süreçte yapılır, FreeCAD donmaz, *Durdur* keser. *Ofset* boşluk verir: süpürülen hacim her yönde o kadar büyür.
 Delikli halkalar ve çok ince şekiller başarısız olabilir.
+
+**Yüzeye Eğri (Curve on Surface):** sketch'teki çizgi ve eğrileri katının yüzeyine yapışık bir eğri yapar; sketch ya da katı
+değişince eğri de değişir. Sketch'i, sonra katıyı ya da yüzlerini seçip düğmeye basın. *Sar:* sketch silindirin ya da silindir ve
+düz yüzlerden oluşan duvarın çevresine etiket gibi sarılır, bütün uzunluklar çizildiği gibi kalır, eğri yüzden yüze sürer; sketch
+düzlemi eksene paralel olmalıdır. *İzdüşüm:* sketch kendi normali boyunca herhangi bir yüzeye dümdüz düşürülür; yüzeyin dışında
+kalan parçalar atılır ve panel bunu yazar. *Katının öbür tarafı* eğriyi arkaya alır.
 
 **Matcap:** açılır düğmeden Part ve PartDesign şekilleri için Kil, Plastik, Siyah plastik, Seramik ya da Metal görünümünü seçin
 veya kapatın. Yalnız görünümdür, belge ve STEP değişmez; seçim yeniden başlatınca geri gelir. Nesnenin kendi rengi görünmez, seçim

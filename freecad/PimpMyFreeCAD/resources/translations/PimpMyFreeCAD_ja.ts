@@ -738,7 +738,13 @@
 </translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
+        <location filename="../../surfacecurve_gui.py" line="+38"/>
+        <source>Curve on Surface</source>
+        <translation>面上の曲線</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <location line="+7"/>
         <source>Dome: select one flat face of a PartDesign Body.
 </source>
@@ -1791,7 +1797,7 @@
         <translation>壁の厚さ</translation>
     </message>
     <message>
-        <location filename="../../relink.py" line="+45"/>
+        <location filename="../../relink.py" line="+46"/>
         <source>... and %d more</source>
         <translation>... ほか %d 件</translation>
     </message>
@@ -2025,11 +2031,71 @@
         <source>Body Sweep (Exact): this tool with this twist is too much for the method; use another method</source>
         <translation>Body Sweep (厳密): このツールとツイストの組み合わせは、この方法では難しすぎます。別の方法を使用してください</translation>
     </message>
+    <message>
+        <location filename="../../surfacecurve.py" line="+25"/>
+        <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
+        <translation>面上の曲線: スケッチ (またはそのエッジ) と、載せる面を選択してください</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: select the face, or the solid, that the sketch goes onto</source>
+        <translation>面上の曲線: スケッチを載せる面またはソリッドを選択してください</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: Wrap needs a cylinder, or a wall of cylinders and flat faces; use Project for other faces</source>
+        <translation>面上の曲線: 巻き付けには円柱、または円柱と平面からなる壁が必要です。その他の面には投影を使用してください</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: to wrap, the sketch plane must be parallel to the cylinder&apos;s axis; turn the sketch or use Project</source>
+        <translation>面上の曲線: 巻き付けるには、スケッチ平面が円柱の軸と平行でなければなりません。スケッチを回転するか、投影を使用してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Curve on Surface: the sketch does not meet the selected faces</source>
+        <translation>面上の曲線: スケッチが選択した面に当たりません</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Parts of the sketch lie beyond the faces and were left out</source>
+        <translation>スケッチの一部が面の外にあるため省かれました</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The sketch is longer than the way around the solid: the curve runs over itself</source>
+        <translation>スケッチがソリッドの一周より長いため、曲線が重なっています</translation>
+    </message>
+    <message>
+        <location filename="../../surfacecurve_gui.py" line="-3"/>
+        <source>Edit Curve on Surface</source>
+        <translation>面上の曲線を編集</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Wrap around the solid (lengths stay as drawn)</source>
+        <translation>ソリッドに巻き付ける (長さは描いたまま)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Project straight onto the faces</source>
+        <translation>面にまっすぐ投影する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other side of the solid</source>
+        <translation>ソリッドの反対側</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Length: %.2f mm</source>
+        <translation>長さ: %.2f mm</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-299"/>
+        <location filename="../../commands.py" line="-326"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -2042,7 +2108,7 @@
 <context>
     <name>PimpMyFreeCAD_CoreToolbars</name>
     <message>
-        <location line="+252"/>
+        <location line="+279"/>
         <source>Show the tools in the PartDesign and Part toolbars</source>
         <translation>PartDesign と Part のツールバーにツールを表示</translation>
     </message>
@@ -2068,7 +2134,7 @@
 <context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-145"/>
+        <location line="-172"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
@@ -2107,7 +2173,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+237"/>
+        <location line="+264"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2197,7 +2263,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-340"/>
+        <location line="-367"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
@@ -2223,7 +2289,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+317"/>
+        <location line="+344"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe を専用のボディに作成</translation>
     </message>
@@ -2260,6 +2326,19 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_SurfaceCurve</name>
+    <message>
+        <location line="-212"/>
+        <source>Curve on Surface</source>
+        <translation>面上の曲線</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lay the lines and curves of a sketch onto a surface: wrapped around it at true length, or projected onto any faces. Select the sketch, then the face or the solid</source>
+        <translation>スケッチの線と曲線を面に載せます: 実長で巻き付けるか、任意の面に投影します。スケッチを選択し、次に面またはソリッドを選択してください</translation>
+    </message>
+</context>
+<context>
     <name>Workbench</name>
     <message>
         <location filename="../../init_gui.py" line="+20"/>
@@ -2270,8 +2349,8 @@
     </message>
     <message>
         <location line="-8"/>
-        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep</source>
-        <translation>PartDesign と Part のための追加モデリングツール: 編集可能なガイド曲線に沿った Rail Pipe / Rail Groove、Magic Pad、Magic Loft、Dome、Body Sweep</translation>
+        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
+        <translation>PartDesign と Part のための追加モデリングツール: 編集可能なガイド曲線に沿った Rail Pipe / Rail Groove、Magic Pad、Magic Loft、Dome、Body Sweep、面上の曲線</translation>
     </message>
 </context>
 </TS>

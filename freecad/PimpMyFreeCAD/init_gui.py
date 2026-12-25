@@ -19,7 +19,7 @@ Gui.updateLocale()
 class PimpMyPartDesignWorkbench(Gui.Workbench):
     MenuText = translate("Workbench", "Pimp My FreeCAD")
     ToolTip = translate("Workbench", "Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an "
-                                     "editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep")
+                                     "editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface")
     Icon = os.path.join(ICONPATH, "pda_addins.svg")
 
     def Initialize(self):

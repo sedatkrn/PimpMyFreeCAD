@@ -738,7 +738,13 @@
 </translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
+        <location filename="../../surfacecurve_gui.py" line="+38"/>
+        <source>Curve on Surface</source>
+        <translation>Kurve auf Fläche</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <location line="+7"/>
         <source>Dome: select one flat face of a PartDesign Body.
 </source>
@@ -1791,7 +1797,7 @@
         <translation>Wandstärke</translation>
     </message>
     <message>
-        <location filename="../../relink.py" line="+45"/>
+        <location filename="../../relink.py" line="+46"/>
         <source>... and %d more</source>
         <translation>... und %d weitere</translation>
     </message>
@@ -2025,11 +2031,71 @@
         <source>Body Sweep (Exact): this tool with this twist is too much for the method; use another method</source>
         <translation>Body Sweep (Exakt): dieses Werkzeug mit dieser Verdrehung ist zu schwierig für die Methode; andere Methode verwenden</translation>
     </message>
+    <message>
+        <location filename="../../surfacecurve.py" line="+25"/>
+        <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
+        <translation>Kurve auf Fläche: eine Skizze (oder Kanten davon) und die Zielflächen auswählen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: select the face, or the solid, that the sketch goes onto</source>
+        <translation>Kurve auf Fläche: die Fläche oder den Körper auswählen, auf den die Skizze gelegt wird</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: Wrap needs a cylinder, or a wall of cylinders and flat faces; use Project for other faces</source>
+        <translation>Kurve auf Fläche: Umwickeln braucht einen Zylinder oder eine Wand aus Zylindern und ebenen Flächen; für andere Flächen Projizieren verwenden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: to wrap, the sketch plane must be parallel to the cylinder&apos;s axis; turn the sketch or use Project</source>
+        <translation>Kurve auf Fläche: zum Umwickeln muss die Skizzenebene parallel zur Zylinderachse liegen; Skizze drehen oder Projizieren verwenden</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Curve on Surface: the sketch does not meet the selected faces</source>
+        <translation>Kurve auf Fläche: die Skizze trifft die ausgewählten Flächen nicht</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Parts of the sketch lie beyond the faces and were left out</source>
+        <translation>Teile der Skizze liegen außerhalb der Flächen und wurden weggelassen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The sketch is longer than the way around the solid: the curve runs over itself</source>
+        <translation>Die Skizze ist länger als der Umfang des Körpers: die Kurve überlappt sich selbst</translation>
+    </message>
+    <message>
+        <location filename="../../surfacecurve_gui.py" line="-3"/>
+        <source>Edit Curve on Surface</source>
+        <translation>Kurve auf Fläche bearbeiten</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Wrap around the solid (lengths stay as drawn)</source>
+        <translation>Um den Körper wickeln (Längen bleiben wie gezeichnet)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Project straight onto the faces</source>
+        <translation>Gerade auf die Flächen projizieren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other side of the solid</source>
+        <translation>Andere Seite des Körpers</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Length: %.2f mm</source>
+        <translation>Länge: %.2f mm</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-299"/>
+        <location filename="../../commands.py" line="-326"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -2042,7 +2108,7 @@
 <context>
     <name>PimpMyFreeCAD_CoreToolbars</name>
     <message>
-        <location line="+252"/>
+        <location line="+279"/>
         <source>Show the tools in the PartDesign and Part toolbars</source>
         <translation>Werkzeuge in den Symbolleisten von PartDesign und Part anzeigen</translation>
     </message>
@@ -2068,7 +2134,7 @@
 <context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-145"/>
+        <location line="-172"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
@@ -2107,7 +2173,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+237"/>
+        <location line="+264"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2197,7 +2263,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-340"/>
+        <location line="-367"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
@@ -2223,7 +2289,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+317"/>
+        <location line="+344"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe in einem eigenen Körper</translation>
     </message>
@@ -2260,6 +2326,19 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_SurfaceCurve</name>
+    <message>
+        <location line="-212"/>
+        <source>Curve on Surface</source>
+        <translation>Kurve auf Fläche</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lay the lines and curves of a sketch onto a surface: wrapped around it at true length, or projected onto any faces. Select the sketch, then the face or the solid</source>
+        <translation>Legt die Linien und Kurven einer Skizze auf eine Fläche: in wahrer Länge herumgewickelt oder auf beliebige Flächen projiziert. Zuerst die Skizze, dann die Fläche oder den Körper auswählen</translation>
+    </message>
+</context>
+<context>
     <name>Workbench</name>
     <message>
         <location filename="../../init_gui.py" line="+20"/>
@@ -2270,8 +2349,8 @@
     </message>
     <message>
         <location line="-8"/>
-        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep</source>
-        <translation>Zusätzliche Modellierwerkzeuge für PartDesign und Part: Rail Pipe / Rail Groove entlang einer bearbeitbaren Führungskurve, Magic Pad, Magic Loft, Dome, Body Sweep</translation>
+        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
+        <translation>Zusätzliche Modellierwerkzeuge für PartDesign und Part: Rail Pipe / Rail Groove entlang einer bearbeitbaren Führungskurve, Magic Pad, Magic Loft, Dome, Body Sweep, Kurve auf Fläche</translation>
     </message>
 </context>
 </TS>

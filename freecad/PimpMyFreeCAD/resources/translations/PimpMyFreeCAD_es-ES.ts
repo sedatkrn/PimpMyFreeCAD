@@ -738,7 +738,13 @@
 </translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
+        <location filename="../../surfacecurve_gui.py" line="+38"/>
+        <source>Curve on Surface</source>
+        <translation>Curva sobre superficie</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <location line="+7"/>
         <source>Dome: select one flat face of a PartDesign Body.
 </source>
@@ -1791,7 +1797,7 @@
         <translation>Espesor de pared</translation>
     </message>
     <message>
-        <location filename="../../relink.py" line="+45"/>
+        <location filename="../../relink.py" line="+46"/>
         <source>... and %d more</source>
         <translation>... y %d más</translation>
     </message>
@@ -2025,11 +2031,71 @@
         <source>Body Sweep (Exact): this tool with this twist is too much for the method; use another method</source>
         <translation>Body Sweep (Exacto): esta herramienta con esta torsión es demasiado difícil para el método; use otro método</translation>
     </message>
+    <message>
+        <location filename="../../surfacecurve.py" line="+25"/>
+        <source>Curve on Surface: select a sketch (or edges of one) and the faces it goes onto</source>
+        <translation>Curva sobre superficie: seleccione un croquis (o aristas suyas) y las caras sobre las que va</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: select the face, or the solid, that the sketch goes onto</source>
+        <translation>Curva sobre superficie: seleccione la cara o el sólido sobre el que va el croquis</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: Wrap needs a cylinder, or a wall of cylinders and flat faces; use Project for other faces</source>
+        <translation>Curva sobre superficie: Envolver necesita un cilindro o una pared de cilindros y caras planas; use Proyectar para otras caras</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Curve on Surface: to wrap, the sketch plane must be parallel to the cylinder&apos;s axis; turn the sketch or use Project</source>
+        <translation>Curva sobre superficie: para envolver, el plano del croquis debe ser paralelo al eje del cilindro; gire el croquis o use Proyectar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Curve on Surface: the sketch does not meet the selected faces</source>
+        <translation>Curva sobre superficie: el croquis no alcanza las caras seleccionadas</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Parts of the sketch lie beyond the faces and were left out</source>
+        <translation>Hay partes del croquis fuera de las caras y se han omitido</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The sketch is longer than the way around the solid: the curve runs over itself</source>
+        <translation>El croquis es más largo que el contorno del sólido: la curva se superpone a sí misma</translation>
+    </message>
+    <message>
+        <location filename="../../surfacecurve_gui.py" line="-3"/>
+        <source>Edit Curve on Surface</source>
+        <translation>Editar curva sobre superficie</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Wrap around the solid (lengths stay as drawn)</source>
+        <translation>Envolver el sólido (las longitudes se conservan)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Project straight onto the faces</source>
+        <translation>Proyectar en línea recta sobre las caras</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other side of the solid</source>
+        <translation>Otro lado del sólido</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Length: %.2f mm</source>
+        <translation>Longitud: %.2f mm</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-299"/>
+        <location filename="../../commands.py" line="-326"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -2042,7 +2108,7 @@
 <context>
     <name>PimpMyFreeCAD_CoreToolbars</name>
     <message>
-        <location line="+252"/>
+        <location line="+279"/>
         <source>Show the tools in the PartDesign and Part toolbars</source>
         <translation>Mostrar las herramientas en las barras de herramientas de PartDesign y Part</translation>
     </message>
@@ -2068,7 +2134,7 @@
 <context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-145"/>
+        <location line="-172"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
@@ -2107,7 +2173,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+237"/>
+        <location line="+264"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2197,7 +2263,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-340"/>
+        <location line="-367"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
@@ -2223,7 +2289,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+317"/>
+        <location line="+344"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe en su propio Cuerpo</translation>
     </message>
@@ -2260,6 +2326,19 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_SurfaceCurve</name>
+    <message>
+        <location line="-212"/>
+        <source>Curve on Surface</source>
+        <translation>Curva sobre superficie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lay the lines and curves of a sketch onto a surface: wrapped around it at true length, or projected onto any faces. Select the sketch, then the face or the solid</source>
+        <translation>Coloca las líneas y curvas de un croquis sobre una superficie: envueltas a longitud real o proyectadas sobre cualquier cara. Seleccione el croquis y después la cara o el sólido</translation>
+    </message>
+</context>
+<context>
     <name>Workbench</name>
     <message>
         <location filename="../../init_gui.py" line="+20"/>
@@ -2270,8 +2349,8 @@
     </message>
     <message>
         <location line="-8"/>
-        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep</source>
-        <translation>Herramientas de modelado adicionales para PartDesign y Part: Rail Pipe / Rail Groove a lo largo de una curva guía editable, Magic Pad, Magic Loft, Dome, Body Sweep</translation>
+        <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
+        <translation>Herramientas de modelado adicionales para PartDesign y Part: Rail Pipe / Rail Groove a lo largo de una curva guía editable, Magic Pad, Magic Loft, Dome, Body Sweep, Curva sobre superficie</translation>
     </message>
 </context>
 </TS>

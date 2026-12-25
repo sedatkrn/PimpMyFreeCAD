@@ -305,6 +305,33 @@ class _BodySweep(_Tool):
         _open_panel(bodysweep_gui, new)
 
 
+class _SurfaceCurve(_Tool):
+    """Curve on Surface: secili sketch'i (ya da kenarlarini) secili yuzlere / katiya yapisik egri yapar (surfacecurve)."""
+
+    def resources(self):
+        return {"Pixmap": "pda_surfacecurve.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_SurfaceCurve", "Curve on Surface"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_SurfaceCurve", "Lay the lines and curves of a sketch onto a surface: wrapped around it at "
+                             "true length, or projected onto any faces. Select the sketch, then the face or the solid")}
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        from . import surfacecurve as sc
+        curves, support = sc.classify(Gui.Selection.getSelectionEx())
+        doc = App.ActiveDocument
+
+        def finish(new):
+            for o, _subs in curves:
+                o.ViewObject.hide()                        # the curve takes the sketch's place on the screen
+        new = _create(doc, translate("PimpMyFreeCAD", "Curve on Surface"), lambda: sc.make(doc, curves, support), finish, keep_open=True)
+        if new is None:
+            return
+        Gui.Selection.clearSelection()
+        from . import surfacecurve_gui
+        _open_panel(surfacecurve_gui, new)
+
+
 class _Dome(_Tool):
     """Dome: secili duz yuzden kenarlarda komsu yuzlere teget kubbe (dome). Gorev paneli hemen acilir."""
 
@@ -581,10 +608,10 @@ def ask_core_toolbars():
         App.Console.PrintMessage(translate("PimpMyFreeCAD", "Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time "
                                    "you switch to those workbenches.\n"))
 
-COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep")]
+COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep", "SurfaceCurve")]
 OPTIONS = [PREFIX + n for n in ("RailPipeOwnBody", "Matcap", "MatcapLights", "StepCheck")]
 MENU_ONLY = [PREFIX + "Relink", PREFIX + "CoreToolbars"]
-PART_TOOLS = [PREFIX + n for n in ("MagicPad", "RailPipe", "MagicLoft", "BodySweep", "Matcap", "MatcapLights",
+PART_TOOLS = [PREFIX + n for n in ("MagicPad", "RailPipe", "MagicLoft", "BodySweep", "SurfaceCurve", "Matcap", "MatcapLights",
                                    "StepCheck")]   # Part workbench'te: Body disinda kendi basina kati yapanlar
 
 _registered = False
@@ -602,6 +629,7 @@ def register():
     Gui.addCommand(PREFIX + "MagicLoftCut", _MagicLoft(True))
     Gui.addCommand(PREFIX + "Dome", _Dome())
     Gui.addCommand(PREFIX + "BodySweep", _BodySweep())
+    Gui.addCommand(PREFIX + "SurfaceCurve", _SurfaceCurve())
     Gui.addCommand(PREFIX + "MagicPad", _MagicPad())
     Gui.addCommand(PREFIX + "RailPipeOwnBody", _OwnBody())
     for m in MATCAPS:

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- cylinder -->
+  <path d="M10 14 L10 50 C10 55 20 59 32 59 C44 59 54 55 54 50 L54 14 Z" fill="#71859f"/>
+  <ellipse cx="32" cy="14" rx="22" ry="8" fill="#7fa6dc" stroke="#2b5490" stroke-width="2"/>
+  <path d="M10 14 L10 50 C10 55 20 59 32 59 C44 59 54 55 54 50 L54 14" fill="none" stroke="#2b5490" stroke-width="2"/>
+  <!-- curve lying on it -->
+  <path d="M11 48 C20 56 24 30 33 34 C42 38 44 48 53 28" fill="none" stroke="#f5c518" stroke-width="4" stroke-linecap="round"/>
+</svg>

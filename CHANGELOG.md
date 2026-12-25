@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+- **New tool: Curve on Surface.** Lays the lines and curves of a sketch onto a solid, as a curve that follows both. *Wrap* bends
+  the sketch around a cylinder or a wall of cylinders and flat faces at true length; *Project* throws it onto any faces.
+
 ## 0.7.1 (unreleased)
 
 - **Fix (Body Sweep, Exact): the calculation never came back** for a cylinder with rounded edges. The new ends of 0.7.0 did not
