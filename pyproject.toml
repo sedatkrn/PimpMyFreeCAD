@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freecad.PimpMyFreeCAD"
-version = "0.7.0"
+version = "0.7.1"
 description = "Extra modeling tools for FreeCAD's PartDesign and Part: Rail Pipe, Magic Pad, Magic Loft, Dome, Body Sweep"
 readme = "README.md"
 license = {file = "LICENSE-Code"}
