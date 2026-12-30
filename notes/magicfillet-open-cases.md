@@ -1,0 +1,66 @@
+# Magic Fillet: open cases (31 Dec 2026)
+
+Found by hand testing on FreeCAD 26.3 with `main` at `3d10824`. No code has been changed yet.
+The model files stay on the author's computer, in `test-betikleri/magicfillet/sivri-uc-31-aralik`.
+
+## 1. Edge that runs out at a tangent point
+
+A disc (R60) carries a slot-shaped boss (end radius 25) that touches the rim from inside at (60, 0) and (-60, 0), so the flat
+face between them narrows to nothing.
+
+- **Rim alone or foot of the boss alone:** no result, OCCT fails too.
+- **Wanted:** the foot of the boss stays fixed, the ball touches it and stays tangent to the disc wall. The strip narrows to the
+  tangent point. With face width `w` and radius `r`, the depth on the wall is `sqrt(2*r*w - w*w)`. For 7.87 mm the narrowing
+  starts about 26 mm before the point.
+- **Preview is wrong here:** `_held_arc` is only used where the face has the same width along the edge (`Frame.even`), so the
+  arc is cut off instead.
+- **Largest smooth radius is misleading:** it looks at the middle of the edge only (4.74 mm here).
+
+## 2. Rim and foot together
+
+| Case | Result |
+|---|---|
+| One side, 3 to 7.87 mm | valid, strict check clean |
+| Both sides in one fillet | 4.74 and 6 mm: valid with a flaw; 3 and 7.87 mm: no result |
+| One side after the other, 5 mm | works in either order |
+| One side after the other, 4.29 mm | works with the -Y side first, no result with the +Y side first |
+
+- FreeCAD crashed on the second side. A headless run crashed inside OCCT, in `ChFi3d_Builder::PerformIntersectionAtEnd`.
+- **Order of the edges matters:** rim first (what selecting the face gives) is 1.3 mm3 from the expected volume, foot first
+  9.3 mm3.
+- **Works in a prototype:** make each side on the original body, cut both at the plane through the tangent points and join the
+  halves. Clean at 4.29 and 6 mm.
+- The tips stay loose: vertex tolerance 0.46 to 0.76 mm.
+- A simplified disc and slot built from scratch does not show the 4.29 mm failure. The original model is needed.
+
+## 3. Triangle whose corners lie on the rim
+
+A tapered triangular boss stands on an R30 cylinder, its three corners exactly on the rim.
+
+- **Foot edges:** 1, 2.89 and 7 mm are clean. 7.2 and 10 mm ended in heap corruption inside the process. 7.37 and 7.95 mm did not
+  finish in 20 s, but those runs were forked, so the wait may come from the test itself. 15 mm gives an invalid solid.
+- **Preview:** at 2.89 mm only 4 of 25 sections are drawn, at 7 mm all of them.
+- **Side faces selected (foot, upright and top edges):** the result ties itself to the old sharp corner on the rim and curls there.
+- **Rule to add (author's idea):** round the corner first, then run the foot around the rounded corner. The foot then stays inside
+  the rim: 29.75 of 30 mm at a radius of 2, 29.12 at 7. Vertex tolerance at the corners is 0.0001 mm.
+- **Prototype:** round the uprights and top on the boss alone, fillet the foot on a wide plate, cut the plate away and join the
+  boss to the body. Valid single solid at 2, 2.89, 5 and 7 mm. The strict check still reports a flaw that comes from the foot.
+
+## 4. Body valid on disk, invalid in memory
+
+During the session four torus faces of an earlier fillet became invalid in the open document, while the saved file was fine. Magic
+Fillet then refused every radius. The cause is not known. Heap corruption in OCCT (case 3) is a suspect, not proven.
+
+## 5. Flat face drawn as a loose rectangle
+
+Display only, the solid is valid. Near a tangent point the chords of the two arcs cross and the face cannot be meshed. It depends on
+the exact split of the arcs: Deviation 0.01 fixed it once, and 0.05 was fine on another run.
+
+## Order of work
+
+1. Run risky fillets in a separate process, so a kernel crash does not take FreeCAD down.
+2. Give OCCT the edges in the better order, and try the other order when one fails.
+3. Both sides at once, with the halves method.
+4. Corner first, then the foot around it.
+5. Single edge that narrows to a point, with a correct preview.
+6. Say so when the body underneath is invalid, tighten loose tips, refine the display when a face is not meshed.
