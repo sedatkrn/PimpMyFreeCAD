@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>長さ: %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: エッジを1つ以上選択してください</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: ボディにまだソリッドがありません</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: 選択したエッジがなくなりました。選択し直してください</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: 半径は 0 より大きくしてください</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: フィレットを作成できませんでした。半径を小さくしてみてください</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: 結果は有効ですが、後の操作に影響しうる小さな欠陥があります。半径を少し変えるとたいてい解決します。
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: %s は今のところ一定の半径でのみ使えます。変化する半径では使えません</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s はまだ丸められません。半径を小さくしても効果はありません。平らな壁が曲面の壁へ滑らかにつながる所でエッジが終わっています</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: 次のエッジにはこの半径を使えません: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s は内側と外側のエッジを一緒に丸めています。パターンはどちらか一方しかコピーできません。フィレットを分けるか、パターンの Whole shape モードを使ってください。
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>エッジのループ全体を選択します。もう一度クリックすると反対の面のループ、次に単独のエッジになります</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Magic Fillet を編集</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>この半径はここでは使えません</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>矢印をドラッグすると半径が変わります。エッジをダブルクリックするとそこに半径点が置かれるので、その矢印をドラッグします。点自体をドラッグするとエッジに沿って動きます。</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>点のないすべてのエッジと、変更していない端の半径</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>半径</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>この半径までは球が両方の面に接します。それより大きい球は、短い方の面が終わるエッジに触れ、もう一方の面には接したままになります</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>接する最大半径</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>半径点</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>エッジ</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>滑らかにつながるエッジは1つとして数えます</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: 使えます</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>位置 (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>単独のエッジ</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>半径を変化させる場合、今のところどの点も接する最大半径 (%s) を超えられません</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>丸めるエッジを3Dビューでクリックしてください。</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>ループ</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>別のループ</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: PartDesign ボディのエッジまたは面を選択してください。
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>PartDesign と Part のための追加モデリングツール: 編集可能なガイド曲線に沿った Rail Pipe / Rail Groove、Magic Pad、Magic Loft、Dome、Body Sweep、面上の曲線</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: 選択したエッジを、一定の半径、またはエッジに沿って変化する半径で丸めます。エッジに点を置き、それぞれに半径を指定します</translation>
     </message>
 </context>
 </TS>

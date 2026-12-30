@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Longitud: %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: seleccione al menos una arista</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: el cuerpo aún no tiene sólido</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: una arista seleccionada ya no existe; selecciónela de nuevo</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: el radio debe ser mayor que cero</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: el redondeo ha fallado. Pruebe un radio menor</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: el resultado es válido pero tiene un pequeño defecto que puede afectar a pasos posteriores. Suele bastar con un radio un poco distinto.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: por ahora %s funciona con un solo radio, no con uno variable</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s aún no se puede redondear, un radio menor no ayudará. La arista termina donde una pared plana pasa suavemente a una curva</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: estas aristas no admiten este radio: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s redondea juntas aristas interiores y exteriores: los patrones solo pueden copiar unas de ellas. Use redondeos separados o el modo Whole shape del patrón.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Selecciona el bucle completo de aristas. Otro clic: el bucle de la otra cara y después la arista sola</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Editar Magic Fillet</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Este radio no funciona aquí</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Arrastre la flecha para cambiar el radio. Haga doble clic en la arista para poner allí un punto de radio y arrastre su flecha. Arrastre el propio punto para deslizarlo por la arista.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Radio de todas las aristas sin puntos y de los extremos que no haya cambiado</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Radio</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Aplicar</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>Hasta este radio la bola toca ambas caras con tangencia. Una bola mayor se apoya en la arista donde termina la cara más corta y sigue tangente a la otra</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>Mayor radio tangente</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Puntos de radio</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Aristas</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Las aristas que continúan suavemente unas en otras cuentan como una</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: funciona</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Posición (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Arista sola</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>Con radio variable, por ahora ningún punto puede superar el mayor radio tangente (%s)</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Haga clic en la vista 3D en las aristas que quiera redondear.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Bucle</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Otro bucle</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: seleccione aristas o caras de un cuerpo de PartDesign.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Herramientas de modelado adicionales para PartDesign y Part: Rail Pipe / Rail Groove a lo largo de una curva guía editable, Magic Pad, Magic Loft, Dome, Body Sweep, Curva sobre superficie</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: redondear las aristas seleccionadas, con un solo radio o con uno que cambia a lo largo de la arista. Ponga puntos en la arista y dé a cada uno su propio radio</translation>
     </message>
 </context>
 </TS>

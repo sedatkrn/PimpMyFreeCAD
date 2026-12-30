@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Длина: %.2f мм</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: выберите хотя бы одно ребро</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: в теле ещё нет твёрдого тела</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: выбранное ребро больше не существует; выберите его заново</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: радиус должен быть больше нуля</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: скругление не удалось. Попробуйте меньший радиус</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: результат верен, но имеет небольшой дефект, который может помешать следующим шагам. Обычно помогает чуть другой радиус.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: %s пока работает только с одним радиусом, а не с переменным</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s пока нельзя скруглить, меньший радиус не поможет. Ребро заканчивается там, где плоская стенка плавно переходит в изогнутую</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: для этих рёбер такой радиус невозможен: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s скругляет внутренние и внешние рёбра вместе: массивы могут скопировать только один из видов. Используйте отдельные скругления или режим массива Whole shape.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Выбирает весь контур рёбер. Ещё один щелчок — контур другой грани, затем одно ребро</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Изменить Magic Fillet</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Этот радиус здесь не подходит</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Тяните стрелку, чтобы изменить радиус. Двойной щелчок по ребру ставит там точку радиуса; затем тяните её стрелку. Тяните саму точку, чтобы сдвинуть её вдоль ребра.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Радиус всех рёбер без точек и концов, которые вы не меняли</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Радиус</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>До этого радиуса шар касается обеих граней плавно. Больший шар ложится на ребро, где заканчивается более короткая грань, и остаётся касательным к другой</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>Наибольший касательный радиус</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Точки радиуса</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Рёбра</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Рёбра, плавно переходящие друг в друга, считаются одним</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: подходит</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Место (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Одно ребро</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>При переменном радиусе ни одна точка пока не может быть больше наибольшего касательного радиуса (%s)</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Щёлкните в 3D-виде рёбра, которые нужно скруглить.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Контур</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Другой контур</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: выберите рёбра или грани тела PartDesign.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Дополнительные инструменты моделирования для PartDesign и Part: Rail Pipe / Rail Groove вдоль редактируемой направляющей кривой, Magic Pad, Magic Loft, Dome, Body Sweep, Кривая на поверхности</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: скруглить выбранные рёбра одним радиусом или радиусом, который меняется вдоль ребра. Поставьте на ребро точки и задайте каждой свой радиус</translation>
     </message>
 </context>
 </TS>

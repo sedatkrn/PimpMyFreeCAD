@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Dužina: %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: izaberite bar jednu ivicu</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: telo još nema čvrsti oblik</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: izabrana ivica više ne postoji; izaberite je ponovo</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: poluprečnik mora biti veći od nule</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: zaobljenje nije uspelo. Pokušajte sa manjim poluprečnikom</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: rezultat je ispravan, ali ima malu grešku koja može da smeta kasnijim koracima. Obično pomaže malo drugačiji poluprečnik.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: %s za sada radi samo sa jednim poluprečnikom, ne i sa promenljivim</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s još ne može da se zaobli, manji poluprečnik neće pomoći. Ivica se završava tamo gde ravan zid glatko prelazi u zakrivljen</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: ove ivice ne mogu da prime ovaj poluprečnik: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s zaobljava unutrašnje i spoljašnje ivice zajedno: šabloni mogu da kopiraju samo jednu vrstu. Koristite odvojena zaobljenja ili režim šablona Whole shape.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Bira celu petlju ivica. Još jedan klik: petlja drugog lica, zatim pojedinačna ivica</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Uredi Magic Fillet</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Ovaj poluprečnik ovde ne može</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Povucite strelicu da promenite poluprečnik. Dvaput kliknite na ivicu da tu postavite tačku poluprečnika, pa povucite njenu strelicu. Povucite samu tačku da je pomerite duž ivice.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Poluprečnik svih ivica bez tačaka i krajeva koje niste menjali</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Poluprečnik</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Primeni</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>Do ovog poluprečnika kugla glatko dodiruje oba lica. Veća kugla naleže na ivicu gde se kraće lice završava i ostaje tangentna na drugo</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>Najveći tangentni poluprečnik</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Tačke poluprečnika</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Ivice</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Ivice koje glatko prelaze jedna u drugu računaju se kao jedna</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: može</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Mesto (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Pojedinačna ivica</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>Kod promenljivog poluprečnika za sada nijedna tačka ne sme biti veća od najvećeg tangentnog poluprečnika (%s)</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Kliknite u 3D prikazu na ivice koje treba zaobliti.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Petlja</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Druga petlja</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: izaberite ivice ili lica PartDesign tela.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Dodatni alati za modelovanje za PartDesign i Part: Rail Pipe / Rail Groove duž vodeće krive koja se može uređivati, Magic Pad, Magic Loft, Dome, Body Sweep, Kriva na površini</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: zaobliti izabrane ivice, jednim poluprečnikom ili poluprečnikom koji se menja duž ivice. Postavite tačke na ivicu i svakoj dajte njen poluprečnik</translation>
     </message>
 </context>
 </TS>

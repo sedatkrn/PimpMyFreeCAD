@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Longueur : %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet : sélectionnez au moins une arête</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet : le corps n'a pas encore de solide</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet : une arête sélectionnée n'existe plus ; sélectionnez-la à nouveau</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet : le rayon doit être supérieur à zéro</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet : le congé a échoué. Essayez un rayon plus petit</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s : le résultat est valide mais présente un petit défaut qui peut gêner les étapes suivantes. Un rayon légèrement différent suffit en général.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet : pour l'instant %s fonctionne avec un seul rayon, pas avec un rayon variable</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet : %s ne peut pas encore être arrondie, un rayon plus petit n'y changera rien. L'arête se termine là où une paroi plane passe en douceur à une paroi courbe</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet : ces arêtes n'acceptent pas ce rayon : %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s arrondit ensemble des arêtes intérieures et extérieures : les répétitions ne peuvent copier que l'une des deux sortes. Utilisez des congés séparés ou le mode Whole shape de la répétition.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Sélectionne toute la boucle d'arêtes. Un autre clic : la boucle de l'autre face, puis l'arête seule</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Modifier Magic Fillet</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Ce rayon ne fonctionne pas ici</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Tirez la flèche pour changer le rayon. Double-cliquez sur l'arête pour y poser un point de rayon, puis tirez sa flèche. Faites glisser le point lui-même pour le déplacer le long de l'arête.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Rayon de toutes les arêtes sans points et des extrémités que vous n'avez pas modifiées</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Rayon</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>Jusqu'à ce rayon, la bille est tangente aux deux faces. Une bille plus grande s'appuie sur l'arête où finit la face la plus courte et reste tangente à l'autre</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>Plus grand rayon tangent</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Points de rayon</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Arêtes</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Les arêtes qui se prolongent en douceur comptent pour une seule</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s : fonctionne</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Position (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Arête seule</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>Avec un rayon variable, aucun point ne peut pour l'instant dépasser le plus grand rayon tangent (%s)</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Cliquez sur les arêtes à arrondir dans la vue 3D.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Autre boucle</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet : sélectionnez des arêtes ou des faces d'un corps PartDesign.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Outils de modélisation supplémentaires pour PartDesign et Part : Rail Pipe / Rail Groove le long d&apos;une courbe guide modifiable, Magic Pad, Magic Loft, Dome, Body Sweep, Courbe sur surface</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign : arrondir les arêtes sélectionnées, avec un seul rayon ou un rayon qui change le long de l'arête. Posez des points sur l'arête et donnez à chacun son propre rayon</translation>
     </message>
 </context>
 </TS>

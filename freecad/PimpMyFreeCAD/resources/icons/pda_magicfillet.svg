@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- block -->
+  <path d="M6 26 L26 10 L58 10 L58 42 L40 58 L6 58 Z" fill="#71859f"/>
+  <path d="M6 26 L26 10 L58 10 L40 24 Z" fill="#8fb0dc"/>
+  <!-- blend that grows along the edge -->
+  <path d="M6 26 L32 24 C42 25 45 32 44 54 L40 58 L40 40 C40 32 36 28 28 28 L6 28 Z" fill="#7fa6dc"/>
+  <path d="M34 24 C41 25 44 29 44 36 L58 16 C58 12 56 10 52 10 Z" fill="#f5c518" stroke="#2b5490" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 26 L26 10 L58 10 L58 42 L40 58 L6 58 Z" fill="none" stroke="#2b5490" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="39" cy="28" r="4" fill="#ff8c28" stroke="#2b5490" stroke-width="1.5"/>
+  <circle cx="55" cy="13" r="3" fill="#ff8c28" stroke="#2b5490" stroke-width="1.5"/>
+</svg>

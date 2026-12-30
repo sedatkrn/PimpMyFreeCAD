@@ -11,7 +11,7 @@ import FreeCAD as App
 from .i18n import translate
 
 _KINDS = (("railpipe", "Rail Pipe / Groove"), ("magicloft", "Magic Loft"), ("dome", "Dome"),
-          ("magicpad", "Magic Pad"), ("bodysweep_feature", "Body Sweep"),
+          ("magicpad", "Magic Pad"), ("magicfillet", "Magic Fillet"), ("bodysweep_feature", "Body Sweep"),
           ("surfacecurve", "Curve on Surface"))
 
 

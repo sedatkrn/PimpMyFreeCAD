@@ -2,7 +2,7 @@
 
 Extra modeling tools for FreeCAD's **PartDesign** and **Part** workbenches. In a Body they are real PartDesign steps (like
 Pad or Pocket): they recompute with the Body, later steps (fillets, pockets) build on them and the result exports to STEP.
-Magic Pad is Pad and Pocket in one tool with a draggable arrow. Rail Pipe and Magic Loft also make standalone solids in the Part workbench. The tools show up in PartDesign's own
+Magic Pad is Pad and Pocket in one tool with a draggable arrow, Magic Fillet rounds edges with one or a changing radius. Rail Pipe and Magic Loft also make standalone solids in the Part workbench. The tools show up in PartDesign's own
 *Part Design Modeling Features* toolbar (next to Additive / Subtractive Pipe) and in a small *Pimp My FreeCAD* workbench.
 
 Requires **FreeCAD 1.0 or newer** (developed on 26.3). No extra Python packages.
@@ -117,6 +117,30 @@ value next to the arrow to type a length; the panel fields take FreeCAD expressi
 
 Limits: twist and taper rebuild the side faces, so turning them on or off can break fillets and sketches attached to
 those faces. The boolean still runs in FreeCAD's process; a separate safe worker is planned.
+
+## Magic Fillet
+
+Rounds edges of a Body, with one radius or with a radius that changes along the edge. Press **Magic Fillet** and click the
+edges in the 3D view, or select edges or faces first. Edges that run smoothly into each other count as one.
+
+- **Arrows:** one on each side of the edge, at the place where the ball touches the face. Drag either one, click the orange
+  value to type a radius, or use the panel field (it takes FreeCAD expressions, fx).
+- **Changing radius:** double-click the edge to put a radius point there and drag its arrow; drag the point to slide it along
+  the edge. Between the points the radius changes smoothly, without overshooting.
+- **Loop:** a small button next to the edge you clicked selects the whole loop, then the loop of the other face. The panel
+  lists every edge; Delete removes the selected ones.
+- **Radius larger than the face:** the edge where the shorter face ends stays where it is, the ball touches it and stays
+  tangent to the other face. If the next face turns towards the ball, or the face runs on smoothly, the ball rolls on to it.
+  *Largest smooth radius* in the panel is the limit up to which both faces are tangent, *Apply* sets it.
+- **Two edges facing each other:** half the width gives a full round, more gives a pointed ridge.
+- **Difficult places:** edges that run out to nothing against a round wall, the seam line of a cylinder in the way, and inner
+  corners around a rib are solved without FreeCAD's fillet where that one fails.
+- **Later steps:** the new faces take their names from the edges and the others keep theirs, so sketches and later steps stay
+  attached when the model changes. Linear and Polar Pattern and Mirrored copy the fillet.
+
+Limits: a changing radius only works up to the largest smooth radius, and not on edges that run out. Edges that are partly
+inner and partly outer along one smooth chain, and seams of cones, are not supported. A new step inserted before the fillet can
+detach steps after it. The calculation runs in FreeCAD's own process, so a crash in the geometry kernel is not caught.
 
 ## Dome
 
@@ -313,6 +337,14 @@ geniş profil de olur), İlk yüze kadar, Son yüze kadar, Yüze kadar (seçilen
 gövde). *İşlem* Otomatik yöne göre ekler ya da keser; gerekirse Ekle / Kes seçilir. Eğim (taper) ve burulma (twist) her modda
 çalışır. Komşu birkaç yüz birlikte seçilip itilebilir (her biri kendi normaliyle, köşeler keskin birleşir); yön yüz normali,
 yüzlerin ortalaması ya da seçilen bir kenar / yüz / eksen olabilir. Sürüklerken boolean yapılmaz, katı **Tamam**'da hesaplanır.
+
+**Magic Fillet:** Body'nin kenarlarını tek yarıçapla ya da kenar boyunca değişen yarıçapla yuvarlatır. Düğmeye basıp kenarlara
+tıklayın ya da önce seçin. Kenarın iki yüzünde birer ok var, topun yüze değdiği yerde; hangisini çekerseniz yarıçap değişir. Kenara
+çift tıklayınca oraya bir yarıçap noktası konur. Kenarın yanında çıkan *Loop* düğmesi bütün halkayı seçer. Yarıçap yüze sığmazsa önce
+biten yüzün kenarı yerinde kalır, top ona dokunur, öteki yüze teğet kalır; yüz yumuşakça sürüyorsa top da yuvarlanmaya devam eder.
+Paneldeki *En büyük teğet yarıçap* iki yüze birden teğet kalan sınırı gösterir, *Uygula* onu verir. Karşılıklı iki kenarda genişliğin
+yarısı yarım daire, fazlası sivri sırt yapar. Yüz adları korunur; Linear / Polar Pattern ve Mirrored fillet'i kopyalar. Değişken
+yarıçap şimdilik en büyük teğet yarıçapa kadar çalışır.
 
 **Kubbe (Dome):** bir Body'nin düz yüzünü seçip düğmeye basın, *Yükseklik* verin; yüz, kenarlarda komşu yüzlere teğet bir
 kubbeye dönüşür, *Ters* katının içine oyar. Çevresi duvarsa kubbe duvarın kendi eğimiyle teğet başlar (mermi biçimi; eğimli

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New tool: Magic Fillet (PartDesign).** Rounds edges with one radius or with a radius that changes along the edge: put points on
+  the edge and give each its own radius, with arrows on both faces or in the panel. Edges that run smoothly into each other
+  count as one, a *Loop* button selects the whole loop. The faces keep their topological names, so sketches and later steps stay
+  attached when the model changes, and patterns copy the fillet.
+  Two edges facing each other may meet: half the width gives a full round, more gives a pointed ridge.
+  A radius too large for a face keeps the edge where that face ends and stays tangent to the other face; the panel shows the
+  largest radius that is tangent to both, with a button to use it. New modules `magicfillet.py` and `magicfillet_gui.py`.
+
 - **Fix (Body Sweep): "Discretization of edge failed"** with a ball, a cone tip or any turned tool that ends on its axis. All three
   methods stopped before they started.
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and

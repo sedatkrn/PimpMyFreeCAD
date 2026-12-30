@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Uzunluk: %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: en az bir kenar seçin</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: Body'de henüz katı yok</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: seçili bir kenar artık yok; yeniden seçin</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: yarıçap sıfırdan büyük olmalı</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: fillet yapılamadı. Daha küçük bir yarıçap deneyin</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: sonuç geçerli ama sonraki adımları bozabilecek küçük bir kusuru var. Biraz farklı bir yarıçap denenebilir.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: %s şimdilik tek yarıçapla oluyor, değişken yarıçapla olmuyor</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s henüz yuvarlatılamıyor, yarıçapı küçültmek işe yaramaz. Kenar, düz duvarın eğri duvara teğet geçtiği yerde bitiyor</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: bu kenarlara bu yarıçap uygulanamıyor: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s iç ve dış kenarları birlikte yuvarlatıyor: desen araçları yalnızca birini kopyalayabilir. Ayrı fillet'ler kullanın ya da desende Whole shape modunu seçin.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Kenarın bütün halkasını seçer. Yeniden tıklayınca öbür yüzün halkasına, sonra tek kenara geçer</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Magic Fillet'i düzenle</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Bu yarıçap burada olmuyor</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Yarıçapı değiştirmek için oku çekin. Kenara çift tıklayınca oraya bir yarıçap noktası konur; onun okunu çekin. Noktanın kendisini sürükleyerek kenar boyunca kaydırabilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Noktası olmayan her kenarın ve değiştirmediğiniz uçların yarıçapı</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Yarıçap</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Uygula</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>Bu yarıçapa kadar top iki yüze de teğettir. Daha büyüğü, önce biten yüzün kenarına dokunur (kenar yerinde kalır), öteki yüze teğet kalır</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>En büyük teğet yarıçap</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Yarıçap noktaları</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Kenarlar</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Birbirine teğet devam eden kenarlar tek kenar sayılır</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: oluyor</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Yer (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Tek kenar</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>Değişken yarıçapta şimdilik hiçbir nokta en büyük teğet yarıçaptan (%s) büyük olamaz</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Yuvarlatılacak kenarlara 3B görünümde tıklayın.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Loop</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Öbür loop</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: bir PartDesign Body'sinin kenarlarını ya da yüzlerini seçin.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>PartDesign ve Part için ek modelleme araçları: düzenlenebilir bir kılavuz eğri boyunca Raylı boru / Raylı kanal, Magic Pad, Sihirli Loft, Kubbe, Gövde Süpürme, Yüzeye Eğri</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: seçili kenarları tek yarıçapla ya da kenar boyunca değişen yarıçapla yuvarlatır. Kenara nokta koyun, her birine kendi yarıçapını verin</translation>
     </message>
 </context>
 </TS>

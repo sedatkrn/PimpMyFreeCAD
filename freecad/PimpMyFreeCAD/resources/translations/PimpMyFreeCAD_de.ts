@@ -2116,6 +2116,136 @@
         <source>Length: %.2f mm</source>
         <translation>Länge: %.2f mm</translation>
     </message>
+    <message>
+        <source>Magic Fillet: select at least one edge</source>
+        <translation>Magic Fillet: mindestens eine Kante auswählen</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the Body has no solid yet</source>
+        <translation>Magic Fillet: der Körper hat noch kein Volumen</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: a selected edge no longer exists; select it again</source>
+        <translation>Magic Fillet: eine ausgewählte Kante existiert nicht mehr; bitte neu auswählen</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the radius must be larger than zero</source>
+        <translation>Magic Fillet: der Radius muss größer als null sein</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
+        <translation>Magic Fillet: die Verrundung ist fehlgeschlagen. Einen kleineren Radius versuchen</translation>
+    </message>
+    <message>
+        <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
+</source>
+        <translation>%s: das Ergebnis ist gültig, hat aber einen kleinen Fehler, der spätere Schritte stören kann. Meist hilft ein leicht anderer Radius.
+</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
+        <translation>Magic Fillet: %s geht vorerst nur mit einem festen Radius, nicht mit einem veränderlichen</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
+        <translation>Magic Fillet: %s kann noch nicht verrundet werden, ein kleinerer Radius hilft nicht. Die Kante endet dort, wo eine ebene Wand glatt in eine gekrümmte übergeht</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: these edges cannot take this radius: %s</source>
+        <translation>Magic Fillet: diese Kanten lassen diesen Radius nicht zu: %s</translation>
+    </message>
+    <message>
+        <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
+</source>
+        <translation>%s verrundet innere und äußere Kanten zusammen: Muster können nur eine Art davon kopieren. Getrennte Verrundungen verwenden oder im Muster den Modus Whole shape.
+</translation>
+    </message>
+    <message>
+        <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
+        <translation>Wählt die ganze Kantenschleife. Noch ein Klick: die Schleife der anderen Fläche, dann die einzelne Kante</translation>
+    </message>
+    <message>
+        <source>Edit Magic Fillet</source>
+        <translation>Magic Fillet bearbeiten</translation>
+    </message>
+    <message>
+        <source>This radius does not work here</source>
+        <translation>Dieser Radius geht hier nicht</translation>
+    </message>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
+        <translation>Am Pfeil ziehen, um den Radius zu ändern. Ein Doppelklick auf die Kante setzt dort einen Radiuspunkt; dann an dessen Pfeil ziehen. Den Punkt selbst ziehen, um ihn entlang der Kante zu verschieben.</translation>
+    </message>
+    <message>
+        <source>Radius of every edge without points, and of the ends you have not changed</source>
+        <translation>Radius aller Kanten ohne Punkte und der Enden, die nicht geändert wurden</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Radius</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Anwenden</translation>
+    </message>
+    <message>
+        <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
+        <translation>Bis zu diesem Radius berührt die Kugel beide Flächen tangential. Eine größere Kugel liegt an der Kante auf, an der die kürzere Fläche endet, und bleibt zur anderen tangential</translation>
+    </message>
+    <message>
+        <source>Largest smooth radius</source>
+        <translation>Größter tangentialer Radius</translation>
+    </message>
+    <message>
+        <source>Radius points</source>
+        <translation>Radiuspunkte</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Kanten</translation>
+    </message>
+    <message>
+        <source>Edges that run smoothly into each other count as one</source>
+        <translation>Kanten, die glatt ineinander übergehen, zählen als eine</translation>
+    </message>
+    <message>
+        <source>%s: works</source>
+        <translation>%s: geht</translation>
+    </message>
+    <message>
+        <source>Place (%)</source>
+        <translation>Stelle (%)</translation>
+    </message>
+    <message>
+        <source>Single edge</source>
+        <translation>Einzelne Kante</translation>
+    </message>
+    <message>
+        <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
+        <translation>Bei veränderlichem Radius darf vorerst kein Punkt größer sein als der größte tangentiale Radius (%s)</translation>
+    </message>
+    <message>
+        <source>Click the edges to round in the 3D view.</source>
+        <translation>Die zu verrundenden Kanten in der 3D-Ansicht anklicken.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Schleife</translation>
+    </message>
+    <message>
+        <source>Other loop</source>
+        <translation>Andere Schleife</translation>
+    </message>
+    <message>
+        <source>Magic Fillet: select edges or faces of a PartDesign Body.
+</source>
+        <translation>Magic Fillet: Kanten oder Flächen eines PartDesign-Körpers auswählen.
+</translation>
+    </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
@@ -2376,6 +2506,17 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Zusätzliche Modellierwerkzeuge für PartDesign und Part: Rail Pipe / Rail Groove entlang einer bearbeitbaren Führungskurve, Magic Pad, Magic Loft, Dome, Body Sweep, Kurve auf Fläche</translation>
+    </message>
+</context>
+<context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: die ausgewählten Kanten verrunden, mit einem Radius oder mit einem, der sich entlang der Kante ändert. Punkte auf die Kante setzen und jedem einen eigenen Radius geben</translation>
     </message>
 </context>
 </TS>

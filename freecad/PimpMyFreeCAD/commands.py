@@ -285,6 +285,69 @@ class _MagicPad(_Tool):
         _open_panel(magicpad_gui, new)
 
 
+def _active_body():
+    """Secili ya da etkin Body; ikisi de yoksa belgedeki tek Body."""
+    for o in Gui.Selection.getSelection():
+        g = o if o.TypeId == "PartDesign::Body" else o.getParentGeoFeatureGroup()
+        if g is not None and g.TypeId == "PartDesign::Body":
+            return g
+    try:
+        b = Gui.ActiveDocument.ActiveView.getActiveObject("pdbody")
+    except Exception:
+        b = None
+    if b is not None:
+        return b
+    B = [o for o in App.ActiveDocument.Objects if o.TypeId == "PartDesign::Body"]
+    return B[0] if len(B) == 1 else None
+
+
+class _MagicFillet(_Tool):
+    """Magic Fillet: secili kenarlara (ya da yuzun kenarlarina) sabit ya da kenar boyunca degisen yaricapli fillet
+    (magicfillet). Gorev paneli hemen acilir."""
+
+    def resources(self):
+        return {"Pixmap": "pda_magicfillet.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicFillet", "Magic Fillet"),
+                "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_MagicFillet", "PartDesign: round the selected edges, with one radius or with a radius that "
+                             "changes along the edge. Put points on the edge and give each its own radius")}
+
+    def IsActive(self):
+        return App.ActiveDocument is not None
+
+    def Activated(self):
+        from . import magicfillet
+        base, subs = None, []
+        for so in Gui.Selection.getSelectionEx():
+            names = [s for s in so.SubElementNames if s.startswith(("Edge", "Face"))]
+            if names and base in (None, so.Object):
+                base, subs = so.Object, subs + names
+        if base is None:                                   # secim yok: panel acilir, kenarlar orada tiklanir
+            body = _active_body()
+            base = body.Tip if body is not None else None
+        else:
+            body = base.getParentGeoFeatureGroup()
+        if body is None or body.TypeId != "PartDesign::Body" or base is None or not hasattr(base, "Shape") \
+                or not base.Shape.Solids:
+            App.Console.PrintWarning(translate("PimpMyFreeCAD", "Magic Fillet: select edges or faces of a PartDesign Body.\n"))
+            return
+
+        def finish(new):
+            if "Invalid" not in new.State and new.BaseFeature is not None:
+                new.BaseFeature.ViewObject.Visibility = False
+                new.ViewObject.Visibility = True
+
+        magicfillet.lazy = True                            # hesabi panel yapar: burada yapilsa sonucu hemen gizlenirdi
+        try:
+            new = _create(body.Document, translate("PimpMyFreeCAD", "Magic Fillet"), lambda: magicfillet.make(body, base, subs),
+                          finish, keep_open=True)
+        finally:
+            magicfillet.lazy = False
+        if new is None:
+            return
+        Gui.Selection.clearSelection()
+        from . import magicfillet_gui
+        _open_panel(magicfillet_gui, new)
+
+
 class _BodySweep(_Tool):
     """Body Sweep: bir alet katisini yol boyunca supur, zarfla bir ya da birden fazla govdeyi kes (bodysweep_feature).
     Secim sirasi: alet katisi, yol (sketch / kenarlar), kesilecek govdeler; eksikler panelde secilir."""
@@ -619,7 +682,7 @@ def ask_core_toolbars():
         App.Console.PrintMessage(translate("PimpMyFreeCAD", "Pimp My FreeCAD: the tools appear in the PartDesign and Part toolbars the next time "
                                    "you switch to those workbenches.\n"))
 
-COMMANDS = [PREFIX + n for n in ("MagicPad", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep", "SurfaceCurve")]
+COMMANDS = [PREFIX + n for n in ("MagicPad", "MagicFillet", "RailPipe", "RailGroove", "MagicLoft", "MagicLoftCut", "Dome", "BodySweep", "SurfaceCurve")]
 OPTIONS = [PREFIX + n for n in ("RailPipeOwnBody", "Matcap", "MatcapLights", "StepCheck")]
 MENU_ONLY = [PREFIX + "Relink", PREFIX + "CoreToolbars"]
 PART_TOOLS = [PREFIX + n for n in ("MagicPad", "RailPipe", "MagicLoft", "BodySweep", "SurfaceCurve", "Matcap", "MatcapLights",
@@ -642,6 +705,7 @@ def register():
     Gui.addCommand(PREFIX + "BodySweep", _BodySweep())
     Gui.addCommand(PREFIX + "SurfaceCurve", _SurfaceCurve())
     Gui.addCommand(PREFIX + "MagicPad", _MagicPad())
+    Gui.addCommand(PREFIX + "MagicFillet", _MagicFillet())
     Gui.addCommand(PREFIX + "RailPipeOwnBody", _OwnBody())
     for m in MATCAPS:
         Gui.addCommand(PREFIX + "Matcap_" + m[1], _MatcapChoice(*m))
