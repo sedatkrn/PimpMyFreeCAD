@@ -1651,6 +1651,21 @@
         <translation>Rail Pipe : la face de départ est manquante</translation>
     </message>
     <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path must be one open curve</source>
+        <translation>Rail Pipe : la trajectoire doit être une seule courbe ouverte</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path has a sharp corner; round it first</source>
+        <translation>Rail Pipe : la trajectoire a un angle vif ; arrondissez-le d&apos;abord</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path bends too tightly for this profile</source>
+        <translation>Rail Pipe : la trajectoire est trop courbée pour ce profil</translation>
+    </message>
+    <message>
         <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe : l&apos;esquisse n&apos;a pas de profil fermé</translation>
@@ -2292,8 +2307,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
-        <translation>PartDesign : ajouter un tuyau le long d&apos;une courbe guide depuis une face plane ou une esquisse fermée jusqu&apos;à une deuxième ou une extrémité libre. Modifiez GuidePoints, Tension et EndScale dans la vue des propriétés</translation>
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. An open sketch or curve in the selection becomes the path</source>
+        <translation>PartDesign : ajoute un tube le long d&apos;une courbe guide, d&apos;une face plane ou d&apos;une esquisse fermée jusqu&apos;à une seconde ou jusqu&apos;à une extrémité libre. Une esquisse ouverte ou une courbe de la sélection devient la trajectoire</translation>
     </message>
 </context>
 <context>

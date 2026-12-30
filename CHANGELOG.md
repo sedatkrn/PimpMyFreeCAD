@@ -7,6 +7,11 @@
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and
   3D paths, paths with corners, twist, World Z and offset, usually in under a second. New module `bodysweep_ball.py`.
 
+- **Rail Pipe and Rail Groove: follow a path you drew.** Select one or two closed profiles and an open sketch or curve: the curve
+  becomes the path instead of the guide points. Each profile keeps its place relative to the path (through its centre, a corner or
+  beside it) and turns with it; two profiles blend into each other. The path can be set or removed in the panel.
+  Sharp corners are mitred, straight pieces get flat faces, and the result is sewn in one piece without booleans. New module
+  `pathsweep.py`.
 - **Fix (Magic Loft): a loft that turns back on itself (U, ring, coil) folded over in the middle.** Where the guides turn by more than
   100 degrees between two profiles, the profile now turns with them and keeps its thickness. Three or more profiles are sorted
   along the guide. Other lofts keep their shape.

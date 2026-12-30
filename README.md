@@ -20,6 +20,9 @@ Sweeps a profile along a guide curve and adds it to the Body (**Rail Pipe**) or 
   **closed sketches** (click a sketch edge or pick the
   sketch in the tree). Two profiles: the start profile blends into the end profile. One profile: the pipe ends
   free; *EndScale* sizes the free end. An empty Body works too (the pipe becomes its first solid).
+- **Draw your own path:** add an open sketch or curve to the selection and the profiles follow it instead of the guide points.
+  Each profile keeps its place relative to the path (through its centre, a corner or beside it). Sharp corners are mitred,
+  straight pieces get flat faces. Set or remove it under *Path* in the panel.
 - **Guide curve:** leaves the start profile perpendicular and (with two profiles) enters the end profile
   perpendicular, passing through *GuidePoints*. *Tension* (0 smooth .. 1 straight between points) tightens it;
   uneven point spacing does not make it bulge. *Reversed* flips the start direction.
@@ -281,6 +284,8 @@ workbench'inde görünür.
 
 **Rail Pipe / Rail Groove:** bir ya da iki profil (Body'nin düz yüzü ya da kapalı sketch) seçip düğmeye basın.
 Profil, yüzlerden dik çıkan bir kılavuz eğri boyunca süpürülür ve Body'ye eklenir (Pipe) ya da oyulur (Groove).
+Seçime açık bir sketch ya da eğri de eklerseniz profiller onu izler: yola göre durdukları yeri korurlar, keskin
+köşeler gönye olur, düz parçaların yüzleri düz kalır.
 Özelliğe çift tıklayınca kılavuz ekranda düzenlenir: sarı noktayı gizmo ile ya da doğrudan sürükleyin, eğriye
 tıklayıp *Nokta ekle* ile tam tıkladığınız yere nokta koyun, *Komşular da gelsin* ile kılavuz kablo gibi gelir.
 Önizleme PartDesign'daki gibi yeşil / kırmızı yarı saydamdır. **Tamam** tek geri alma adımıdır, **İptal** geri alır.

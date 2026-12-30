@@ -121,7 +121,7 @@ class Editor(object):
         return None if isinstance(res, str) else res
 
     def movable(self, j, N):
-        return 0 < j < (len(N) if self.obj.EndFace is None or not self.obj.EndFace[0] else len(N) - 1)
+        return not rp.path_items(self.obj) and 0 < j < (len(N) if self.obj.EndFace is None or not self.obj.EndFace[0] else len(N) - 1)
 
     def free_end(self):
         return self.obj.EndFace is None or not self.obj.EndFace[0]
@@ -133,6 +133,9 @@ class Editor(object):
             for c, n in ((self.c_coord, self.c_line), (self.f_coord, self.f_pts), (self.m_coord, self.m_pts),
                          (self.s_coord, self.s_pts)):
                 _set(c, n, [], n is not self.c_line)
+            return
+        if rp.path_items(self.obj):
+            self._path_redraw()
             return
         N, ta, tb = res
         bs = self.bs = rp.guide_curve(self.obj, N, ta, tb)
@@ -155,6 +158,23 @@ class Editor(object):
         if self.drag is None or self.drag["key"][0] == "point":
             self.gizmo.place(W[self.sel] if on else None)
         self._tube()
+
+    def _path_redraw(self):
+        """Secilen yol: cizgisi ve onizleme borusu; noktalar kullanilmaz."""
+        w = rp.read_path(*rp.path_items(self.obj), rp.is_part(self.obj))
+        self.sel = self.span = self.curve = None
+        _set(self.c_coord, self.c_line, [] if isinstance(w, str) else [self.world(p) for e in rp.path_points(w) for p in e], False)
+        _set(self.p_coord, self.p_line, [], False)
+        for c, n in ((self.f_coord, self.f_pts), (self.m_coord, self.m_pts), (self.s_coord, self.s_pts)):
+            _set(c, n, [])
+        self.gizmo.place(None)
+        self._tube()
+
+    def set_path(self, path):
+        rp.set_path(self.obj, path)
+        self.sel = self.span = None
+        self.redraw()
+        self.panel.sync()
 
     # --- duzenleme onizlemesi: hafif boru agi ---
     # Duzenlerken OCCT hic calismaz: boru, kilavuz boyunca halkalardan yari saydam bir ag olarak cizilir (numpy,
@@ -387,6 +407,8 @@ class Editor(object):
         res = self.nodes()
         if res is None:
             return
+        if rp.path_items(self.obj):
+            return
         N, ta, tb = res
         n = len(N)
         if self.sel is not None:
@@ -484,7 +506,18 @@ class Panel(object):
                                  "point puts the new point where you clicked."))
         tip.setWordWrap(True)
         lay.addWidget(tip)
-        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Selected point"))
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Path"))
+        grid = QtWidgets.QGridLayout(g)
+        self.path = QtWidgets.QLabel()
+        self.path.setWordWrap(True)
+        grid.addWidget(self.path, 0, 0, 1, 2)
+        for k, (text, fn) in enumerate(((translate("PimpMyFreeCAD", "Add selection"), self._path_add),
+                                        (translate("PimpMyFreeCAD", "Remove"), lambda: ed.set_path(None)))):
+            b = QtWidgets.QPushButton(text)
+            b.clicked.connect(lambda checked=False, fn=fn: fn())
+            grid.addWidget(b, 1, k)
+        lay.addWidget(g)
+        self.points = g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Selected point"))
         grid = QtWidgets.QGridLayout(g)
         self.xyz = []
         for k, a in enumerate("XYZ"):
@@ -585,6 +618,21 @@ class Panel(object):
         lay.addStretch()
         self.sync()
 
+    def _path_add(self):
+        """Secili acik sketch, egri ya da kenarlar yol olur; olmazsa nedeni panelde yazar."""
+        for so in Gui.Selection.getSelectionEx():
+            subs = [s for s in so.SubElementNames if s.startswith("Edge")]
+            if so.Object is self.ed.obj or not hasattr(so.Object, "Shape") or (so.Object.Shape.Faces and not subs):
+                continue
+            path = (so.Object, [] if rp._is_sketch(so.Object) else subs)
+            w = rp.read_path(*path, rp.is_part(self.ed.obj))
+            if isinstance(w, str):
+                self.path.setText(translate("PimpMyFreeCAD", w))
+                return
+            self.ed.set_path(path)
+            return
+        self.path.setText(translate("PimpMyFreeCAD", "Rail Pipe: the path must be one open curve"))
+
     def _gtype_changed(self, i):
         t = self.gtypes[i]
         self.tension.setEnabled(t != "BSpline")            # Tension: Hermite ve Smooth
@@ -602,6 +650,13 @@ class Panel(object):
         return b
 
     def sync(self):
+        path = rp.path_items(self.ed.obj)                  # yol secili: noktalar, egri turu ve uc acilari kullanilmaz
+        self.path.setText("%s %s" % (path[0].Label, ", ".join(path[1])) if path else "-")
+        for b in (self.points, self.cable, self.elastic, self.gtype, self.rev):
+            b.setEnabled(not path)
+        self.tension.setEnabled(not path and rp.guide_type(self.ed.obj) != "BSpline")
+        for b in (self.endang, self.endpitch):
+            b.setEnabled(not path and self.ed.free_end())
         res = self.ed.nodes()
         j = self.ed.sel
         ok = res is not None and j is not None and j < len(res[0]) and self.ed.movable(j, res[0])

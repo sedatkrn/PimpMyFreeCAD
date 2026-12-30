@@ -84,19 +84,22 @@ class _RailPipe(_Tool):
                                  "to a second one). Edit GuidePoints, Tension and EndScale in the property view")}
         return {"Pixmap": "pda_railpipe.svg", "MenuText": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipe", "Rail Pipe"),
                 "ToolTip": QT_TRANSLATE_NOOP("PimpMyFreeCAD_RailPipe", "PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a "
-                             "second one or a free end. Edit GuidePoints, Tension and EndScale in the property "
-                             "view")}
+                             "second one or a free end. An open sketch or curve in the selection becomes the path")}
 
     def IsActive(self):
         return App.ActiveDocument is not None
 
     def Activated(self):
         from . import railpipe
+        path = None             # acik sketch / egri: kesitlerin izledigi yol
         prof = []               # (nesne, "FaceN"), kapali kenarlar icin (nesne, ["EdgeN", ...]), sketch icin (sketch, None)
         for so in Gui.Selection.getSelectionEx():
             if railpipe._is_sketch(so.Object):        # sketch: kenarina tiklanmis ya da agacta secili
                 faces = [s for s in so.SubElementNames if s.startswith("InternalFace")]
                 inner = _sketch_inner_loops(so)
+                if not faces and railpipe._closed_wire(so.Object.Shape) is None and so.Object.Shape.Edges:
+                    path = path or (so.Object, [])
+                    continue
                 if faces:                                  # sketch'in icine tiklandi (27.1): tiklanan yuz, delikleriyle
                     prof += [(so.Object, s) for s in faces]
                 elif inner:                                # ic halkaya (or. karenin icindeki daire) tiklandi
@@ -105,7 +108,13 @@ class _RailPipe(_Tool):
                     prof.append((so.Object, None))
             elif so.SubElementNames:
                 prof += [(so.Object, sub) for sub in so.SubElementNames if sub.startswith("Face")]
-                prof += _edge_profiles(so)
+                loops = _edge_profiles(so)
+                prof += loops
+                rest = [s for s in so.SubElementNames if s.startswith("Edge") and not any(s in p[1] for p in loops)]
+                path = path or ((so.Object, rest) if rest else None)
+            elif hasattr(so.Object, "Shape") and not so.Object.Shape.Faces and so.Object.Shape.Edges \
+                    and railpipe._closed_wire(so.Object.Shape) is None:
+                path = path or (so.Object, [])              # helis, Draft egrisi...
             elif hasattr(so.Object, "Shape") and len(so.Object.Shape.Faces) == 1:
                 prof.append((so.Object, "Face1"))           # agacta secilen tek yuzlu nesne (or. Binder)
         if not 1 <= len(prof) <= 2:
@@ -120,7 +129,7 @@ class _RailPipe(_Tool):
         own = not self.sub and not part and own_body()
         if not (part or own):
             bodies = [p[0].getParentGeoFeatureGroup() if hasattr(p[0], "getParentGeoFeatureGroup") else None
-                      for p in prof]
+                      for p in prof + ([path] if path else [])]
             body = bodies[0]
             if any(b is None or b.TypeId != "PartDesign::Body" or b is not body for b in bodies):
                 if self.sub:
@@ -130,15 +139,17 @@ class _RailPipe(_Tool):
 
         def build():
             if part:
-                return railpipe.make_part(doc, prof[0], end)
+                return railpipe.make_part(doc, prof[0], end, path)
             if own:
-                return railpipe.make_own_body(doc, prof[0], end)
-            return railpipe.make(body, prof[0], end, self.sub)
+                return railpipe.make_own_body(doc, prof[0], end, path)
+            return railpipe.make(body, prof[0], end, self.sub, path=path)
 
         def finish(new):                                   # ayni geri alma adiminda: undo sketch'i de geri getirir
             for p in prof:                                 # PartDesign gibi: kullanilan sketch'ler gizlenir
                 if p[1] is None or railpipe._is_sketch(p[0]):
                     p[0].ViewObject.Visibility = False
+            if path and not path[1]:
+                path[0].ViewObject.Visibility = False
             if "Invalid" not in new.State and getattr(new, "BaseFeature", None) is not None:
                 new.BaseFeature.ViewObject.Visibility = False
                 new.ViewObject.Visibility = True

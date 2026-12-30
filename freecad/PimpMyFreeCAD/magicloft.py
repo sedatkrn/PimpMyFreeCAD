@@ -243,9 +243,17 @@ class Bend(object):
             P = np.array([tuple(p) for p in r.wire.discretize(Number=4001)], float)
             a = np.clip(W.dot(A[:, j]), 0.0, 1.0)
             C += np.stack([np.interp(a, f, P[:, k]) for k in range(3)], axis=-1) / len(rails)
+        self._build(C)
+
+    def _build(self, C, u=None):
+        """Merkez noktalarindan (N, 3) burulmayan cerceve; u: baslangictaki yan yon."""
         T = np.gradient(C, self.v, axis=0, edge_order=2)
         T /= np.maximum(np.linalg.norm(T, axis=1), 1e-12)[:, None]
-        u = np.eye(3)[int(np.argmin(np.abs(T[0])))]
+        for i, t in zip((0, -1), getattr(self, "ends", (None, None))):
+            if t is not None:
+                T[i] = t
+        if u is None:
+            u = np.eye(3)[int(np.argmin(np.abs(T[0])))]
         u = u - u.dot(T[0]) * T[0]
         U = [u / np.linalg.norm(u)]
         for i in range(self.N - 1):
@@ -265,7 +273,8 @@ class Bend(object):
         d = np.zeros_like(self.Y)
         d[1:-1] = 6 * (self.Y[2:] - 2 * self.Y[1:-1] + self.Y[:-2]) / h ** 2
         self.Y2 = np.linalg.solve(A, d)
-        self.w = np.zeros((len(vn), 3))
+        self.w = np.zeros((len(self.vn), 3))
+        self.oriented = False
 
     def at(self, v):
         """Tek v'de (merkez, rehber yonu)."""
@@ -277,15 +286,22 @@ class Bend(object):
             if s.n.dot(self.at(self.vn[i])[1]) < 0:
                 s.flip()
         self.w[:] = 0
+        self.oriented = True
         H = self.frames(self.vn)[1]
         for i, s in enumerate(secs):
             m = H[i].T.dot(s.n)
             ax = np.cross([1.0, 0, 0], m)
             q = np.linalg.norm(ax)
             self.w[i] = ax / q * math.atan2(q, m[0]) if q > 1e-9 else 0.0
+        self.w[len(secs):] = self.w[len(secs) - 1]         # tek kesit (Rail Pipe): sona kadar yola gore ayni durus
 
     def frames(self, v):
         """Merkezler (n, 3) ve cerceveler (n, 3, 3); sutunlar: ileri, yan, yan."""
+        C, F = self.plain(v)
+        return C, np.matmul(F, self.turn(v))
+
+    def plain(self, v):
+        """frames, kesit normallerine uydurulmadan."""
         v = np.clip(np.asarray(v, float), 0.0, 1.0)
         h = self.v[1]
         i = np.minimum((v / h).astype(int), self.N - 2)
@@ -296,20 +312,23 @@ class Bend(object):
         T /= np.linalg.norm(T, axis=1)[:, None]
         U -= (U * T).sum(axis=1)[:, None] * T
         U /= np.linalg.norm(U, axis=1)[:, None]
-        F = np.stack([T, U, np.cross(T, U)], axis=-1)
+        return C, np.stack([T, U, np.cross(T, U)], axis=-1)
+
+    def turn(self, v):
+        """Cerceveyi kesit normallerine uyduran donme (n, 3, 3)."""
+        v = np.clip(np.asarray(v, float), 0.0, 1.0)
         w = spline_weights(self.vn, v, False, False)[:, :len(self.vn)].dot(self.w)
         a = np.linalg.norm(w, axis=1)
         k = w / np.maximum(a, 1e-12)[:, None]
         K = np.zeros((len(v), 3, 3))
         K[:, 0, 1], K[:, 0, 2], K[:, 1, 2] = -k[:, 2], k[:, 1], -k[:, 0]
         K -= K.transpose(0, 2, 1)
-        R = np.eye(3) + np.sin(a)[:, None, None] * K + (1 - np.cos(a))[:, None, None] * np.matmul(K, K)
-        return C, np.matmul(F, R)
+        return np.eye(3) + np.sin(a)[:, None, None] * K + (1 - np.cos(a))[:, None, None] * np.matmul(K, K)
 
 
 def _align_bend(secs, bend, rails):
     """Dikisler rehberle donen cercevede hizalanir; rehberlerin degdigi yerler de birbirine denk gelmeli."""
-    if rails:
+    if not bend.oriented:
         bend.orient(secs)                                  # delik loftunda dis kesitlerin cercevesi kullanilir
     else:
         for i, s in enumerate(secs):
@@ -495,6 +514,7 @@ class Skin(object):
         self.S = self.A = None
         self.nu = None                                     # periyodik yuzeyin u kontrol noktasi; koseli yuzeyde None
         self.min_nu = 0
+        self.min_patch = {}                                # koseli yuzeyde yama basina en az u kontrol noktasi
         self.holes = []                                    # delik loftlari (Skin), katidan cikarilir
         self.follow = None                                 # delik loftunda: rehberlerini izledigi dis Skin
         self._match()
@@ -833,6 +853,8 @@ class Skin(object):
         ginv = np.linalg.inv(_basis(Nv, g))
         for a, b in zip(br, br[1:]):
             for Nu in (6, 8, 12, 16, 24, 32, 48, 64):
+                if Nu < self.min_patch.get(len(out), 0):
+                    continue
                 gu = _greville(Nu)
                 Bi = np.linalg.inv(_basis(Nu, gu))
                 mid = (_knots(Nu)[3:Nu] + _knots(Nu)[4:Nu + 1]) / 2

@@ -1651,6 +1651,21 @@
         <translation>Rail Pipe: početno lice nedostaje</translation>
     </message>
     <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path must be one open curve</source>
+        <translation>Rail Pipe: putanja mora biti jedna otvorena kriva</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path has a sharp corner; round it first</source>
+        <translation>Rail Pipe: putanja ima oštar ugao; prvo ga zaoblite</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path bends too tightly for this profile</source>
+        <translation>Rail Pipe: putanja se previše savija za ovaj profil</translation>
+    </message>
+    <message>
         <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: skica nema zatvoren profil</translation>
@@ -2292,8 +2307,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
-        <translation>PartDesign: dodati cev duž vodeće krive od ravnog lica ili zatvorene skice do drugog ili do slobodnog kraja. Uredite GuidePoints, Tension i EndScale u prikazu svojstava</translation>
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. An open sketch or curve in the selection becomes the path</source>
+        <translation>PartDesign: dodaje cev duž vodeće krive od ravne površine ili zatvorene skice do druge ili do slobodnog kraja. Otvorena skica ili kriva u izboru postaje putanja</translation>
     </message>
 </context>
 <context>

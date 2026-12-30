@@ -1651,6 +1651,21 @@
         <translation>Rail Pipe: falta la cara de inicio</translation>
     </message>
     <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path must be one open curve</source>
+        <translation>Rail Pipe: la trayectoria debe ser una única curva abierta</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path has a sharp corner; round it first</source>
+        <translation>Rail Pipe: la trayectoria tiene una esquina viva; redondéela primero</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path bends too tightly for this profile</source>
+        <translation>Rail Pipe: la trayectoria se curva demasiado para este perfil</translation>
+    </message>
+    <message>
         <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: el croquis no tiene perfil cerrado</translation>
@@ -2292,8 +2307,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
-        <translation>PartDesign: añadir un tubo a lo largo de una curva guía desde una cara plana o un croquis cerrado hasta un segundo o un extremo libre. Edite GuidePoints, Tension y EndScale en la vista de propiedades</translation>
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. An open sketch or curve in the selection becomes the path</source>
+        <translation>PartDesign: añade un tubo a lo largo de una curva guía desde una cara plana o un croquis cerrado hasta otro o hasta un extremo libre. Un croquis abierto o una curva de la selección se convierte en la trayectoria</translation>
     </message>
 </context>
 <context>

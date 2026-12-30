@@ -1651,6 +1651,21 @@
         <translation>Rail Pipe: отсутствует начальная грань</translation>
     </message>
     <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path must be one open curve</source>
+        <translation>Rail Pipe: траектория должна быть одной незамкнутой кривой</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path has a sharp corner; round it first</source>
+        <translation>Rail Pipe: на траектории есть острый угол; сначала скруглите его</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path bends too tightly for this profile</source>
+        <translation>Rail Pipe: траектория изгибается слишком круто для этого профиля</translation>
+    </message>
+    <message>
         <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: у эскиза нет замкнутого профиля</translation>
@@ -2292,8 +2307,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
-        <translation>PartDesign: добавить трубу вдоль направляющей кривой от плоской грани или замкнутого эскиза до второй или до свободного конца. Редактируйте GuidePoints, Tension и EndScale в окне свойств</translation>
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. An open sketch or curve in the selection becomes the path</source>
+        <translation>PartDesign: добавляет трубу вдоль направляющей кривой от плоской грани или замкнутого эскиза ко второму или к свободному концу. Незамкнутый эскиз или кривая в выделении становится траекторией</translation>
     </message>
 </context>
 <context>

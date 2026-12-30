@@ -1651,6 +1651,21 @@
         <translation>Raylı boru: başlangıç yüzü bulunamadı</translation>
     </message>
     <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path must be one open curve</source>
+        <translation>Rail Pipe: yol tek ve açık bir eğri olmalı</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path has a sharp corner; round it first</source>
+        <translation>Rail Pipe: yolda keskin bir köşe var; önce yuvarlatın</translation>
+    </message>
+    <message>
+        <location filename="../../railpipe.py" line="1"/>
+        <source>Rail Pipe: the path bends too tightly for this profile</source>
+        <translation>Rail Pipe: yol bu profil için fazla dar kıvrılıyor</translation>
+    </message>
+    <message>
         <location line="-638"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Raylı boru: sketch&apos;te kapalı profil yok</translation>
@@ -2292,8 +2307,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. Edit GuidePoints, Tension and EndScale in the property view</source>
-        <translation>PartDesign: düz bir yüzden ya da kapalı sketch&apos;ten ikincisine ya da serbest uca, kılavuz eğri boyunca boru ekler. GuidePoints, Tension ve EndScale özellik panelinden düzenlenir</translation>
+        <source>PartDesign: add a pipe along a guide curve from a flat face or closed sketch to a second one or a free end. An open sketch or curve in the selection becomes the path</source>
+        <translation>PartDesign: düz bir yüzden ya da kapalı sketch&apos;ten ikinci birine ya da serbest bir uca, kılavuz eğri boyunca boru ekler. Seçimdeki açık sketch ya da eğri yol olur</translation>
     </message>
 </context>
 <context>

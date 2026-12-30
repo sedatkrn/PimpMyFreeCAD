@@ -11,6 +11,8 @@
 # (FeatureSubtractivePython; egri yuzden iceri girer). GUI gerektirmez: belge freecadcmd ile de yeniden hesaplanir.
 import math
 
+import numpy as np
+
 import FreeCAD as App
 import Part
 
@@ -19,6 +21,7 @@ from . import ICONPATH
 
 V = App.Vector
 PROPS = "GuidePoints"     # Rail Pipe / Groove ozelligi (komutlar; "Relink objects" adaylari)
+PATH_TOL = 0.01           # yol boyunca supurmenin sapmasi (mm)
 PREVIEW = False           # ekranda surukleme sirasinda True: yavas (kaliteli) supurme yontemi atlanir
 LAST_MODE = None          # son supurmenin yontemi (tani)
 # C2 kilavuzda Tension 0 iken ek kirisa cekim (guide_smooth tension); Scale=False ile gerekmedi (0.3 en dar yaricapi azaltiyordu)
@@ -734,6 +737,13 @@ def preview_rings(obj, prof, K=48, M=24):
     """Duzenleme onizlemesi icin hafif boru: kilavuz boyunca K + 1 halka, her biri M nokta (nesnenin koordinatinda,
     liste listesi). OCCT supurmesi / boolean yok, birkac milisaniye: sinirlari gormek icin. Halkalar burulmasiz
     cerceveyle tasinir, sekil A'dan B'ye (serbest uc: EndScale'e) gecer. Olmazsa None."""
+    if path_items(obj):
+        try:
+            sk = path_skin(obj)
+            return None if isinstance(sk, str) else \
+                [[V(*p) for p in r] for r in sk.base(np.arange(M) / float(M), np.linspace(0, 1, K + 1)).transpose(1, 0, 2)]
+        except Exception:
+            return None
     res = guide_nodes(obj, prof)
     if isinstance(res, str):
         return None
@@ -765,6 +775,121 @@ def preview_rings(obj, prof, K=48, M=24):
     return rings
 
 
+def path_items(obj):
+    """Secilen yol: (nesne, [kenarlar]) ya da None (kilavuz noktalari kullanilir)."""
+    link = getattr(obj, "Path", None)
+    return (link[0], [s for s in link[1] if s]) if link and link[0] is not None else None
+
+
+def read_path(o, subs, glob):
+    """Yol teli: tek ve acik bir zincir (keskin koseler olabilir, bkz. pathsweep); ya da hata metni."""
+    try:
+        sh = _shape(o, None, glob)
+        edges = [sh.getElement(s) for s in subs] if subs else sh.Edges
+        chains = Part.sortEdges(edges)
+        w = Part.Wire(chains[0]) if len(chains) == 1 else None
+    except Exception:
+        w = None
+    if w is None or w.isClosed():
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the path must be one open curve")
+    return w
+
+
+def path_points(w):
+    """Yolun cizimi icin noktalar, kenar kenar (koseler tam yerinde)."""
+    from . import pathsweep
+    return [[V(*p) for p in P[::max(1, len(P) // 200)]] + [V(*P[-1])] for P, _s, _c, _t in pathsweep._pieces(w)[0]]
+
+
+def _path_param(P, c, n, size):
+    """Yolun (P: esit aralikli noktalar) kesit duzlemini gectigi yer, 0..1; kesite en yakin gecis. Gecmiyorsa en yakin nokta."""
+    d = (P - c).dot(n)
+    r = np.linalg.norm(P - c, axis=1)
+    k = [(r[i], i + (d[i] / (d[i] - d[i + 1]))) for i in np.nonzero(d[:-1] * d[1:] < 0)[0]]
+    k += [(r[i], float(i)) for i in np.nonzero(np.abs(d) < 1e-6 * size)[0]]
+    i = int(np.argmin(r))
+    best = min(k) if k else (r[i], float(i))
+    if best[0] > 2 * r[i] + size:                          # o duzlemi uzakta bir kez daha geciyor
+        best = (r[i], float(i))
+    return best[1] / (len(P) - 1)
+
+
+def path_skin(obj):
+    """Yol boyunca kesitlerin yuzeyi (magicloft.Skin) ya da hata metni. Kesit yola gore durdugu yeri korur (merkezi, kosesi ya da
+    yanindan gecen yol) ve yolla birlikte, burulmadan doner; iki kesitte A'dan B'ye gecer, tek kesitte EndScale'e gider."""
+    from . import magicloft as ml, pathsweep
+    g = is_part(obj)
+    profs = []
+    for link in (obj.StartFace, obj.EndFace):
+        p = profile(link, g)
+        if isinstance(p, str):
+            return p
+        profs.append(p)
+    pa, pb = profs
+    if pa is None:
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the start face is missing")
+    w = read_path(*path_items(obj), g)
+    if isinstance(w, str):
+        return w
+    P = np.array([tuple(p) for p in w.discretize(Number=4001)], float)
+    at = lambda p: _path_param(P, np.array(tuple(p[1])), np.array(tuple(p[2])), max(p[0].BoundBox.DiagonalLength, 1e-6))
+    sa = at(pa)
+    sb = at(pb) if pb is not None else (1.0 if sa <= 0.5 else 0.0)
+    if abs(sb - sa) < 1e-4:
+        return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Magic Loft: the profiles are on top of each other")
+    try:
+        bend = pathsweep.Route(w, sa, sb)
+    except ValueError as e:
+        return str(e)
+    sec = lambda x: ml.Section((x, None, None, False))
+    ha = profile_holes(obj.StartFace, g)
+    if pb is None:                                         # serbest uc: kesit sona tasinir ve olceklenir
+        k = max(float(obj.EndScale), 0.01)
+        bend.orient([sec(pa[0])])
+        bend.oriented = False
+        C, H = bend.frames([0.0, 1.0])
+        R = H[1].dot(H[0].T)
+        M = App.Matrix(*[float(x) for i in range(3) for x in (R[i, 0], R[i, 1], R[i, 2], C[1][i])], 0, 0, 0, 1)
+
+        def end(x):
+            x = x.copy()
+            x.translate(V(*-C[0]))
+            if abs(k - 1.0) > 1e-9:
+                x.scale(k)
+            x.transformShape(M, True)
+            return x
+        wb, hb = end(pa[0]), [end(x) for x in ha]
+    else:
+        k, wb, hb = 1.0, pb[0], profile_holes(obj.EndFace, g)
+        if len(ha) != len(hb):
+            return "Rail Pipe: the start and end profiles must have the same number of holes"
+        for x, c in ((ha, pa[1]), (hb, pb[1])):
+            x.sort(key=lambda q: (-round(Part.Face(q).Area, 6), (Part.Face(q).CenterOfMass - c).Length))
+    inner = list(zip(ha, hb))
+    wall = float(getattr(obj, "WallThickness", 0.0)) if getattr(obj, "Shell", False) else 0.0
+    if wall > 0 and obj.TypeId != "PartDesign::FeatureSubtractivePython":
+        try:
+            inner.append((_inset(pa[0], wall), _inset(wb, wall * k)))
+        except Exception:
+            return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Rail Pipe: the wall is too thick for the profile")
+    try:
+        sk = pathsweep.skin([sec(pa[0]), sec(wb)], PATH_TOL, bend)
+        sk.holes = [pathsweep.skin([sec(a), sec(b)], PATH_TOL, bend) for a, b in inner]
+    except ValueError as e:
+        return str(e)
+    return sk
+
+
+def _path_tool(obj):
+    sk = path_skin(obj)
+    if isinstance(sk, str):
+        return sk
+    try:
+        return sk.solid()
+    except Exception as e:
+        return translate("PimpMyFreeCAD", "Rail Pipe: the sweep failed (%s)") % e
+
+
 def build_tool(obj):
     """Supurulen ilk uygun kati (Body koordinatinda) ya da hata metni."""
     for t in build_tools(obj):
@@ -774,6 +899,9 @@ def build_tool(obj):
 
 def build_tools(obj):
     """Supurulen katilar, denenecek sirayla (bkz. asagidaki yontem sirasi); hicbiri olmazsa tek bir hata metni."""
+    if path_items(obj):
+        yield _path_tool(obj)
+        return
     g = is_part(obj)
     pa = profile(obj.StartFace, g)
     if pa is None:
@@ -1206,6 +1334,10 @@ def _guide_props(obj):
                         "BSpline (control points: the curve stays inside the polygon and does not pass through them)")
         obj.GuideType = ["Hermite", "Smooth", "BSpline"]
         obj.GuideType = "Smooth" if getattr(obj, "SmoothGuide", False) else "Hermite"
+    if "Path" not in obj.PropertiesList:
+        obj.addProperty("App::PropertyLinkSubGlobal" if is_part(obj) else "App::PropertyLinkSub", "Path", "Rail",
+                        "Open sketch or edges the profiles follow instead of the guide points; each profile keeps its place "
+                        "relative to the path")
     if "EndPitch" not in obj.PropertiesList:
         obj.addProperty("App::PropertyFloat", "EndPitch", "Rail",
                         "Free end: tilts the end direction out of the plane the guide bends in by this angle in degrees")
@@ -1247,7 +1379,8 @@ class RailPipe:
             if isinstance(tool, str):
                 raise RuntimeError(translate("PimpMyFreeCAD", tool))
             # kivrimda ic duvar govdeye teget gibi degince toleranssiz boolean kararsiz (olculdu): 0.01 ile kurtarilabiliyor
-            for fuzzy in (0.0, 0.01):
+            # (yol boyunca supurme govdenin yuzunden baslar, icinden degil: once toleransli)
+            for fuzzy in (1e-3, 0.01, 0.0) if path_items(obj) else (0.0, 0.01):
                 try:
                     res = _combine(base, tool, sub, getattr(obj, "Refine", False), fuzzy)
                 except Exception:                          # or. removeSplitter: 'FuseEdges : Curve must be closed'
@@ -1263,7 +1396,7 @@ class RailPipe:
             if done:
                 break
         if first is None:
-            tight = _tight_bend()
+            tight = None if path_items(obj) else _tight_bend()
             if tight:
                 raise RuntimeError(translate("PimpMyFreeCAD", "Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile "
                                      "(%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend")
@@ -1299,7 +1432,7 @@ class ViewProviderRailPipe:
         if obj is None:
             return []
         links = []
-        for name in ("StartFace", "EndFace"):
+        for name in ("StartFace", "EndFace", "Path"):
             link = getattr(obj, name, None)
             links.append(link[0] if link else None)
         return claim_inputs(obj, links)
@@ -1360,7 +1493,12 @@ def initial_points(pa, pb, subtractive, k=3):
     return pts
 
 
-def make(body, start, end=None, subtractive=False, shape_from=None):
+def set_path(obj, path):
+    """path: (nesne, [kenarlar]) ya da None."""
+    obj.Path = (path[0], list(path[1] or [])) if path else None
+
+
+def make(body, start, end=None, subtractive=False, shape_from=None, path=None):
     """Body'de yeni Rail Pipe / Rail Groove: start / end (nesne, "FaceN" ya da kapali kenar listesi), sketch icin (sketch, None); end None:
     serbest uc. shape_from: ilk kilavuz egrisi icin (pa, pb); Binder'lar katinin disa bakan yonunu tasimaz. Nesneyi
     dondurur; profil kullanilamiyorsa hata metni (nesne olusturulmaz)."""
@@ -1379,6 +1517,7 @@ def make(body, start, end=None, subtractive=False, shape_from=None):
     if end is not None:
         obj.EndFace = link(end)
     obj.GuidePoints = initial_points(*(shape_from or (pa, pb)), subtractive)
+    set_path(obj, path)
     if App.GuiUp:
         ViewProviderRailPipe(obj.ViewObject, None)
         _fine_display(obj)
@@ -1392,7 +1531,7 @@ def _fine_display(obj):
     obj.ViewObject.AngularDeflection = 5.0
 
 
-def make_part(doc, start, end=None):
+def make_part(doc, start, end=None, path=None):
     """Part workbench: Body disinda, kendi basina Rail Pipe katisi (boolean yok; govdeye Part Fuse / Cut ile
     eklenir). start / end: (nesne, "FaceN" / kenar listesi) ya da sketch icin (nesne, None); profiller herhangi bir nesnenin (baska
     Body'lerin de) yuzleri olabilir, dunya koordinatinda okunur. Nesne ya da hata metni."""
@@ -1408,13 +1547,14 @@ def make_part(doc, start, end=None):
     if end is not None:
         obj.EndFace = link(end)
     obj.GuidePoints = initial_points(pa, pb, False)
+    set_path(obj, path)
     if App.GuiUp:
         ViewProviderRailPipe(obj.ViewObject, None)
         _fine_display(obj)
     return obj
 
 
-def make_own_body(doc, start, end=None):
+def make_own_body(doc, start, end=None, path=None):
     """PartDesign, kendi Body'sinde: yeni bir Body acilir, profiller ona SubShapeBinder olarak baglanir ve boru
     o Body'nin ilk katisi olur. Ayni Body'de birikmis borularin her degisiklikte yeniden hesaplanmasi ve boolean'i
     olmaz. Nesne ya da hata metni (o zaman hicbir sey olusturulmaz)."""
@@ -1426,7 +1566,7 @@ def make_own_body(doc, start, end=None):
         orig.append(pr)
     body = doc.addObject("PartDesign::Body", "RailPipeBody")
     profs = []
-    for p in (start, end):
+    for p in (start, end, path):
         if p is None:
             profs.append(None)
             continue
@@ -1436,7 +1576,7 @@ def make_own_body(doc, start, end=None):
         if App.GuiUp:
             b.ViewObject.Visibility = False
         profs.append((b, None))
-    obj = make(body, profs[0], profs[1], shape_from=orig)
+    obj = make(body, profs[0], profs[1], shape_from=orig, path=profs[2])
     if isinstance(obj, str):
         for o in list(body.Group):
             doc.removeObject(o.Name)
