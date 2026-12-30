@@ -7,6 +7,10 @@
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and
   3D paths, paths with corners, twist, World Z and offset, usually in under a second. New module `bodysweep_ball.py`.
 
+- **Fix (Magic Loft): a loft that turns back on itself (U, ring, coil) folded over in the middle.** Where the guides turn by more than
+  100 degrees between two profiles, the profile now turns with them and keeps its thickness. Three or more profiles are sorted
+  along the guide. Other lofts keep their shape.
+
 ## 0.7.1 (2026-12-25)
 
 - **New tool: Curve on Surface.** Lays the lines and curves of a sketch onto a solid, as a curve that follows both. *Wrap* bends

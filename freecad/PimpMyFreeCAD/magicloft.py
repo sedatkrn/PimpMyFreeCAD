@@ -26,6 +26,7 @@ M = 720                     # kesit basina ornek sayisi
 ENDS = ["Free", "Normal", "Tangent"]
 TOUCH_TOL = 0.05            # secilen rehber kesite en fazla bu kadar uzak olabilir (mm)
 CORNER_DEG = 15.0           # kenar birlesiminde bu acinin ustu kosedir
+BEND_DEG = 100.0            # rehber iki kesit arasinda bundan cok donuyorsa kesit de rehberle doner (Bend)
 SPREAD = 2.0                # yeni nesnede rehber etkisi
 
 
@@ -199,6 +200,135 @@ class Section(object):
         return (self.s[i] + (self.s[i + 1] - self.s[i]) * t[i] - self.shift) % 1.0, float(r[i])
 
 
+class Bend(object):
+    """Rehber geri donen loft (U, halka): kesit rehberle birlikte doner. Kesitler noktadan noktaya dogrudan karistirilinca
+    180 derece donen kesit ortada sifir kalinliga iniyor, yuzey kendi ustune biniyordu. Cerceve: rehberlerin ortalamasi
+    boyunca burulmayan cerceve (cift yansima), kesit normallerine uyacak kadar dondurulmus."""
+    N = 201
+
+    @staticmethod
+    def of(secs, rails):
+        """Rehberler BEND_DEG'den cok donuyorsa Bend, yoksa None (eski loftlarin sekli degismez)."""
+        if not rails:
+            return None
+        A = np.zeros((len(secs), len(rails)))
+        hit = [[None] * len(rails) for _ in secs]
+        for j, r in enumerate(rails):
+            for i, sec in enumerate(secs):
+                d, pts, _ = r.wire.distToShape(sec.wire)
+                if d > TOUCH_TOL:
+                    return None                            # hatayi set_rails bildirir
+                hit[i][j] = _np(pts[0][1])
+                A[i, j] = r.frac[int(np.argmin(np.linalg.norm(r.P - _np(pts[0][0]), axis=1)))]
+        L = np.concatenate([[0.0], np.cumsum([np.linalg.norm(b.c - a.c) for a, b in zip(secs, secs[1:])])])
+        if L[-1] < 1e-9:
+            return None
+        s = np.diff(A, axis=0)
+        if not ((s > 1e-6).all(axis=0) | (s < -1e-6).all(axis=0)).all():
+            return None                                    # kesitler rehber uzerinde sirayla degil
+        b = Bend(L / L[-1], rails, A)
+        b.hit = hit
+        worst = 1.0
+        for v0, v1 in zip(b.vn, b.vn[1:]):
+            k = (b.v >= v0 - 1e-9) & (b.v <= v1 + 1e-9)
+            worst = min(worst, (b.T[k].dot(b.at(v0)[1])).min())
+        return b if worst < math.cos(math.radians(BEND_DEG)) else None
+
+    def __init__(self, vn, rails, A):
+        self.vn, self.v = vn, np.linspace(0, 1, self.N)
+        W = spline_weights(vn, self.v, False, False)[:, :len(vn)]
+        C = np.zeros((self.N, 3))
+        f = np.linspace(0, 1, 4001)
+        for j, r in enumerate(rails):
+            P = np.array([tuple(p) for p in r.wire.discretize(Number=4001)], float)
+            a = np.clip(W.dot(A[:, j]), 0.0, 1.0)
+            C += np.stack([np.interp(a, f, P[:, k]) for k in range(3)], axis=-1) / len(rails)
+        T = np.gradient(C, self.v, axis=0, edge_order=2)
+        T /= np.maximum(np.linalg.norm(T, axis=1), 1e-12)[:, None]
+        u = np.eye(3)[int(np.argmin(np.abs(T[0])))]
+        u = u - u.dot(T[0]) * T[0]
+        U = [u / np.linalg.norm(u)]
+        for i in range(self.N - 1):
+            x = C[i + 1] - C[i]
+            c = max(x.dot(x), 1e-24)
+            a, b = U[-1] - 2 / c * x.dot(U[-1]) * x, T[i] - 2 / c * x.dot(T[i]) * x
+            y = T[i + 1] - b
+            c = y.dot(y)
+            u = a - 2 / c * y.dot(a) * y if c > 1e-24 else a
+            u = u - u.dot(T[i + 1]) * T[i + 1]
+            U.append(u / np.linalg.norm(u))
+        self.C, self.T, self.U = C, T, np.array(U)
+        self.Y = np.hstack([C, T, self.U])                 # kubik spline: ikinci turevler bir kez cozulur (onizleme hizi)
+        n, h = self.N, self.v[1]
+        A = (4 * np.eye(n) + np.eye(n, k=1) + np.eye(n, k=-1))
+        A[0], A[-1] = np.eye(n)[0], np.eye(n)[-1]
+        d = np.zeros_like(self.Y)
+        d[1:-1] = 6 * (self.Y[2:] - 2 * self.Y[1:-1] + self.Y[:-2]) / h ** 2
+        self.Y2 = np.linalg.solve(A, d)
+        self.w = np.zeros((len(vn), 3))
+
+    def at(self, v):
+        """Tek v'de (merkez, rehber yonu)."""
+        return [np.array([np.interp(v, self.v, q[:, k]) for k in range(3)]) for q in (self.C, self.T)]
+
+    def orient(self, secs):
+        """Kesitler rehber yonunde doner; cerceve kesitlerde tam kesit normaline bakar."""
+        for i, s in enumerate(secs):
+            if s.n.dot(self.at(self.vn[i])[1]) < 0:
+                s.flip()
+        self.w[:] = 0
+        H = self.frames(self.vn)[1]
+        for i, s in enumerate(secs):
+            m = H[i].T.dot(s.n)
+            ax = np.cross([1.0, 0, 0], m)
+            q = np.linalg.norm(ax)
+            self.w[i] = ax / q * math.atan2(q, m[0]) if q > 1e-9 else 0.0
+
+    def frames(self, v):
+        """Merkezler (n, 3) ve cerceveler (n, 3, 3); sutunlar: ileri, yan, yan."""
+        v = np.clip(np.asarray(v, float), 0.0, 1.0)
+        h = self.v[1]
+        i = np.minimum((v / h).astype(int), self.N - 2)
+        b = (v / h - i)[:, None]
+        a = 1 - b
+        q = a * self.Y[i] + b * self.Y[i + 1] + ((a ** 3 - a) * self.Y2[i] + (b ** 3 - b) * self.Y2[i + 1]) * h * h / 6
+        C, T, U = q[:, :3], q[:, 3:6], q[:, 6:]
+        T /= np.linalg.norm(T, axis=1)[:, None]
+        U -= (U * T).sum(axis=1)[:, None] * T
+        U /= np.linalg.norm(U, axis=1)[:, None]
+        F = np.stack([T, U, np.cross(T, U)], axis=-1)
+        w = spline_weights(self.vn, v, False, False)[:, :len(self.vn)].dot(self.w)
+        a = np.linalg.norm(w, axis=1)
+        k = w / np.maximum(a, 1e-12)[:, None]
+        K = np.zeros((len(v), 3, 3))
+        K[:, 0, 1], K[:, 0, 2], K[:, 1, 2] = -k[:, 2], k[:, 1], -k[:, 0]
+        K -= K.transpose(0, 2, 1)
+        R = np.eye(3) + np.sin(a)[:, None, None] * K + (1 - np.cos(a))[:, None, None] * np.matmul(K, K)
+        return C, np.matmul(F, R)
+
+
+def _align_bend(secs, bend, rails):
+    """Dikisler rehberle donen cercevede hizalanir; rehberlerin degdigi yerler de birbirine denk gelmeli."""
+    if rails:
+        bend.orient(secs)                                  # delik loftunda dis kesitlerin cercevesi kullanilir
+    else:
+        for i, s in enumerate(secs):
+            if s.n.dot(bend.at(bend.vn[i])[1]) < 0:
+                s.flip()
+    C, H = bend.frames(bend.vn)
+    u = np.arange(90) / 90.0
+    ts = np.arange(720) / 720.0
+    for i, (a, b) in enumerate(zip(secs, secs[1:])):
+        pa, pb = (a.at(u) - C[i]).dot(H[i]), (b.at(ts) - C[i + 1]).dot(H[i + 1])
+        pa, pb = (p / max(np.sqrt((p * p).sum(axis=1).mean()), 1e-9) for p in (pa, pb))
+        idx = (u[None, :] * 720 + ts[:, None] * 720).round().astype(int) % 720
+        cost = ((pb[idx] - pa[None, :, :]) ** 2).sum(axis=(1, 2))
+        for j in range(len(rails or [])):
+            x = b.nearest(bend.hit[i + 1][j])[0] - ts - a.nearest(bend.hit[i][j])[0]
+            cost = cost + 900.0 * (x - np.round(x)) ** 2
+        b.shift = float(ts[int(np.argmin(cost))])
+
+
 def _align(secs):
     """Kesitler ayni yonde doner ve dikisler hizalanir (obur kesitin cercevesine tasinip en kucuk kareler)."""
     axis = secs[1].c - secs[0].c
@@ -340,10 +470,14 @@ def read_rails(items, glob):
 class Skin(object):
     """Kesitler + rehberler -> nokta izgarasi, B-spline yuzeyler, kati. Profiller bir kez okunur; sonrasi yalniz numpy."""
 
-    def __init__(self, secs, t0=None, t1=None, tails=(0.0, 0.0), tol=0.02):
+    def __init__(self, secs, t0=None, t1=None, tails=(0.0, 0.0), tol=0.02, bend=None, rails=None):
         self.secs = secs
         self.tol = tol
-        _align(secs)
+        self.bend = bend
+        if bend is None:
+            _align(secs)
+        else:
+            _align_bend(secs, bend, rails)
         c = [s.c for s in secs]
         L = np.concatenate([[0.0], np.cumsum([np.linalg.norm(c[i + 1] - c[i]) for i in range(len(c) - 1)])])
         if L[-1] < 1e-9:
@@ -503,6 +637,8 @@ class Skin(object):
         """Yalniz kesitlerden: (len(u), len(v), 3)."""
         u = np.asarray(u, float)
         v = np.asarray(v, float)
+        if self.bend is not None:
+            return self._base_bend(u, v)
         vn, idx = self._nodes()
         W = spline_weights(vn, v, self.t0 is not None, self.t1 is not None)
         rows = {}
@@ -523,6 +659,29 @@ class Skin(object):
             G += np.asarray(self._end(self.t1, len(self.secs) - 1, u), float).reshape(-1, 1, 3) * \
                 W[:, len(vn) + 1][None, :, None] * self.L
         return G
+
+    def _base_bend(self, u, v):
+        """base, rehberle donen cercevede: kesitler cercevenin kendi koordinatinda karistirilir, sonra yerine konur."""
+        B, n = self.bend, len(self.secs)
+        to = lambda x: np.interp(x, self.vn, B.vn)         # delik loftunun v'si dis loftunkinden biraz farkli olabilir
+        Cn, Hn = B.frames(B.vn)
+        rows = [(self.secs[i].at(self._warp(i, u)) - Cn[i]).dot(Hn[i]) for i in range(n)]
+        W = spline_weights(self.vn, v, self.t0 is not None, self.t1 is not None)
+        Q = sum(rows[i][:, None, :] * W[:, i][None, :, None] for i in range(n))
+        e = 1e-4
+        for t, i, k in ((self.t0, 0, n), (self.t1, n - 1, n + 1)):
+            if t is None:
+                continue
+            x = np.array([0.0, e, 2 * e]) if i == 0 else np.array([1.0, 1.0 - e, 1.0 - 2 * e])
+            C, H = B.frames(to(x))
+            s = 1.0 if i == 0 else -1.0
+            dC, dH = (s * (4 * q[1] - 3 * q[0] - q[2]) / (2 * e) for q in (C, H))
+            sw = dC + rows[i].dot(dH.T)                    # donen cercevenin tasidigi hiz: dis kenar daha hizli
+            D = np.asarray(self._end(t, i, u), float).reshape(-1, 3) * np.linalg.norm(sw, axis=1)[:, None]
+            q1 = (D - sw).dot(H[0])
+            Q = Q + q1.reshape(-1, 1, 3) * W[:, k][None, :, None]
+        C, H = B.frames(to(v))
+        return C[None] + np.einsum("jab,ijb->ija", H, Q)
 
     def correction(self, j, v):
         """Rehber j'nin S1'den farki D_j(v): (len(v), 3). Uzantilarda kesitteki deger."""
@@ -869,6 +1028,12 @@ def prepare(obj):
     for a, b in zip(secs, secs[1:]):
         if np.linalg.norm(a.c - b.c) < 1e-6:
             return translate("PimpMyFreeCAD", "Magic Loft: two profiles are on top of each other")
+    rails = []
+    if not obj.AutoGuides:
+        rails = read_rails(get_items(obj, "Guides"), g)
+        if isinstance(rails, str):
+            return translate("PimpMyFreeCAD", rails) if "%" not in rails else rails
+    bend = Bend.of(secs, rails)
     # uclar: Dik ve Yuzeye teget; uzanti yalniz Body'ye eklenecek katinin yuzunde (bkz. docs/OCCT_NOTES.md)
     ends = []
     for k, (mode, sec, nxt, sign) in enumerate(((obj.StartConstraint, secs[0], secs[1], 1.0),
@@ -877,7 +1042,8 @@ def prepare(obj):
             ends.append(None)
             continue
         if mode == "Normal":
-            n = sec.n if sec.n.dot(nxt.c - sec.c) * sign > 0 else -sec.n
+            ahead = (nxt.c - sec.c) * sign if bend is None else bend.at(float(k))[1]
+            n = sec.n if sec.n.dot(ahead) > 0 else -sec.n
             ends.append(n * (obj.StartStrength if k == 0 else obj.EndStrength))   # v yonunde
             continue
         solid = None
@@ -890,7 +1056,7 @@ def prepare(obj):
         sec.tan = tb * (-1.0 if k else 1.0)                # tegetler v yonunde
         ends.append("tan")
     tails = [0.0, 0.0]
-    if base is not None:
+    if base is not None and bend is None:                  # donen loftta uzanti yok: rehber yonunden sapardi
         for k, (p, sec) in enumerate(((profs[0], secs[0]), (profs[-1], secs[-1]))):
             # Yuzeye teget ucta uzanti yok: kesit normali boyunca uzanti, tegeti komsu yuze degil uzantiya uyduruyordu
             # (konide 29 derece sapma); boolean toleransi uzantisiz da temiz sonuc veriyor
@@ -899,7 +1065,7 @@ def prepare(obj):
                 nxt = secs[1] if k == 0 else secs[-2]
                 if _tail_inside(p, nxt.c - sec.c, t, base):
                     tails[k] = t
-    sk = Skin(secs, ends[0], ends[1], tails, max(float(obj.FitTolerance), 1e-4))
+    sk = Skin(secs, ends[0], ends[1], tails, max(float(obj.FitTolerance), 1e-4), bend, rails)
     sk.strength = (obj.StartStrength, obj.EndStrength)
     sk.spread = float(getattr(obj, "GuideSpread", 1.0))
     sk.base_conn = [s.shift for s in secs]
@@ -910,9 +1076,9 @@ def prepare(obj):
         if c:
             sk.set_connector(i, c)
     # uzanti yonu ilk kesitte geriye: kesit normali v yonunde olmali
-    if secs[0].n.dot(secs[1].c - secs[0].c) < 0:
+    if bend is None and secs[0].n.dot(secs[1].c - secs[0].c) < 0:
         secs[0].n = -secs[0].n
-    if secs[-1].n.dot(secs[-1].c - secs[-2].c) < 0:
+    if bend is None and secs[-1].n.dot(secs[-1].c - secs[-2].c) < 0:
         secs[-1].n = -secs[-1].n
     err = _add_holes(obj, sk, items, secs, tails, g, base)
     if err:
@@ -924,9 +1090,6 @@ def prepare(obj):
             data = default_auto(sk.vn, n)
         sk.set_auto(n, data)
     else:
-        rails = read_rails(get_items(obj, "Guides"), g)
-        if isinstance(rails, str):
-            return translate("PimpMyFreeCAD", rails) if "%" not in rails else rails
         err = sk.set_rails(rails)
         if err:
             return err
@@ -977,7 +1140,7 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
             t = sk.t0 if e == 0 else sk.t1
             ends.append("tan" if isinstance(t, str) else t)  # Dik: dis kesitle ayni yon (ayni duzlem)
         try:
-            hk = Skin(hsecs, ends[0], ends[1], tails, sk.tol)
+            hk = Skin(hsecs, ends[0], ends[1], tails, sk.tol, sk.bend)
         except Exception as ex:
             return translate("PimpMyFreeCAD", "Magic Loft: the hole profile could not be read") + " (%s)" % ex
         hk.strength = sk.strength if hasattr(sk, "strength") else (obj.StartStrength, obj.EndStrength)
@@ -992,7 +1155,7 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
             tb = _tangent_table(h, solid) if solid is not None else None
             if tb is None:                                 # deligin yaninda yuz yok: dik
                 sign = 1.0 if e == 0 else -1.0
-                n = o_sec.n if o_sec.n.dot(nxt.c - h.c) * sign > 0 else -o_sec.n
+                n = o_sec.n if sk.bend is not None or o_sec.n.dot(nxt.c - h.c) * sign > 0 else -o_sec.n
                 n = n * (obj.StartStrength if e == 0 else obj.EndStrength)
                 if e == 0:
                     hk.t0 = n
@@ -1000,9 +1163,9 @@ def _add_holes(obj, sk, items, secs, tails, g, base):
                     hk.t1 = n
                 continue
             h.tan = tb * (-1.0 if e else 1.0)
-        if hsecs[0].n.dot(hsecs[1].c - hsecs[0].c) < 0:
+        if sk.bend is None and hsecs[0].n.dot(hsecs[1].c - hsecs[0].c) < 0:
             hsecs[0].n = -hsecs[0].n
-        if hsecs[-1].n.dot(hsecs[-1].c - hsecs[-2].c) < 0:
+        if sk.bend is None and hsecs[-1].n.dot(hsecs[-1].c - hsecs[-2].c) < 0:
             hsecs[-1].n = -hsecs[-1].n
         sk.holes.append(hk)
     return None
@@ -1064,10 +1227,34 @@ def classify(selection):
     return prof, guides
 
 
-def sort_chain(items, glob=False):
-    """Profilleri uzayda zincir gibi sirala: birbirine en uzak ikilinin birinden baslayip hep en yakin."""
+def _sort_on_guide(items, guides, glob):
+    """Profiller, hepsine degen bir rehberin uzerindeki siraya gore; boyle rehber yoksa None. Geri donen loftta en yakin
+    profil sirada sonraki olmayabilir."""
+    try:
+        rails = read_rails(guides, glob)
+        wires = [read_profile(o, subs, glob)[0] for o, subs in items]
+        for r in [] if isinstance(rails, str) else rails:
+            at = []
+            for w in wires:
+                d, pts, _ = r.wire.distToShape(w)
+                if d > TOUCH_TOL:
+                    break
+                at.append(int(np.argmin(np.linalg.norm(r.P - _np(pts[0][0]), axis=1))))
+            if len(set(at)) == len(items):
+                return [items[k] for k in np.argsort(at)]
+    except Exception:
+        pass
+    return None
+
+
+def sort_chain(items, glob=False, guides=None):
+    """Profilleri sirala: rehber varsa onun uzerinde, yoksa uzayda zincir gibi (birbirine en uzak ikilinin birinden
+    baslayip hep en yakin)."""
     if len(items) < 3:
         return list(items)
+    order = _sort_on_guide(items, guides, glob) if guides else None
+    if order is not None:
+        return order
     cs = []
     for o, subs in items:
         p = read_profile(o, subs, glob)
@@ -1280,7 +1467,7 @@ def make(body, profiles, guides=None, subtractive=False):
     base = body.Tip.Shape if getattr(body, "Tip", None) is not None else None
     obj = body.newObject("PartDesign::FeatureSubtractivePython" if subtractive else "PartDesign::FeatureAdditivePython",
                          "MagicLoftCut" if subtractive else "MagicLoft")
-    _setup(obj, sort_chain(profiles), guides)
+    _setup(obj, sort_chain(profiles, False, guides), guides)
     _default_ends(obj, get_items(obj, "Profiles"), False, base)
     return obj
 
@@ -1291,7 +1478,7 @@ def make_part(doc, profiles, guides=None):
     if err:
         return err
     obj = doc.addObject("Part::FeaturePython", "MagicLoft")
-    _setup(obj, sort_chain(profiles, True), guides)
+    _setup(obj, sort_chain(profiles, True, guides), guides)
     return obj
 
 
@@ -1312,7 +1499,7 @@ def make_own_body(doc, profiles, guides=None):
                 b.ViewObject.Visibility = False
             out.append((b, []))
         return out
-    obj = make(body, bind(sort_chain(profiles, True), "LoftProfile"), bind(guides or [], "LoftGuide"))
+    obj = make(body, bind(sort_chain(profiles, True, guides), "LoftProfile"), bind(guides or [], "LoftGuide"))
     if isinstance(obj, str):
         for o in list(body.Group):
             doc.removeObject(o.Name)
