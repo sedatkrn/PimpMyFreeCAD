@@ -244,6 +244,8 @@ def _geo_key(sh):
     out = [sh.ShapeType, r(sh.Volume if sh.Solids else 0.0), r(sh.Area if sh.Faces else 0.0), r(sh.Length)]
     out += sorted(",".join(r(c) for c in v.Point) for v in sh.Vertexes)
     for e in sh.Edges:
+        if e.Degenerated:                                  # the pole of a ball, the tip of a cone: a point, no curve to sample
+            continue
         out.append(";".join(",".join(r(c) for c in q) for q in e.discretize(Number=17)))
     return "|".join(out)
 
@@ -336,7 +338,8 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
     r = None
     if q.get("orient") != "path" and abs(q.get("twist_deg", 0.0)) < 1e-9 and np.ptp(pts[:, 2]) < 1e-6:
         q["orient"] = "path"                               # a level path: World Z and Follow path are the same motion
-    planar = not isinstance(arcs.path_frame(pts), str)
+    from .bodysweep_ball import radius
+    planar = radius(tool) is None and not isinstance(arcs.path_frame(pts), str)        # (a ball: bodysweep_ball)
     if planar and _slanted(tool, pts):
         # walls neither level nor upright would become a staircase of thin layers in the 2D method; the envelope from
         # formulas gives them as smooth surfaces, if the tool fits
@@ -365,7 +368,7 @@ def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):
                 if off > 1e-9:
                     LAST_NOTES.append("offset %.3f" % off)
                 return r3                                  # the offset is already in it
-            if r is None and _flat_path(pts) and r3 != "cancelled":        # it fitted, but no solid came of it: the 2D method
+            if r is None and radius(tool) is None and _flat_path(pts) and r3 != "cancelled":        # it fitted, but no solid came of it: the 2D method
                 r = arcs.sweep(tool, pts, q, cancel=cancel, progress=progress)
                 if isinstance(r, str) and r != "cancelled" and arcs.sweep.sliced:
                     r = r3
@@ -409,6 +412,9 @@ def _slanted(tool, pts):
 def _offset_sharp(tool, off, join):
     """The tool grown by off with sharp corners: a prism stays a prism and a turned solid a turned one, so the envelope
     formulas still apply (with round corners they would not). Solid or error text."""
+    from .bodysweep_ball import radius, grown
+    if radius(tool) is not None:
+        return grown(tool, off)                            # the same for both kinds of corners: a ball has none
     if join != "Sharp":
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only")
     try:

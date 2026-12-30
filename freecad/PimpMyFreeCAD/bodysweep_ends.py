@@ -569,12 +569,17 @@ def ball(poses, L, tool, edges=()):
         spine.append(Part.Wire(b.toShape()))
     side = None
     for w in spine:
-        q = w.makePipe(Part.Wire(Part.makeCircle(r, _v(C[0]), _v(t0))))
+        try:
+            q = w.makePipe(Part.Wire(Part.makeCircle(r, _v(C[0]), _v(t0))))
+        except Part.OCCError:
+            continue
         if side is None:
             side = q
         if all(f.Surface.TypeId != "Part::GeomBSplineSurface" or f.Surface.Continuity != "C0" for f in q.Faces):
             side = q
             break
+    if side is None:
+        raise EndError("no pipe along the way of the ball's centre")
     ends = []
     for x, d in ((C[0], -t0), (C[-1], t1)):
         # the half ball starts its seam where the side has it

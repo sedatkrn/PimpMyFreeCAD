@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fix (Body Sweep): "Discretization of edge failed"** with a ball, a cone tip or any turned tool that ends on its axis. All three
+  methods stopped before they started.
+- **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and
+  3D paths, paths with corners, twist, World Z and offset, usually in under a second. New module `bodysweep_ball.py`.
+
 ## 0.7.1 (2026-12-25)
 
 - **New tool: Curve on Surface.** Lays the lines and curves of a sketch onto a solid, as a curve that follows both. *Wrap* bends

@@ -741,6 +741,10 @@ def recognise(tool, edges, orient="path", twist_deg=0.0):
     """(path, Turned or [Prism]); raises Unsupported. With a twist or World Z the path may be a RolledPath."""
     c = tool.CenterOfMass
     from . import bodysweep_closed3d as c3
+    from .bodysweep_ball import BallSweep, radius
+    if radius(tool) is not None:
+        b = BallSweep(edges, tool, orient, twist_deg)
+        return b.path or b, b
     if c3.is_closed(edges):
         path = c3.ClosedPath(edges, np.array([c.x, c.y, c.z]), orient, twist_deg)
         t = turned_tool(tool, path)
@@ -853,7 +857,10 @@ def sweep(tool, edges, cancel=None, progress=None, orient="path", twist_deg=0.0)
         size = max(tool.BoundBox.DiagonalLength, 1e-3)
         step = max(size / 8.0, path.L / 300.0)
         vol = None
-        if isinstance(t, Turned):
+        if hasattr(t, "solid"):                            # a ball
+            s, vol = t.solid(tick)
+            grids = None
+        elif isinstance(t, Turned):
             if getattr(path, "closed", False):
                 from .bodysweep_closed3d import sweep_ring
                 s = sweep_ring(path, t, step, tick)
