@@ -1,3 +1,39 @@
+# Magic Fillet: status and next steps (31 Dec 2026, evening)
+
+`main` holds everything below. No release yet.
+
+## Rules in the code now
+
+| Rule | Where | What it does |
+|---|---|---|
+| Edge kept | `_held`, `_swallow` | the face ends at the same width along the edge: its far edge stays, the ball touches it |
+| Three edges | `_three`, `_ringed` | boss with a corner on the rim: a wall rises from the rim along the upright edges and trims the foot fillet |
+| Extended corner | `_wedge`, `_corner`, `_cornered` | outer edges: fillet on the extended corner, cut from the body; pockets inside do not matter while the ball still touches both faces |
+| Start and end planes | `_between` | floor, cap or round wall at the end of the edge ends the fillet; nothing behind it is touched |
+| Just under the limit | `_just_under` | radius exactly as wide as the face: 0.1 % smaller |
+
+The calculation runs in `magicfillet_worker.py`, a process of its own.
+
+## Next: cutting planes chosen by the user (author's idea)
+
+- The user picks two planes (flat face, datum plane or origin plane). The fillet is made only between them, outside them the sharp
+  edge goes on. One plane alone should work too.
+- Uses: splitting a long fillet, and keeping it away from a place that gives a wrong result.
+- Proposal, not decided: with one plane the side where the edge was clicked is filleted, an arrow flips it.
+- Proposal: calculate only the part of the body between the planes, so a bad end outside cannot break it. Moving a plane moves the fillet.
+
+## Still open
+
+- First preview: the strips at the ends do not follow the start and end planes, the real faces come some seconds later.
+- Disc: the rim alone, without the foot, gives no result on both sides.
+- Large bodies (757 faces): most of the time goes into the strict check, 3.7 mm took about 20 s on the test machine.
+- Extended corner on a chain of several edges needs one flat face with the others at right angles to it.
+- Idea: run several methods at the same time in separate processes.
+
+---
+
+The first notes of the day, most of them solved since:
+
 # Magic Fillet: open cases (31 Dec 2026)
 
 Found by hand testing on FreeCAD 26.3 with `main` at `3d10824`. No code has been changed yet.
