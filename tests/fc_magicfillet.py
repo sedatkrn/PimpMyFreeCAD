@@ -247,6 +247,26 @@ low_z = min(v.Z for e in o.Shape.Edges for v in e.Vertexes if 14.5 < v.X < 21 an
 check("rounded floor ends the fillet", good(o) and o.Shape.Volume < shelf.Volume and abs(low_z - 16) < 1e-3, "%.2f mm3, down to %.3f"
       % (o.Shape.Volume - shelf.Volume, low_z))
 
+# the upright edges of the same triangle: floor and top are the planes where the fillet starts and ends, at any angle
+stand = ["Edge%d" % i for i, e in enumerate(post.Edges, 1) if "Line" in e.Curve.TypeId and abs(e.Length - 50) < 1e-6
+         and abs(e.BoundBox.ZMin - 40) < 1e-6]
+doc, b, f = body(post)
+o = fillet(b, f, stand, 2.0)
+for r_ in (2.0, 6.0):
+    o.Radius = r_
+    doc.recompute()
+    want = 3 * r_ ** 2 * (math.sqrt(3) - math.pi / 3) * 50
+    check("upright edges of the triangle, %.0f mm" % r_, len(stand) == 3 and good(o) and near(post.Volume - o.Shape.Volume, want),
+          "%.2f / %.2f mm3" % (post.Volume - o.Shape.Volume, want))
+
+# the edge of a step ends at a plane with more of the body behind it: that part is not touched
+tower = Part.makeBox(30, 20, 10).fuse(Part.makeBox(10, 20, 30, V(20, 10, 0))).removeSplitter().Solids[0]
+front_ = edge(tower, (20, 10, 10), (20, 10, 30))
+doc, b, f = body(tower)
+o = fillet(b, f, [front_], 3.0)
+check("material behind the end stays", good(o) and near(tower.Volume - o.Shape.Volume, SQUARE * 9 * 20), "%.3f mm3"
+      % (tower.Volume - o.Shape.Volume))
+
 # the calculation runs in a process of its own: when that dies, FreeCAD stays and the job is done again
 from freecad.PimpMyFreeCAD.magicfillet_worker import client  # noqa: E402
 if client.off:

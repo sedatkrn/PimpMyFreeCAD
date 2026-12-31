@@ -14,7 +14,7 @@
   (a boss touching the rim of a disc) can be filleted on all its edges at once.
   A boss whose corners or tangent points lie on the rim of its face: the fillet is trimmed by a wall that rises from the rim along
   the upright edges of the boss, so the fillets meet on that edge. Straight, slanted and conical shapes work.
-  Outer edges: the fillet is made on the extended corner and cut from the body, so a pocket inside the corner or a rounded floor at the
+  Outer edges, at any angle: the fillet is made on the extended corner and cut from the body, so a pocket inside the corner or a rounded floor at the
   end of the edge no longer stops it.
   A radius that ends exactly where the face ends (0.6 mm on a 0.6 mm strip) works. Long chains on bodies with many faces no longer
   freeze the panel: a chain of 65 edges on a body with 757 faces took a minute per click.
