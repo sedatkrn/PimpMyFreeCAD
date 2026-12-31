@@ -1210,7 +1210,10 @@ class MagicPad:
         if isinstance(r, str):
             raise RuntimeError(r)
         if hasattr(obj, "AddSubShape"):
-            obj.AddSubShape = tool
+            # FreeCAD 1.0 / 1.1: Operation yok, tur hep "ekle". Oyulan parca verilirse desen sessizce yanlis sonuc verir;
+            # bos birakilinca desen "Shape of additive/subtractive feature is empty" diye hata verir
+            old = "Operation" not in obj.PropertiesList and op == "Subtraction"
+            obj.AddSubShape = Part.Shape() if old else tool
         obj.Shape = r
 
     def dumps(self):

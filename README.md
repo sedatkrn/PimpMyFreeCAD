@@ -2,10 +2,13 @@
 
 Extra modeling tools for FreeCAD's **PartDesign** and **Part** workbenches. In a Body they are real PartDesign steps (like
 Pad or Pocket): they recompute with the Body, later steps (fillets, pockets) build on them and the result exports to STEP.
-Magic Pad is Pad and Pocket in one tool with a draggable arrow, Magic Fillet rounds edges with one or a changing radius. Rail Pipe and Magic Loft also make standalone solids in the Part workbench. The tools show up in PartDesign's own
-*Part Design Modeling Features* toolbar (next to Additive / Subtractive Pipe) and in a small *Pimp My FreeCAD* workbench.
+Magic Pad is Pad and Pocket in one tool with a draggable arrow, Magic Fillet rounds edges with one or a changing radius. Rail Pipe and Magic Loft also make standalone solids in the Part workbench. The tools are in a small *Pimp My FreeCAD*
+workbench. They can also appear in PartDesign's and Part's own toolbars: this is off by default, and the workbench asks once,
+the first time you open it.
 
-Requires **FreeCAD 1.0 or newer** (developed on 26.3). No extra Python packages.
+Requires **FreeCAD 1.0 or newer** (developed on 26.3, tested on 1.0.0 and 1.1.3). It needs numpy, which FreeCAD normally
+includes. **Body Sweep** (experimental) also needs **scipy** and **shapely**, and Magic
+Pad's *Up to body* mode needs **shapely**. Everything else works without them.
 
 ## Rail Pipe / Rail Groove
 
@@ -258,6 +261,12 @@ Select one or more shapes and press *STEP check*. The window reports whether eac
 short edges, and what comes back after a test export: solids, faces, edges, volume and bounding box. The shapes do not change, and the
 temporary STEP file is deleted. A strict-check warning can appear on a sound solid that still exports correctly.
 
+## FreeCAD 1.0 and 1.1
+
+The tools work the same as on 26.3, with one exception: Linear and Polar Pattern cannot copy a **Magic Pad cut** or a
+**Magic Fillet on outer edges** by itself. The pattern then stops with *Shape of additive/subtractive feature is empty*. Pads and
+fillets on inner edges can be patterned.
+
 ## Installation
 
 **Addon Manager (custom repository)**
@@ -303,8 +312,9 @@ documentation are in English.
 ### Türkçe
 
 FreeCAD **PartDesign** ve **Part** için ek araçlar. Body içinde Pad / Pocket gibi gerçek bir adım olarak çalışırlar;
-araçlar PartDesign'ın *Part Design Modeling Features* araç çubuğunda ve küçük bir *Pimp My FreeCAD*
-workbench'inde görünür.
+araçlar küçük bir *Pimp My FreeCAD* workbench'indedir. İstenirse PartDesign ve Part araç çubuklarında da görünürler: bu
+varsayılan olarak kapalıdır, workbench ilk açıldığında bir kez sorulur. **Body Sweep** (deneysel) ek olarak scipy ve
+shapely, Magic Pad'in *Gövdeye kadar* modu shapely paketini ister.
 
 **Rail Pipe / Rail Groove:** bir ya da iki profil (Body'nin düz yüzü ya da kapalı sketch) seçip düğmeye basın.
 Profil, yüzlerden dik çıkan bir kılavuz eğri boyunca süpürülür ve Body'ye eklenir (Pipe) ya da oyulur (Groove).
@@ -369,7 +379,7 @@ kalan parçalar atılır ve panel bunu yazar. *Kesim izi:* sketch katıyı bıç
 dönen iz, sketch katı genişliğinde ya da daha genişse kapalı bir eğridir. *Katının öbür tarafı* eğriyi arkaya alır.
 
 **Matcap:** açılır düğmeden Part ve PartDesign şekilleri için Kil, Plastik, Siyah plastik, Seramik ya da Metal görünümünü seçin
-veya kapatın. Yalnız görünümdür, belge ve STEP değişmez; seçim yeniden başlatınca geri gelir. Nesnenin kendi rengi görünmez, seçim
+veya kapatın. Yalnız görünümdür, belge ve STEP değişmez; FreeCAD her açıldığında kapalı başlar. Nesnenin kendi rengi görünmez, seçim
 ve ön seçim renkleri görünür. Mesh nesneleri kapsam dışıdır. *Matcap FreeCAD ışıklarıyla* düğmesi açıkken matcap, FreeCAD'in ana, arka ve
 dolgu ışığıyla (Tercihler > Görüntü > 3B Görünüm) aydınlatılır; ayar değişince görünüm hemen güncellenir. Aynı düğmede iki analiz görünümü var: *Zebra* yansıma şeritlerini gösterir,
 *Kalıp açısı analizi* açılma yönü ve en küçük açı penceresini açar; yeşil açı yeterli, sarı az, kırmızı ters açıdır.

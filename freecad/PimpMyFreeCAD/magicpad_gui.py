@@ -216,7 +216,8 @@ class Gizmo(object):
             self.lab_img.image.setValue(coin.SbVec2s(0, 0), 4, b"")
             return
         try:
-            dpr = sm_graphics_view(self.view).viewport().devicePixelRatioF()
+            gv = sm_graphics_view(self.view)               # degiskende: birakilinca viewport silinir (FreeCAD 1.0 / 1.1)
+            dpr = gv.viewport().devicePixelRatioF()
         except Exception:
             dpr = 1.0
         f = QtGui.QFont()

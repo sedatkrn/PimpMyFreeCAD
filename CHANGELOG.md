@@ -10,6 +10,11 @@
   A radius too large for a face keeps the edge where that face ends and stays tangent to the other face; the panel shows the
   largest radius that is tangent to both, with a button to use it. New modules `magicfillet.py` and `magicfillet_gui.py`.
 
+- **FreeCAD 1.0 and 1.1:** tested on 1.0.0 and 1.1.3. Magic Fillet did not compute and its panel did not open there; both work now.
+  A pattern of a Magic Pad cut gave no copies and no message; it now stops with an error, as these versions cannot copy a cut there.
+- **README:** Body Sweep needs scipy and shapely, *Up to body* of Magic Pad needs shapely; the tools are in the PartDesign and Part
+  toolbars only if you choose so; the matcap is off at every start.
+
 - **Fix (Body Sweep): "Discretization of edge failed"** with a ball, a cone tip or any turned tool that ends on its axis. All three
   methods stopped before they started.
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and

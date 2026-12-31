@@ -1785,8 +1785,12 @@ class MagicFillet:
         base = base_shape(obj)
         up, down = _change(base, res)
         op = "Subtraction" if up is None or down is not None and down.Volume > up.Volume else "Union"
-        if obj.Operation != op:
-            obj.Operation = op
+        if "Operation" in obj.PropertiesList:
+            if obj.Operation != op:
+                obj.Operation = op
+        elif op == "Subtraction":                          # FreeCAD 1.0 / 1.1: ozellik yok, tur hep "ekle". Alinan parca
+            obj.AddSubShape = Part.Shape()                 # verilirse desen onu ekler; bos birakilinca desen hata verir
+            return
         obj.AddSubShape = (down if op == "Subtraction" else up) or Part.Shape()
         if up is not None and down is not None:
             App.Console.PrintWarning(translate("PimpMyFreeCAD", "%s rounds inner and outer edges together: patterns can copy only "

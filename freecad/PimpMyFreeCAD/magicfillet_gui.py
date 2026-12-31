@@ -60,7 +60,8 @@ class LoopButton(QtWidgets.QPushButton):
     WAIT = 5.0                                             # saniye
 
     def __init__(self, ed):
-        self.vp = sm_graphics_view(ed.view).viewport()
+        self.gv = sm_graphics_view(ed.view)                # elde tutulur: FreeCAD 1.0 / 1.1'de birakilinca viewport da silinir
+        self.vp = self.gv.viewport()
         super(LoopButton, self).__init__(self.vp)
         self.ed = ed
         self.steps, self.at, self.edge, self.mine = [], 0, None, []
