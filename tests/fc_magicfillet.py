@@ -157,8 +157,118 @@ doc.recompute()
 loss = 55 * 36 * 20 - late.Shape.Volume
 check("later step stays on its edge", "Invalid" not in late.State and near(loss, SQUARE * 9 * 55 + 2 * 20, 1e-3), "%.3f" % loss)
 
+# a disc with a slot-shaped boss that touches the rim from inside: rim and foot on both sides in one fillet. The flat face runs
+# out to nothing at two points; taken together OCCT gives "valid" solids with corners millimetres loose
+disc = Part.makeCylinder(60, 40)
+slot = Part.makeBox(70, 50, 30, V(-35, -25, 40)).fuse([Part.makeCylinder(25, 30, V(x_, 0, 40)) for x_ in (-35, 35)]).removeSplitter()
+disc = disc.fuse(slot).removeSplitter().Solids[0]
+flat = [i for i, e in enumerate(disc.Edges, 1) if abs(e.BoundBox.ZMin - 40) < 1e-6 and abs(e.BoundBox.ZMax - 40) < 1e-6]
+rim = [i for i in flat if getattr(disc.Edges[i - 1].Curve, "Radius", 0) == 60]
+foot = [i for i in flat if i not in rim]
+doc, b, f = body(disc)
+o = fillet(b, f, ["Edge%d" % i for i in rim + foot], 5.0)
+loose = max(v.Tolerance for v in o.Shape.Vertexes)
+check("disc and touching boss, both sides", good(o) and loose < 2.0, "%.1f mm3, loose %.2f" % (o.Shape.Volume - disc.Volume, loose))
+
+# only the foot of that boss: the flat face is taken as if it went on, the fillet is trimmed by the wall of the disc
+doc, b, f = body(disc)
+o = fillet(b, f, ["Edge%d" % i for i in foot], 5.0)
+top = max(math.hypot(v.X, v.Y) for v in o.Shape.Vertexes)
+check("disc and touching boss, foot only", good(o) and top < 60 + 1e-4 and o.Shape.Volume > disc.Volume + 500, "%.1f mm3"
+      % (o.Shape.Volume - disc.Volume))
+
+# a triangular boss with its corners on the rim of a cylinder: the same rule, the corner is not squeezed
+tri = Part.Face(Part.makePolygon([V(30 * math.cos(math.radians(t)), 30 * math.sin(math.radians(t)), 40) for t in (0, 120, 240, 0)]))
+post = Part.makeCylinder(30, 40).fuse(tri.extrude(V(0, 0, 50))).removeSplitter().Solids[0]
+feet = ["Edge%d" % i for i, e in enumerate(post.Edges, 1) if "Line" in e.Curve.TypeId and abs(e.BoundBox.ZMin - 40) < 1e-6
+        and abs(e.BoundBox.ZMax - 40) < 1e-6]
+doc, b, f = body(post)
+o = fillet(b, f, feet, 3.0)
+for r_ in (3.0, 7.37, 10.0):
+    o.Radius = r_
+    doc.recompute()
+    out = max(math.hypot(v.X, v.Y) for v in o.Shape.Vertexes)
+    check("triangle on the rim, %.2f mm" % r_, len(feet) == 3 and good(o) and out < 30 + 1e-4 and o.Shape.Volume > post.Volume, "%.1f mm3"
+          % (o.Shape.Volume - post.Volume))
+
+# the same on a cone, the boss leaning and tapered: the wall that trims rises along the slanted upright edges
+low_ = [V(30 * math.cos(math.radians(t)), 30 * math.sin(math.radians(t)), 40) for t in (10, 120, 250)]
+top_ = [V(p.x * 0.7 + 12, p.y * 0.7, 90) for p in low_]
+lean = Part.makeCone(20, 30, 40).fuse(Part.makeLoft([Part.makePolygon(k + k[:1]) for k in (low_, top_)], True, True))
+lean = lean.removeSplitter().Solids[0]
+feet = ["Edge%d" % i for i, e in enumerate(lean.Edges, 1) if "Line" in e.Curve.TypeId and abs(e.BoundBox.ZMin - 40) < 1e-6
+        and abs(e.BoundBox.ZMax - 40) < 1e-6]
+doc, b, f = body(lean)
+o = fillet(b, f, feet, 6.0)
+check("leaning triangle on a cone", len(feet) == 3 and good(o) and o.Shape.Volume > lean.Volume, "%.1f mm3" % (o.Shape.Volume - lean.Volume))
+
+# a strip exactly as wide as the radius, running smoothly into a rounded lip
+lip = Part.makeBox(40, 10, 5)
+lip = lip.makeFillet(1.0, [e for e in lip.Edges if all(abs(v.Y) < 1e-6 and abs(v.Z - 5) < 1e-6 for v in e.Vertexes)])
+lip = lip.fuse(Part.makeBox(40, 3, 8, V(0, 1.6, 5))).removeSplitter().Solids[0]
+doc, b, f = body(lip)
+o = fillet(b, f, [edge(lip, (0, 1.6, 5), (40, 1.6, 5))], 0.6)
+check("strip as wide as the radius", good(o) and near(o.Shape.Volume - lip.Volume, SQUARE * 0.36 * 40, 5e-3),
+      "%.4f mm3" % (o.Shape.Volume - lip.Volume))
+
+# the end of a thin wall that comes down on a rounded floor: both edges run out to nothing there, also at exactly half the width
+floor_ = Part.makeBox(30, 40, 20)
+floor_ = floor_.makeFillet(6.0, [e for e in floor_.Edges if all(abs(v.Y) < 1e-6 and abs(v.Z - 20) < 1e-6 for v in e.Vertexes)])
+rib_ = Part.Face(Part.makePolygon([V(14, 0, 14), V(14, 0, 40), V(14, 30, 40), V(14, 30, 14), V(14, 0, 14)])).extrude(V(1.25, 0, 0))
+wall_ = floor_.fuse(rib_).removeSplitter().Solids[0]
+pair_ = ["Edge%d" % i for i, e in enumerate(wall_.Edges, 1) if "Line" in e.Curve.TypeId and abs(e.BoundBox.YMax) < 1e-6
+         and e.BoundBox.ZLength > 20 and 13.9 < e.CenterOfMass.x < 15.3]
+doc, b, f = body(wall_)
+o = fillet(b, f, pair_, 0.62)
+for r_ in (0.62, 0.625):
+    o.Radius = r_
+    doc.recompute()
+    check("end of a thin wall, %.3f mm" % r_, len(pair_) == 2 and good(o) and o.Shape.Volume < wall_.Volume, "%.3f mm3"
+          % (o.Shape.Volume - wall_.Volume))
+
+# extended corner: a pocket inside the rounded corner does not matter while the ball still touches both faces somewhere
+tray = Part.makeBox(40, 60, 20).cut(Part.makeBox(34, 50, 12, V(3, -1, 8)))
+doc, b, f = body(tray)
+o = fillet(b, f, [edge(tray, (40, 0, 0), (40, 0, 20))], 17.0)
+solid_ = Part.makeBox(40, 60, 20)
+solid_ = solid_.makeFillet(17.0, [e for e in solid_.Edges if all(abs(v.X - 40) < 1e-6 and abs(v.Y) < 1e-6 for v in e.Vertexes)])
+check("corner larger than the wall of a pocket", good(o) and near(o.Shape.Volume, solid_.common(tray).Volume, 1e-6), "%.2f mm3"
+      % (o.Shape.Volume - tray.Volume))
+
+# the edge ends where a rounded floor runs into the front: the floor is extended into the wall and ends the fillet
+block = Part.makeBox(30, 40, 50)
+room = Part.Face(Part.makePolygon([V(-1, -1, 20), V(-1, 41, 20), V(-1, 41, 51), V(-1, -1, 51), V(-1, -1, 20)])).extrude(V(15, 0, 0))
+shelf = block.cut(room)
+shelf = shelf.makeFillet(4.0, [e for e in shelf.Edges if all(abs(v.Y) < 1e-6 and abs(v.Z - 20) < 1e-6 for v in e.Vertexes) and e.Length < 15])
+shelf = shelf.removeSplitter().Solids[0]
+doc, b, f = body(shelf)
+o = fillet(b, f, [edge(shelf, (14, 0, 20), (14, 0, 50))], 6.0)
+low_z = min(v.Z for e in o.Shape.Edges for v in e.Vertexes if 14.5 < v.X < 21 and v.Y < 1e-6)
+check("rounded floor ends the fillet", good(o) and o.Shape.Volume < shelf.Volume and abs(low_z - 16) < 1e-3, "%.2f mm3, down to %.3f"
+      % (o.Shape.Volume - shelf.Volume, low_z))
+
+# the calculation runs in a process of its own: when that dies, FreeCAD stays and the job is done again
+from freecad.PimpMyFreeCAD.magicfillet_worker import client  # noqa: E402
+if client.off:
+    print("no freecadcmd next to this Python: the calculation runs inside FreeCAD, process test skipped")
+else:
+    c = mf.chains(BOX, [int(edge(BOX, (0, 0, 20), (40, 0, 20))[4:]) - 1])
+    want = [(ch, mf.Law(ch, [], 4.0)) for ch in c]
+    client.start(BOX, want)
+    while client.job["way"] is None:                       # wait until it is working, then end it as a crash would
+        client.poll()
+        if client.job is None:
+            break
+    if client.proc is not None:
+        client.proc.kill()
+    res = client.wait() if client.job is not None else None
+    check("process dies: FreeCAD stays", client.job is None and not client.off, "" if res is None else str(res[1]))
+    got = mf._solved(BOX, [(ch, mf.Law(ch, [], 4.5)) for ch in c])[0]
+    check("next radius after that", got is not None and near(BOX.Volume - got[0].Volume, SQUARE * 4.5 ** 2 * 40))
+
 print("FAILED: %s" % FAILED if FAILED else "all ok")
 for d in list(App.listDocuments()):
     App.closeDocument(d)
+sys.stdout.flush()
 if FAILED:
     os._exit(1)

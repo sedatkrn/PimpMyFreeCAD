@@ -9,6 +9,15 @@
   Two edges facing each other may meet: half the width gives a full round, more gives a pointed ridge.
   A radius too large for a face keeps the edge where that face ends and stays tangent to the other face; the panel shows the
   largest radius that is tangent to both, with a button to use it. New modules `magicfillet.py` and `magicfillet_gui.py`.
+  The fillet is calculated in a process of its own (`magicfillet_worker.py`): a radius on which the geometry kernel crashes or never
+  finishes does not take FreeCAD down, and the panel stays usable while it works. A flat face that runs out to nothing at both ends
+  (a boss touching the rim of a disc) can be filleted on all its edges at once.
+  A boss whose corners or tangent points lie on the rim of its face: the fillet is trimmed by a wall that rises from the rim along
+  the upright edges of the boss, so the fillets meet on that edge. Straight, slanted and conical shapes work.
+  Outer edges: the fillet is made on the extended corner and cut from the body, so a pocket inside the corner or a rounded floor at the
+  end of the edge no longer stops it.
+  A radius that ends exactly where the face ends (0.6 mm on a 0.6 mm strip) works. Long chains on bodies with many faces no longer
+  freeze the panel: a chain of 65 edges on a body with 757 faces took a minute per click.
 
 - **FreeCAD 1.0 and 1.1:** tested on 1.0.0 and 1.1.3. Magic Fillet did not compute and its panel did not open there; both work now.
   A pattern of a Magic Pad cut gave no copies and no message; it now stops with an error, as these versions cannot copy a cut there.

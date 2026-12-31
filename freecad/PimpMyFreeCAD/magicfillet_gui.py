@@ -14,6 +14,7 @@ from PySide import QtCore, QtGui, QtWidgets
 
 from . import common as sm
 from . import magicfillet as mf
+from . import magicfillet_worker
 from .i18n import translate
 from .magicpad_gui import Gizmo, has_expression, sm_graphics_view
 from .railpipe_gui import _points, _set
@@ -203,7 +204,8 @@ class Editor(object):
         self.loop = LoopButton(self)
         self.watcher = _Watcher(self)
         Gui.Selection.addObserver(self.watcher)
-        self.slow = False
+        magicfillet_worker.client.warm()
+        self.waiting = False                               # gercek yuzler baska surecte hesaplaniyor
         self.exact = QtCore.QTimer()
         self.exact.setSingleShot(True)
         self.exact.setInterval(150)
@@ -360,20 +362,26 @@ class Editor(object):
         self._mesh(np.concatenate(P).tolist() if P else [], np.concatenate(F).tolist() if F else [], rgb, lines)
 
     def _exact(self):
-        """El durunca: gercek fillet yuzleri (kose yamalariyla). Hesap yavassa bir daha kendiliginden denenmez."""
+        """El durunca: gercek fillet yuzleri (kose yamalariyla). Hesap ayri surecte: panel beklemez, _tick yeniden sorar."""
+        self.waiting = False
         if getattr(self, "closed", False) or not self.jobs or self.dragging() or self.drag is not None:
-            return
-        if self.slow:
             return
         if self.doc.Recomputing:                           # hesap icinde ikinci hesap FreeCAD'i kilitliyordu (olculdu)
             self.exact.start()
             return
-        t = time.monotonic()
         try:
-            faces = mf.blend_faces(self.shape, [j[:2] for j in self.jobs])
+            faces = mf.blend_faces(self.shape, [j[:2] for j in self.jobs], wait=False)
         except Exception:
-            faces = None
-        self.slow = time.monotonic() - t > 2.0
+            faces = []
+        if faces is None:
+            self.waiting = True
+            try:
+                faces = mf.early_faces(self.shape, [j[:2] for j in self.jobs])
+            except Exception:
+                faces = None
+            if faces:                                      # siki denetim surerken fillet ekranda
+                self._show(faces)
+            return
         R = sorted({r for j in self.jobs for r in j[1].R})
         size = length_text(R[0]) if R[-1] - R[0] < 1e-6 else "%s \u2013 %s" % (length_text(R[0]), length_text(R[-1]))
         if not faces:
@@ -385,6 +393,12 @@ class Editor(object):
             self.panel.status("%s: %s" % (size, why))
             return
         self.panel.good(translate("PimpMyFreeCAD", "%s: works") % size)
+        if faces is True:                                  # kusurlu ama gecerli: hesaplanan serit ekranda kalir
+            return
+        self._show(faces)
+
+    def _show(self, faces):
+        """Gercek fillet yuzleri ve kenarlari ekranda."""
         P, F = [], []
         for f in faces:
             V_, T = f.tessellate(0.05)
@@ -401,6 +415,7 @@ class Editor(object):
         self._mesh(P, F, RGB, lines)
 
     def refresh(self):
+        self.waiting = False
         err = self._read()
         L = []
         self._strips()
@@ -582,6 +597,8 @@ class Editor(object):
             g.update_scale()
         if self.loop.isVisible():
             self.loop.follow()
+        if self.waiting:
+            self._exact()
 
     def picked(self, name, pnt):
         """FreeCAD'in secimiyle tiklanan kenar: fillet'e eklenir, yaninda Loop dugmesi cikar."""
@@ -622,7 +639,6 @@ class Editor(object):
             i = int(edge[4:]) - 1
             self.cur = next((k for k, j in enumerate(self.jobs) if i in j[0].edges), 0)
             self.sel = self.click = None
-            self.slow = False                              # secim degisti: gercek onizleme yeniden denensin
             self.refresh()
 
     # --- kenarlar ---

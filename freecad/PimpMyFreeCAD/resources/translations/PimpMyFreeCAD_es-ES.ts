@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+354"/>
+        <location filename="../../bodysweep_feature.py" line="+360"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analítico): no se admite una cara de apoyo; quítela o use otro método</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-348"/>
+        <location filename="../../bodysweep_feature.py" line="-354"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: la herramienta no tiene sólido</translation>
     </message>
@@ -171,12 +171,12 @@
         <translation>Body Sweep (Analítico): el resultado no está cerrado; pruebe otro método</translation>
     </message>
     <message>
-        <location line="+806"/>
+        <location line="+810"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Barrido analítico: envolvente en %d de %d mm...</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+40"/>
         <source>Analytic sweep: building the solid...</source>
         <translation>Barrido analítico: creando el sólido...</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+291"/>
-        <location line="+33"/>
+        <location line="+294"/>
+        <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: no se pudo desfasar la herramienta %.3f mm</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-306"/>
-        <location line="+212"/>
+        <location filename="../../bodysweep_feature.py" line="-312"/>
+        <location line="+214"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: no se pudo leer la trayectoria</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-210"/>
+        <location filename="../../bodysweep_feature.py" line="-212"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: seleccione la trayectoria (aristas o un croquis)</translation>
     </message>
@@ -266,7 +266,7 @@
         <translation>Body Sweep: las aristas de la trayectoria deben formar una sola cadena</translation>
     </message>
     <message>
-        <location line="+168"/>
+        <location line="+170"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced falló, hecho con el método Exacto</translation>
     </message>
@@ -296,7 +296,7 @@
         <translation>Body Sweep (Analítico): no se admite un desfase negativo; use un desfase positivo u otro método</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+83"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Body Sweep (Analítico): en trayectorias 3D el desfase solo funciona con esquinas vivas</translation>
     </message>
@@ -380,7 +380,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../commands.py" line="+300"/>
+        <location filename="../../commands.py" line="+374"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -406,6 +406,7 @@
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../../railpipe_gui.py" line="+509"/>
         <source>Path</source>
         <translation>Trayectoria</translation>
     </message>
@@ -427,8 +428,10 @@
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../../magicfillet_gui.py" line="+829"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
+        <location filename="../../railpipe_gui.py" line="+5"/>
         <source>Add selection</source>
         <translation>Añadir selección</translation>
     </message>
@@ -439,8 +442,10 @@
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../../magicfillet_gui.py" line="+1"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
+        <location filename="../../railpipe_gui.py" line="+1"/>
         <source>Remove</source>
         <translation>Quitar</translation>
     </message>
@@ -481,7 +486,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../../magicpad_gui.py" line="+879"/>
+        <location filename="../../magicpad_gui.py" line="+880"/>
         <source>Twist</source>
         <translation>Torsión</translation>
     </message>
@@ -661,7 +666,7 @@
         <translation>Detenido</translation>
     </message>
     <message>
-        <location filename="../../commands.py" line="-188"/>
+        <location filename="../../commands.py" line="-253"/>
         <source>Rail Pipe: select one or two flat faces, closed edges or closed sketches of a PartDesign Body.
 </source>
         <translation>Rail Pipe: seleccione una o dos caras planas, aristas cerradas o croquis cerrados de un Cuerpo de PartDesign.
@@ -675,13 +680,13 @@
 </translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+21"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../../railpipe_gui.py" line="+479"/>
+        <location filename="../../railpipe_gui.py" line="-14"/>
         <source>Rail Pipe</source>
         <translation>Rail Pipe</translation>
     </message>
@@ -731,7 +736,7 @@
         <translation>Magic Pad</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+87"/>
         <source>Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD &gt; dependencies) and restart FreeCAD.
 </source>
         <translation>Body Sweep necesita los paquetes de Python %s. Instálelos con el Administrador de complementos (Pimp My FreeCAD &gt; dependencias) y reinicie FreeCAD.
@@ -886,51 +891,52 @@
         <translation>%d arista(s) junto a una pared empinada no son tangentes</translation>
     </message>
     <message>
-        <location filename="../../magicloft.py" line="+91"/>
-        <location filename="../../railpipe.py" line="+102"/>
+        <location filename="../../magicloft.py" line="+92"/>
+        <location filename="../../railpipe.py" line="+105"/>
         <location line="+90"/>
         <location line="+3"/>
         <source>Rail Pipe: the selected edges must form one closed loop</source>
         <translation>Rail Pipe: las aristas seleccionadas deben formar un solo bucle cerrado</translation>
     </message>
     <message>
-        <location line="+243"/>
+        <location line="+391"/>
         <source>Magic Loft: a guide must be an open curve (%s)</source>
         <translation>Magic Loft: una guía debe ser una curva abierta (%s)</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
+        <location filename="../../railpipe.py" line="+641"/>
         <source>Magic Loft: the profiles are on top of each other</source>
         <translation>Magic Loft: los perfiles están superpuestos</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+60"/>
         <source>Magic Loft: guide %d is %.3f mm away from profile %d</source>
         <translation>Magic Loft: la guía %d está a %.3f mm del perfil %d</translation>
     </message>
     <message>
-        <location line="+449"/>
+        <location line="+476"/>
         <source>Magic Loft: at least two profiles are needed</source>
         <translation>Magic Loft: se necesitan al menos dos perfiles</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+407"/>
+        <location line="+435"/>
         <source>Magic Loft: profile %d: %s</source>
         <translation>Magic Loft: perfil %d: %s</translation>
     </message>
     <message>
-        <location line="-400"/>
+        <location line="-428"/>
         <source>Magic Loft: two profiles are on top of each other</source>
         <translation>Magic Loft: dos perfiles están superpuestos</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+25"/>
         <source>Magic Loft: Tangent needs a solid face next to profile %d</source>
         <translation>Magic Loft: Tangente necesita una cara sólida junto al perfil %d</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+69"/>
         <source>Magic Loft: all profiles must have the same number of holes</source>
         <translation>Magic Loft: todos los perfiles deben tener el mismo número de agujeros</translation>
     </message>
@@ -941,7 +947,7 @@
         <translation>Magic Loft: no se pudo leer el perfil del agujero</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+191"/>
         <source>Magic Loft: the boolean with the Body failed</source>
         <translation>Magic Loft: la operación booleana con el cuerpo falló</translation>
     </message>
@@ -1077,7 +1083,7 @@
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../../railpipe_gui.py" line="+8"/>
+        <location filename="../../railpipe_gui.py" line="+19"/>
         <source>Selected point</source>
         <translation>Punto seleccionado</translation>
     </message>
@@ -1087,19 +1093,21 @@
         <translation>Ctrl+clic en puntos de guía para seleccionar varios: se mueven y se eliminan juntos</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
         <translation>Añadir punto</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
+        <location filename="../../magicloft_gui.py" line="+0"/>
         <location filename="../../railpipe_gui.py" line="+0"/>
         <source>Delete point</source>
         <translation>Eliminar punto</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location filename="../../magicloft_gui.py" line="+5"/>
         <location filename="../../railpipe_gui.py" line="+8"/>
         <source>Move neighbors</source>
         <translation>Mover vecinos</translation>
@@ -1272,7 +1280,7 @@
     <message>
         <location line="+7"/>
         <location line="+106"/>
-        <location filename="../../magicpad_gui.py" line="-747"/>
+        <location filename="../../magicpad_gui.py" line="-748"/>
         <source>Up to face</source>
         <translation>Hasta la cara</translation>
     </message>
@@ -1349,12 +1357,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2"/>
-        <location line="+771"/>
+        <location line="+772"/>
         <source>Length</source>
         <translation>Longitud</translation>
     </message>
     <message>
-        <location line="-771"/>
+        <location line="-772"/>
         <source>Two lengths</source>
         <translation>Dos longitudes</translation>
     </message>
@@ -1369,7 +1377,7 @@
         <translation>A través de todo</translation>
     </message>
     <message>
-        <location line="+414"/>
+        <location line="+415"/>
         <source>Edit Magic Pad</source>
         <translation>Editar Magic Pad</translation>
     </message>
@@ -1637,7 +1645,7 @@
         <translation>Verde: desmoldeo suficiente. Amarillo: demasiado poco. Rojo: contrasalida</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="-88"/>
+        <location filename="../../railpipe.py" line="-729"/>
         <location line="+2"/>
         <source>Rail Pipe: the closed edges must lie in one plane</source>
         <translation>Rail Pipe: las aristas cerradas deben estar en un mismo plano</translation>
@@ -1646,27 +1654,29 @@
         <location line="+27"/>
         <location line="+32"/>
         <location line="+543"/>
-        <location line="+69"/>
+        <location line="+116"/>
+        <location line="+78"/>
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: falta la cara de inicio</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="-114"/>
+        <location filename="../../railpipe_gui.py" line="+46"/>
         <source>Rail Pipe: the path must be one open curve</source>
         <translation>Rail Pipe: la trayectoria debe ser una única curva abierta</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location filename="../../pathsweep.py" line="+23"/>
         <source>Rail Pipe: the path has a sharp corner; round it first</source>
         <translation>Rail Pipe: la trayectoria tiene una esquina viva; redondéela primero</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="+1"/>
         <source>Rail Pipe: the path bends too tightly for this profile</source>
         <translation>Rail Pipe: la trayectoria se curva demasiado para este perfil</translation>
     </message>
     <message>
-        <location line="-638"/>
+        <location filename="../../railpipe.py" line="-649"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: el croquis no tiene perfil cerrado</translation>
     </message>
@@ -1676,8 +1686,8 @@
         <translation>Rail Pipe: la cara de inicio debe ser plana</translation>
     </message>
     <message>
-        <location line="+602"/>
-        <location line="+147"/>
+        <location line="+724"/>
+        <location line="+150"/>
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: el barrido no dio ningún sólido</translation>
     </message>
@@ -1692,17 +1702,19 @@
         <translation>Rail Pipe: dos puntos de guía están superpuestos</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="-39"/>
+        <location line="+189"/>
         <source>Rail Pipe: the sweep failed (%s)</source>
         <translation>Rail Pipe: el barrido falló (%s)</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-205"/>
+        <location line="+230"/>
         <source>Rail Pipe: the wall is too thick for the profile</source>
         <translation>Rail Pipe: la pared es demasiado gruesa para el perfil</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+297"/>
         <source>Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile (%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend</source>
         <translation>Rail Pipe: la guía se curva más cerrada (radio %.1f mm) que el perfil (%.1f mm), el tubo se pliega sobre sí mismo. Mueva los puntos de guía para abrir la curva</translation>
     </message>
@@ -1712,17 +1724,17 @@
         <translation>Rail Pipe: el barrido dio un sólido no válido</translation>
     </message>
     <message>
-        <location filename="../../railpipe_gui.py" line="-476"/>
+        <location filename="../../railpipe_gui.py" line="-555"/>
         <source>Edit Rail Pipe</source>
         <translation>Editar Rail Pipe</translation>
     </message>
     <message>
-        <location line="+402"/>
+        <location line="+424"/>
         <source>Click a guide point in the 3D view and move it with the gizmo (arrows: along an axis, squares: in a plane, cube: free) or drag the point itself. The white end points belong to the profiles and stay put. Click the curve to pick a span: Add point puts the new point where you clicked.</source>
         <translation>Haga clic en un punto de guía en la vista 3D y muévalo con el manipulador (flechas: a lo largo de un eje, cuadrados: en un plano, cubo: libre) o arrastre el propio punto. Los puntos finales blancos pertenecen a los perfiles y quedan fijos. Haga clic en la curva para elegir un tramo: Añadir punto coloca el nuevo punto donde hizo clic.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+33"/>
         <source>Guide</source>
         <translation>Guía</translation>
     </message>
@@ -2117,130 +2129,178 @@
         <translation>Longitud: %.2f mm</translation>
     </message>
     <message>
+        <location filename="../../magicfillet.py" line="+1752"/>
+        <location line="+608"/>
+        <location filename="../../magicfillet_gui.py" line="+206"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: seleccione al menos una arista</translation>
     </message>
     <message>
+        <location line="-600"/>
+        <location line="+93"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: el cuerpo aún no tiene sólido</translation>
     </message>
     <message>
+        <location line="-104"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: una arista seleccionada ya no existe; selecciónela de nuevo</translation>
     </message>
     <message>
+        <location line="+55"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: el radio debe ser mayor que cero</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Magic Fillet: the geometry kernel crashed or hung on this radius. FreeCAD is not affected. Try a slightly different radius</source>
+        <translation>Magic Fillet: el núcleo geométrico falló o se bloqueó con este radio. FreeCAD no se ve afectado. Pruebe un radio ligeramente distinto</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: el redondeo ha fallado. Pruebe un radio menor</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>%s: the result is valid, but its strict check did not finish. A slightly different radius is safer.
+</source>
+        <translation>%s: el resultado es válido, pero su comprobación estricta no terminó. Un radio ligeramente distinto es más seguro.
+</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
 </source>
         <translation>%s: el resultado es válido pero tiene un pequeño defecto que puede afectar a pasos posteriores. Suele bastar con un radio un poco distinto.
 </translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
         <translation>Magic Fillet: por ahora %s funciona con un solo radio, no con uno variable</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
         <translation>Magic Fillet: %s aún no se puede redondear, un radio menor no ayudará. La arista termina donde una pared plana pasa suavemente a una curva</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: these edges cannot take this radius: %s</source>
         <translation>Magic Fillet: estas aristas no admiten este radio: %s</translation>
     </message>
     <message>
+        <location line="+53"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s redondea juntas aristas interiores y exteriores: los patrones solo pueden copiar unas de ellas. Use redondeos separados o el modo Whole shape del patrón.
 </translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="-956"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Selecciona el bucle completo de aristas. Otro clic: el bucle de la otra cara y después la arista sola</translation>
     </message>
     <message>
+        <location line="+112"/>
         <source>Edit Magic Fillet</source>
         <translation>Editar Magic Fillet</translation>
     </message>
     <message>
+        <location line="+200"/>
         <source>This radius does not work here</source>
         <translation>Este radio no funciona aquí</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-342"/>
+        <location filename="../../magicfillet_gui.py" line="+401"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="+2"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation>Arrastre la flecha para cambiar el radio. Haga doble clic en la arista para poner allí un punto de radio y arrastre su flecha. Arrastre el propio punto para deslizarlo por la arista.</translation>
     </message>
     <message>
+        <location line="+7"/>
         <source>Radius of every edge without points, and of the ends you have not changed</source>
         <translation>Radio de todas las aristas sin puntos y de los extremos que no haya cambiado</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <location line="+17"/>
         <source>Radius</source>
         <translation>Radio</translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Apply</source>
         <translation>Aplicar</translation>
     </message>
     <message>
+        <location line="+4"/>
         <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
         <translation>Hasta este radio la bola toca ambas caras con tangencia. Una bola mayor se apoya en la arista donde termina la cara más corta y sigue tangente a la otra</translation>
     </message>
     <message>
+        <location line="+2"/>
         <source>Largest smooth radius</source>
         <translation>Mayor radio tangente</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Radius points</source>
         <translation>Puntos de radio</translation>
     </message>
     <message>
+        <location line="+15"/>
         <source>Edges</source>
         <translation>Aristas</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Edges that run smoothly into each other count as one</source>
         <translation>Las aristas que continúan suavemente unas en otras cuentan como una</translation>
     </message>
     <message>
+        <location line="-437"/>
         <source>%s: works</source>
         <translation>%s: funciona</translation>
     </message>
     <message>
+        <location line="+422"/>
         <source>Place (%)</source>
         <translation>Posición (%)</translation>
     </message>
     <message>
+        <location line="-722"/>
         <source>Single edge</source>
         <translation>Arista sola</translation>
     </message>
     <message>
+        <location line="+296"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Con radio variable, por ahora ningún punto puede superar el mayor radio tangente (%s)</translation>
     </message>
     <message>
+        <location line="+586"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Haga clic en la vista 3D en las aristas que quiera redondear.</translation>
     </message>
     <message>
+        <location line="-883"/>
         <source>Loop</source>
         <translation>Bucle</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>Other loop</source>
         <translation>Otro bucle</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-10"/>
         <source>Magic Fillet: select edges or faces of a PartDesign Body.
 </source>
         <translation>Magic Fillet: seleccione aristas o caras de un cuerpo de PartDesign.
@@ -2250,7 +2310,7 @@
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-326"/>
+        <location line="+26"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -2287,9 +2347,22 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <location line="-105"/>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: redondear las aristas seleccionadas, con un solo radio o con uno que cambia a lo largo de la arista. Ponga puntos en la arista y dé a cada uno su propio radio</translation>
+    </message>
+</context>
+<context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-172"/>
+        <location line="-131"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
@@ -2328,7 +2401,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+264"/>
+        <location line="+327"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2418,7 +2491,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-367"/>
+        <location line="-441"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
@@ -2444,7 +2517,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+344"/>
+        <location line="+418"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe en su propio Cuerpo</translation>
     </message>
@@ -2506,17 +2579,6 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Herramientas de modelado adicionales para PartDesign y Part: Rail Pipe / Rail Groove a lo largo de una curva guía editable, Magic Pad, Magic Loft, Dome, Body Sweep, Curva sobre superficie</translation>
-    </message>
-</context>
-<context>
-    <name>PimpMyFreeCAD_MagicFillet</name>
-    <message>
-        <source>Magic Fillet</source>
-        <translation>Magic Fillet</translation>
-    </message>
-    <message>
-        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
-        <translation>PartDesign: redondear las aristas seleccionadas, con un solo radio o con uno que cambia a lo largo de la arista. Ponga puntos en la arista y dé a cada uno su propio radio</translation>
     </message>
 </context>
 </TS>

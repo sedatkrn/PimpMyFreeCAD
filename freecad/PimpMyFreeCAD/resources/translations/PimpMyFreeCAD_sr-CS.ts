@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+354"/>
+        <location filename="../../bodysweep_feature.py" line="+360"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analitički): oslonačko lice nije podržano; uklonite ga ili koristite drugu metodu</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-348"/>
+        <location filename="../../bodysweep_feature.py" line="-354"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: alat nema puno telo</translation>
     </message>
@@ -171,12 +171,12 @@
         <translation>Body Sweep (Analitički): rezultat nije zatvoren; probajte drugu metodu</translation>
     </message>
     <message>
-        <location line="+806"/>
+        <location line="+810"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analitičko izvlačenje: obvojnica na %d od %d mm...</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+40"/>
         <source>Analytic sweep: building the solid...</source>
         <translation>Analitičko izvlačenje: pravljenje punog tela...</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+291"/>
-        <location line="+33"/>
+        <location line="+294"/>
+        <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: alat nije moguće pomeriti za %.3f mm</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-306"/>
-        <location line="+212"/>
+        <location filename="../../bodysweep_feature.py" line="-312"/>
+        <location line="+214"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: putanju nije moguće pročitati</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-210"/>
+        <location filename="../../bodysweep_feature.py" line="-212"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: izaberite putanju (ivice ili skicu)</translation>
     </message>
@@ -266,7 +266,7 @@
         <translation>Body Sweep: ivice putanje moraju činiti jedan lanac</translation>
     </message>
     <message>
-        <location line="+168"/>
+        <location line="+170"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Ray-traced nije uspeo, urađeno metodom Tačno</translation>
     </message>
@@ -296,7 +296,7 @@
         <translation>Body Sweep (Analitički): negativan pomak nije podržan; koristite pozitivan pomak ili drugu metodu</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+83"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Body Sweep (Analitički): na 3D putanjama pomak radi samo sa oštrim uglovima</translation>
     </message>
@@ -380,7 +380,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../commands.py" line="+300"/>
+        <location filename="../../commands.py" line="+374"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -406,6 +406,7 @@
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../../railpipe_gui.py" line="+509"/>
         <source>Path</source>
         <translation>Putanja</translation>
     </message>
@@ -427,8 +428,10 @@
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../../magicfillet_gui.py" line="+829"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
+        <location filename="../../railpipe_gui.py" line="+5"/>
         <source>Add selection</source>
         <translation>Dodaj izbor</translation>
     </message>
@@ -439,8 +442,10 @@
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../../magicfillet_gui.py" line="+1"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
+        <location filename="../../railpipe_gui.py" line="+1"/>
         <source>Remove</source>
         <translation>Ukloni</translation>
     </message>
@@ -481,7 +486,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../../magicpad_gui.py" line="+879"/>
+        <location filename="../../magicpad_gui.py" line="+880"/>
         <source>Twist</source>
         <translation>Uvrtanje</translation>
     </message>
@@ -661,7 +666,7 @@
         <translation>Zaustavljeno</translation>
     </message>
     <message>
-        <location filename="../../commands.py" line="-188"/>
+        <location filename="../../commands.py" line="-253"/>
         <source>Rail Pipe: select one or two flat faces, closed edges or closed sketches of a PartDesign Body.
 </source>
         <translation>Rail Pipe: izaberite jedno ili dva ravna lica, zatvorene ivice ili zatvorene skice PartDesign tela.
@@ -675,13 +680,13 @@
 </translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+21"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../../railpipe_gui.py" line="+479"/>
+        <location filename="../../railpipe_gui.py" line="-14"/>
         <source>Rail Pipe</source>
         <translation>Rail Pipe</translation>
     </message>
@@ -731,7 +736,7 @@
         <translation>Magic Pad</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+87"/>
         <source>Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD &gt; dependencies) and restart FreeCAD.
 </source>
         <translation>Body Sweep zahteva Python pakete %s. Instalirajte ih pomoću Menadžera dodataka (Pimp My FreeCAD &gt; zavisnosti) i ponovo pokrenite FreeCAD.
@@ -886,51 +891,52 @@
         <translation>%d ivica pored strmog zida nije tangentno</translation>
     </message>
     <message>
-        <location filename="../../magicloft.py" line="+91"/>
-        <location filename="../../railpipe.py" line="+102"/>
+        <location filename="../../magicloft.py" line="+92"/>
+        <location filename="../../railpipe.py" line="+105"/>
         <location line="+90"/>
         <location line="+3"/>
         <source>Rail Pipe: the selected edges must form one closed loop</source>
         <translation>Rail Pipe: izabrane ivice moraju činiti jednu zatvorenu petlju</translation>
     </message>
     <message>
-        <location line="+243"/>
+        <location line="+391"/>
         <source>Magic Loft: a guide must be an open curve (%s)</source>
         <translation>Magic Loft: vodilica mora biti otvorena kriva (%s)</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
+        <location filename="../../railpipe.py" line="+641"/>
         <source>Magic Loft: the profiles are on top of each other</source>
         <translation>Magic Loft: profili su jedan preko drugog</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+60"/>
         <source>Magic Loft: guide %d is %.3f mm away from profile %d</source>
         <translation>Magic Loft: vodilica %d je %.3f mm udaljena od profila %d</translation>
     </message>
     <message>
-        <location line="+449"/>
+        <location line="+476"/>
         <source>Magic Loft: at least two profiles are needed</source>
         <translation>Magic Loft: potrebna su najmanje dva profila</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+407"/>
+        <location line="+435"/>
         <source>Magic Loft: profile %d: %s</source>
         <translation>Magic Loft: profil %d: %s</translation>
     </message>
     <message>
-        <location line="-400"/>
+        <location line="-428"/>
         <source>Magic Loft: two profiles are on top of each other</source>
         <translation>Magic Loft: dva profila su jedan preko drugog</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+25"/>
         <source>Magic Loft: Tangent needs a solid face next to profile %d</source>
         <translation>Magic Loft: Tangentno zahteva lice punog tela pored profila %d</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+69"/>
         <source>Magic Loft: all profiles must have the same number of holes</source>
         <translation>Magic Loft: svi profili moraju imati isti broj rupa</translation>
     </message>
@@ -941,7 +947,7 @@
         <translation>Magic Loft: profil rupe nije moguće pročitati</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+191"/>
         <source>Magic Loft: the boolean with the Body failed</source>
         <translation>Magic Loft: Bulova operacija sa telom nije uspela</translation>
     </message>
@@ -1077,7 +1083,7 @@
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../../railpipe_gui.py" line="+8"/>
+        <location filename="../../railpipe_gui.py" line="+19"/>
         <source>Selected point</source>
         <translation>Izabrana tačka</translation>
     </message>
@@ -1087,19 +1093,21 @@
         <translation>Ctrl+klik na tačke vodilice bira više njih: pomeraju se i brišu zajedno</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
         <translation>Dodaj tačku</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
+        <location filename="../../magicloft_gui.py" line="+0"/>
         <location filename="../../railpipe_gui.py" line="+0"/>
         <source>Delete point</source>
         <translation>Obriši tačku</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location filename="../../magicloft_gui.py" line="+5"/>
         <location filename="../../railpipe_gui.py" line="+8"/>
         <source>Move neighbors</source>
         <translation>Pomeraj susede</translation>
@@ -1272,7 +1280,7 @@
     <message>
         <location line="+7"/>
         <location line="+106"/>
-        <location filename="../../magicpad_gui.py" line="-747"/>
+        <location filename="../../magicpad_gui.py" line="-748"/>
         <source>Up to face</source>
         <translation>Do lica</translation>
     </message>
@@ -1349,12 +1357,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2"/>
-        <location line="+771"/>
+        <location line="+772"/>
         <source>Length</source>
         <translation>Dužina</translation>
     </message>
     <message>
-        <location line="-771"/>
+        <location line="-772"/>
         <source>Two lengths</source>
         <translation>Dve dužine</translation>
     </message>
@@ -1369,7 +1377,7 @@
         <translation>Kroz sve</translation>
     </message>
     <message>
-        <location line="+414"/>
+        <location line="+415"/>
         <source>Edit Magic Pad</source>
         <translation>Uredi Magic Pad</translation>
     </message>
@@ -1637,7 +1645,7 @@
         <translation>Zeleno: dovoljan nagib. Žuto: premalo. Crveno: podrez</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="-88"/>
+        <location filename="../../railpipe.py" line="-729"/>
         <location line="+2"/>
         <source>Rail Pipe: the closed edges must lie in one plane</source>
         <translation>Rail Pipe: zatvorene ivice moraju ležati u jednoj ravni</translation>
@@ -1646,27 +1654,29 @@
         <location line="+27"/>
         <location line="+32"/>
         <location line="+543"/>
-        <location line="+69"/>
+        <location line="+116"/>
+        <location line="+78"/>
         <source>Rail Pipe: the start face is missing</source>
         <translation>Rail Pipe: početno lice nedostaje</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="-114"/>
+        <location filename="../../railpipe_gui.py" line="+46"/>
         <source>Rail Pipe: the path must be one open curve</source>
         <translation>Rail Pipe: putanja mora biti jedna otvorena kriva</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location filename="../../pathsweep.py" line="+23"/>
         <source>Rail Pipe: the path has a sharp corner; round it first</source>
         <translation>Rail Pipe: putanja ima oštar ugao; prvo ga zaoblite</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="+1"/>
         <source>Rail Pipe: the path bends too tightly for this profile</source>
         <translation>Rail Pipe: putanja se previše savija za ovaj profil</translation>
     </message>
     <message>
-        <location line="-638"/>
+        <location filename="../../railpipe.py" line="-649"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Rail Pipe: skica nema zatvoren profil</translation>
     </message>
@@ -1676,8 +1686,8 @@
         <translation>Rail Pipe: početno lice mora biti ravno</translation>
     </message>
     <message>
-        <location line="+602"/>
-        <location line="+147"/>
+        <location line="+724"/>
+        <location line="+150"/>
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Rail Pipe: izvlačenje nije dalo puno telo</translation>
     </message>
@@ -1692,17 +1702,19 @@
         <translation>Rail Pipe: dve tačke vodilice su jedna preko druge</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="-39"/>
+        <location line="+189"/>
         <source>Rail Pipe: the sweep failed (%s)</source>
         <translation>Rail Pipe: izvlačenje nije uspelo (%s)</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-205"/>
+        <location line="+230"/>
         <source>Rail Pipe: the wall is too thick for the profile</source>
         <translation>Rail Pipe: zid je predebeo za profil</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+297"/>
         <source>Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile (%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend</source>
         <translation>Rail Pipe: vodilica se savija oštrije (poluprečnik %.1f mm) nego profil (%.1f mm), cev se presavija preko sebe. Pomerite tačke vodilice da proširite krivinu</translation>
     </message>
@@ -1712,17 +1724,17 @@
         <translation>Rail Pipe: izvlačenje je dalo neispravno telo</translation>
     </message>
     <message>
-        <location filename="../../railpipe_gui.py" line="-476"/>
+        <location filename="../../railpipe_gui.py" line="-555"/>
         <source>Edit Rail Pipe</source>
         <translation>Uredi Rail Pipe</translation>
     </message>
     <message>
-        <location line="+402"/>
+        <location line="+424"/>
         <source>Click a guide point in the 3D view and move it with the gizmo (arrows: along an axis, squares: in a plane, cube: free) or drag the point itself. The white end points belong to the profiles and stay put. Click the curve to pick a span: Add point puts the new point where you clicked.</source>
         <translation>Kliknite tačku vodilice u 3D prikazu i pomerite je manipulatorom (strelice: duž ose, kvadrati: u ravni, kocka: slobodno) ili prevucite samu tačku. Bele krajnje tačke pripadaju profilima i ostaju na mestu. Kliknite krivu da izaberete deonicu: Dodaj tačku stavlja novu tačku tamo gde ste kliknuli.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+33"/>
         <source>Guide</source>
         <translation>Vodilica</translation>
     </message>
@@ -2117,130 +2129,178 @@
         <translation>Dužina: %.2f mm</translation>
     </message>
     <message>
+        <location filename="../../magicfillet.py" line="+1752"/>
+        <location line="+608"/>
+        <location filename="../../magicfillet_gui.py" line="+206"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: izaberite bar jednu ivicu</translation>
     </message>
     <message>
+        <location line="-600"/>
+        <location line="+93"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: telo još nema čvrsti oblik</translation>
     </message>
     <message>
+        <location line="-104"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: izabrana ivica više ne postoji; izaberite je ponovo</translation>
     </message>
     <message>
+        <location line="+55"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: poluprečnik mora biti veći od nule</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Magic Fillet: the geometry kernel crashed or hung on this radius. FreeCAD is not affected. Try a slightly different radius</source>
+        <translation>Magic Fillet: geometrijsko jezgro se srušilo ili zaglavilo na ovom poluprečniku. FreeCAD nije pogođen. Probajte malo drugačiji poluprečnik</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: zaobljenje nije uspelo. Pokušajte sa manjim poluprečnikom</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>%s: the result is valid, but its strict check did not finish. A slightly different radius is safer.
+</source>
+        <translation>%s: rezultat je ispravan, ali njegova stroga provera nije završena. Malo drugačiji poluprečnik je bezbedniji.
+</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
 </source>
         <translation>%s: rezultat je ispravan, ali ima malu grešku koja može da smeta kasnijim koracima. Obično pomaže malo drugačiji poluprečnik.
 </translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
         <translation>Magic Fillet: %s za sada radi samo sa jednim poluprečnikom, ne i sa promenljivim</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
         <translation>Magic Fillet: %s još ne može da se zaobli, manji poluprečnik neće pomoći. Ivica se završava tamo gde ravan zid glatko prelazi u zakrivljen</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: these edges cannot take this radius: %s</source>
         <translation>Magic Fillet: ove ivice ne mogu da prime ovaj poluprečnik: %s</translation>
     </message>
     <message>
+        <location line="+53"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s zaobljava unutrašnje i spoljašnje ivice zajedno: šabloni mogu da kopiraju samo jednu vrstu. Koristite odvojena zaobljenja ili režim šablona Whole shape.
 </translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="-956"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Bira celu petlju ivica. Još jedan klik: petlja drugog lica, zatim pojedinačna ivica</translation>
     </message>
     <message>
+        <location line="+112"/>
         <source>Edit Magic Fillet</source>
         <translation>Uredi Magic Fillet</translation>
     </message>
     <message>
+        <location line="+200"/>
         <source>This radius does not work here</source>
         <translation>Ovaj poluprečnik ovde ne može</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-342"/>
+        <location filename="../../magicfillet_gui.py" line="+401"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="+2"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation>Povucite strelicu da promenite poluprečnik. Dvaput kliknite na ivicu da tu postavite tačku poluprečnika, pa povucite njenu strelicu. Povucite samu tačku da je pomerite duž ivice.</translation>
     </message>
     <message>
+        <location line="+7"/>
         <source>Radius of every edge without points, and of the ends you have not changed</source>
         <translation>Poluprečnik svih ivica bez tačaka i krajeva koje niste menjali</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <location line="+17"/>
         <source>Radius</source>
         <translation>Poluprečnik</translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Apply</source>
         <translation>Primeni</translation>
     </message>
     <message>
+        <location line="+4"/>
         <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
         <translation>Do ovog poluprečnika kugla glatko dodiruje oba lica. Veća kugla naleže na ivicu gde se kraće lice završava i ostaje tangentna na drugo</translation>
     </message>
     <message>
+        <location line="+2"/>
         <source>Largest smooth radius</source>
         <translation>Najveći tangentni poluprečnik</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Radius points</source>
         <translation>Tačke poluprečnika</translation>
     </message>
     <message>
+        <location line="+15"/>
         <source>Edges</source>
         <translation>Ivice</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Edges that run smoothly into each other count as one</source>
         <translation>Ivice koje glatko prelaze jedna u drugu računaju se kao jedna</translation>
     </message>
     <message>
+        <location line="-437"/>
         <source>%s: works</source>
         <translation>%s: može</translation>
     </message>
     <message>
+        <location line="+422"/>
         <source>Place (%)</source>
         <translation>Mesto (%)</translation>
     </message>
     <message>
+        <location line="-722"/>
         <source>Single edge</source>
         <translation>Pojedinačna ivica</translation>
     </message>
     <message>
+        <location line="+296"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Kod promenljivog poluprečnika za sada nijedna tačka ne sme biti veća od najvećeg tangentnog poluprečnika (%s)</translation>
     </message>
     <message>
+        <location line="+586"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Kliknite u 3D prikazu na ivice koje treba zaobliti.</translation>
     </message>
     <message>
+        <location line="-883"/>
         <source>Loop</source>
         <translation>Petlja</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>Other loop</source>
         <translation>Druga petlja</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-10"/>
         <source>Magic Fillet: select edges or faces of a PartDesign Body.
 </source>
         <translation>Magic Fillet: izaberite ivice ili lica PartDesign tela.
@@ -2250,7 +2310,7 @@
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-326"/>
+        <location line="+26"/>
         <source>Body Sweep</source>
         <translation>Body Sweep</translation>
     </message>
@@ -2287,9 +2347,22 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <location line="-105"/>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: zaobliti izabrane ivice, jednim poluprečnikom ili poluprečnikom koji se menja duž ivice. Postavite tačke na ivicu i svakoj dajte njen poluprečnik</translation>
+    </message>
+</context>
+<context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-172"/>
+        <location line="-131"/>
         <source>Magic Loft</source>
         <translation>Magic Loft</translation>
     </message>
@@ -2328,7 +2401,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+264"/>
+        <location line="+327"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2418,7 +2491,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-367"/>
+        <location line="-441"/>
         <source>Rail Groove</source>
         <translation>Rail Groove</translation>
     </message>
@@ -2444,7 +2517,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+344"/>
+        <location line="+418"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Rail Pipe u sopstvenom telu</translation>
     </message>
@@ -2506,17 +2579,6 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>Dodatni alati za modelovanje za PartDesign i Part: Rail Pipe / Rail Groove duž vodeće krive koja se može uređivati, Magic Pad, Magic Loft, Dome, Body Sweep, Kriva na površini</translation>
-    </message>
-</context>
-<context>
-    <name>PimpMyFreeCAD_MagicFillet</name>
-    <message>
-        <source>Magic Fillet</source>
-        <translation>Magic Fillet</translation>
-    </message>
-    <message>
-        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
-        <translation>PartDesign: zaobliti izabrane ivice, jednim poluprečnikom ili poluprečnikom koji se menja duž ivice. Postavite tačke na ivicu i svakoj dajte njen poluprečnik</translation>
     </message>
 </context>
 </TS>

@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+354"/>
+        <location filename="../../bodysweep_feature.py" line="+360"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Gövde Süpürme (Analitik): destek yüzü desteklenmiyor; kaldırın ya da başka yöntem kullanın</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-348"/>
+        <location filename="../../bodysweep_feature.py" line="-354"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Gövde Süpürme: aletin katısı yok</translation>
     </message>
@@ -171,12 +171,12 @@
         <translation>Gövde Süpürme (Analitik): sonuç kapalı değil; başka yöntem deneyin</translation>
     </message>
     <message>
-        <location line="+806"/>
+        <location line="+810"/>
         <source>Analytic sweep: envelope at %d of %d mm...</source>
         <translation>Analitik süpürme: zarf %d / %d mm...</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+40"/>
         <source>Analytic sweep: building the solid...</source>
         <translation>Analitik süpürme: katı oluşturuluyor...</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+291"/>
-        <location line="+33"/>
+        <location line="+294"/>
+        <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Gövde Süpürme: alete %.3f mm boşluk verilemedi</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-306"/>
-        <location line="+212"/>
+        <location filename="../../bodysweep_feature.py" line="-312"/>
+        <location line="+214"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Gövde Süpürme: yol okunamadı</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-210"/>
+        <location filename="../../bodysweep_feature.py" line="-212"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)</translation>
     </message>
@@ -266,7 +266,7 @@
         <translation>Gövde Süpürme: yol kenarları tek bir zincir olmalı</translation>
     </message>
     <message>
-        <location line="+168"/>
+        <location line="+170"/>
         <source>Ray-traced failed, made with the Exact method</source>
         <translation>Işın izleme başarısız oldu, Kesin yöntemle yapıldı</translation>
     </message>
@@ -296,7 +296,7 @@
         <translation>Body Sweep (Analitik): negatif ofset desteklenmez; pozitif ofset ya da başka bir yöntem kullanın</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+83"/>
         <source>Body Sweep (Analytic): on 3D paths the offset works with Sharp corners only</source>
         <translation>Gövde Süpürme (Analitik): 3B yollarda boşluk yalnızca Keskin köşelerle çalışır</translation>
     </message>
@@ -380,7 +380,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../commands.py" line="+300"/>
+        <location filename="../../commands.py" line="+374"/>
         <source>Body Sweep</source>
         <translation>Gövde Süpürme</translation>
     </message>
@@ -406,6 +406,7 @@
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../../railpipe_gui.py" line="+509"/>
         <source>Path</source>
         <translation>Yol</translation>
     </message>
@@ -427,8 +428,10 @@
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../../magicfillet_gui.py" line="+829"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
+        <location filename="../../railpipe_gui.py" line="+5"/>
         <source>Add selection</source>
         <translation>Seçimi ekle</translation>
     </message>
@@ -439,8 +442,10 @@
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../../magicfillet_gui.py" line="+1"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
+        <location filename="../../railpipe_gui.py" line="+1"/>
         <source>Remove</source>
         <translation>Çıkar</translation>
     </message>
@@ -481,7 +486,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../../magicpad_gui.py" line="+879"/>
+        <location filename="../../magicpad_gui.py" line="+880"/>
         <source>Twist</source>
         <translation>Twist (burulma)</translation>
     </message>
@@ -661,7 +666,7 @@
         <translation>Durduruldu</translation>
     </message>
     <message>
-        <location filename="../../commands.py" line="-188"/>
+        <location filename="../../commands.py" line="-253"/>
         <source>Rail Pipe: select one or two flat faces, closed edges or closed sketches of a PartDesign Body.
 </source>
         <translation>Raylı boru: bir PartDesign Body&apos;nin bir ya da iki düz yüzünü, kapalı kenarını veya kapalı sketch&apos;ini seçin.
@@ -675,13 +680,13 @@
 </translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+21"/>
         <source>Rail Groove</source>
         <translation>Raylı kanal</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../../railpipe_gui.py" line="+479"/>
+        <location filename="../../railpipe_gui.py" line="-14"/>
         <source>Rail Pipe</source>
         <translation>Raylı boru</translation>
     </message>
@@ -731,7 +736,7 @@
         <translation>Magic Pad</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+87"/>
         <source>Body Sweep needs the Python packages %s. Install them with the Addon Manager (Pimp My FreeCAD &gt; dependencies) and restart FreeCAD.
 </source>
         <translation>Gövde Süpürme şu Python paketlerine ihtiyaç duyar: %s. Bunları Eklenti Yöneticisi ile kurun (Pimp My FreeCAD &gt; bağımlılıklar) ve FreeCAD&apos;i yeniden başlatın.
@@ -886,51 +891,52 @@
         <translation>%d kenar dik duvarın yanında ve teğet değil</translation>
     </message>
     <message>
-        <location filename="../../magicloft.py" line="+91"/>
-        <location filename="../../railpipe.py" line="+102"/>
+        <location filename="../../magicloft.py" line="+92"/>
+        <location filename="../../railpipe.py" line="+105"/>
         <location line="+90"/>
         <location line="+3"/>
         <source>Rail Pipe: the selected edges must form one closed loop</source>
         <translation>Raylı boru: seçili kenarlar tek bir kapalı halka oluşturmalı</translation>
     </message>
     <message>
-        <location line="+243"/>
+        <location line="+391"/>
         <source>Magic Loft: a guide must be an open curve (%s)</source>
         <translation>Sihirli Loft: rehber açık bir eğri olmalı (%s)</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
+        <location filename="../../railpipe.py" line="+641"/>
         <source>Magic Loft: the profiles are on top of each other</source>
         <translation>Sihirli Loft: profiller üst üste</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+60"/>
         <source>Magic Loft: guide %d is %.3f mm away from profile %d</source>
         <translation>Sihirli Loft: rehber %d, %.3f mm uzakta (profil %d)</translation>
     </message>
     <message>
-        <location line="+449"/>
+        <location line="+476"/>
         <source>Magic Loft: at least two profiles are needed</source>
         <translation>Sihirli Loft: en az iki profil gerekir</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+407"/>
+        <location line="+435"/>
         <source>Magic Loft: profile %d: %s</source>
         <translation>Sihirli Loft: profil %d: %s</translation>
     </message>
     <message>
-        <location line="-400"/>
+        <location line="-428"/>
         <source>Magic Loft: two profiles are on top of each other</source>
         <translation>Sihirli Loft: iki profil üst üste</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+25"/>
         <source>Magic Loft: Tangent needs a solid face next to profile %d</source>
         <translation>Sihirli Loft: Yüzeye teğet için profil %d yanında bir katı yüzü gerekir</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+69"/>
         <source>Magic Loft: all profiles must have the same number of holes</source>
         <translation>Sihirli Loft: bütün profillerde delik sayısı eşit olmalı</translation>
     </message>
@@ -941,7 +947,7 @@
         <translation>Sihirli Loft: delik profili okunamadı</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+191"/>
         <source>Magic Loft: the boolean with the Body failed</source>
         <translation>Sihirli Loft: Body ile boolean başarısız</translation>
     </message>
@@ -1077,7 +1083,7 @@
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../../railpipe_gui.py" line="+8"/>
+        <location filename="../../railpipe_gui.py" line="+19"/>
         <source>Selected point</source>
         <translation>Seçili nokta</translation>
     </message>
@@ -1087,19 +1093,21 @@
         <translation>Birden çok rehber noktası seçmek için Ctrl+tık: birlikte taşınır ve silinir</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
         <translation>Nokta ekle</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
+        <location filename="../../magicloft_gui.py" line="+0"/>
         <location filename="../../railpipe_gui.py" line="+0"/>
         <source>Delete point</source>
         <translation>Nokta sil</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location filename="../../magicloft_gui.py" line="+5"/>
         <location filename="../../railpipe_gui.py" line="+8"/>
         <source>Move neighbors</source>
         <translation>Komşular da gelsin</translation>
@@ -1272,7 +1280,7 @@
     <message>
         <location line="+7"/>
         <location line="+106"/>
-        <location filename="../../magicpad_gui.py" line="-747"/>
+        <location filename="../../magicpad_gui.py" line="-748"/>
         <source>Up to face</source>
         <translation>Yüze kadar</translation>
     </message>
@@ -1349,12 +1357,12 @@
     </message>
     <message>
         <location filename="../../magicpad_gui.py" line="-2"/>
-        <location line="+771"/>
+        <location line="+772"/>
         <source>Length</source>
         <translation>Uzunluk</translation>
     </message>
     <message>
-        <location line="-771"/>
+        <location line="-772"/>
         <source>Two lengths</source>
         <translation>İki uzunluk</translation>
     </message>
@@ -1369,7 +1377,7 @@
         <translation>Sonuna kadar</translation>
     </message>
     <message>
-        <location line="+414"/>
+        <location line="+415"/>
         <source>Edit Magic Pad</source>
         <translation>Magic Pad&apos;i düzenle</translation>
     </message>
@@ -1637,7 +1645,7 @@
         <translation>Yeşil: açı yeterli. Sarı: açı az. Kırmızı: ters açı</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="-88"/>
+        <location filename="../../railpipe.py" line="-729"/>
         <location line="+2"/>
         <source>Rail Pipe: the closed edges must lie in one plane</source>
         <translation>Raylı boru: kapalı kenarlar tek bir düzlemde olmalı</translation>
@@ -1646,27 +1654,29 @@
         <location line="+27"/>
         <location line="+32"/>
         <location line="+543"/>
-        <location line="+69"/>
+        <location line="+116"/>
+        <location line="+78"/>
         <source>Rail Pipe: the start face is missing</source>
         <translation>Raylı boru: başlangıç yüzü bulunamadı</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="-114"/>
+        <location filename="../../railpipe_gui.py" line="+46"/>
         <source>Rail Pipe: the path must be one open curve</source>
         <translation>Rail Pipe: yol tek ve açık bir eğri olmalı</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location filename="../../pathsweep.py" line="+23"/>
         <source>Rail Pipe: the path has a sharp corner; round it first</source>
         <translation>Rail Pipe: yolda keskin bir köşe var; önce yuvarlatın</translation>
     </message>
     <message>
-        <location filename="../../railpipe.py" line="1"/>
+        <location line="+1"/>
         <source>Rail Pipe: the path bends too tightly for this profile</source>
         <translation>Rail Pipe: yol bu profil için fazla dar kıvrılıyor</translation>
     </message>
     <message>
-        <location line="-638"/>
+        <location filename="../../railpipe.py" line="-649"/>
         <source>Rail Pipe: the sketch has no closed profile</source>
         <translation>Raylı boru: sketch&apos;te kapalı profil yok</translation>
     </message>
@@ -1676,8 +1686,8 @@
         <translation>Raylı boru: başlangıç yüzü düz olmalı</translation>
     </message>
     <message>
-        <location line="+602"/>
-        <location line="+147"/>
+        <location line="+724"/>
+        <location line="+150"/>
         <source>Rail Pipe: the sweep gave no solid</source>
         <translation>Raylı boru: süpürmeden katı çıkmadı</translation>
     </message>
@@ -1692,17 +1702,19 @@
         <translation>Raylı boru: iki kılavuz noktası üst üste</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="-39"/>
+        <location line="+189"/>
         <source>Rail Pipe: the sweep failed (%s)</source>
         <translation>Raylı boru: süpürme başarısız (%s)</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-205"/>
+        <location line="+230"/>
         <source>Rail Pipe: the wall is too thick for the profile</source>
         <translation>Raylı boru: et kalınlığı profil için fazla</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+297"/>
         <source>Rail Pipe: the guide bends tighter (radius %.1f mm) than the profile (%.1f mm), the pipe folds onto itself. Move the guide points to widen the bend</source>
         <translation>Raylı boru: kılavuz profilden dar kıvrılıyor (yarıçap %.1f mm, profil %.1f mm), boru kendi üstüne katlanıyor. Kıvrımı genişletmek için kılavuz noktalarını taşıyın</translation>
     </message>
@@ -1712,17 +1724,17 @@
         <translation>Raylı boru: süpürme geçersiz bir katı verdi (eğri çok dar kıvrılıyor olabilir)</translation>
     </message>
     <message>
-        <location filename="../../railpipe_gui.py" line="-476"/>
+        <location filename="../../railpipe_gui.py" line="-555"/>
         <source>Edit Rail Pipe</source>
         <translation>Raylı boruyu düzenle</translation>
     </message>
     <message>
-        <location line="+402"/>
+        <location line="+424"/>
         <source>Click a guide point in the 3D view and move it with the gizmo (arrows: along an axis, squares: in a plane, cube: free) or drag the point itself. The white end points belong to the profiles and stay put. Click the curve to pick a span: Add point puts the new point where you clicked.</source>
         <translation>3B görünümde bir kılavuz noktasına tıklayın ve gizmo ile taşıyın (oklar: eksen boyunca, kareler: düzlemde, küp: serbest) ya da noktanın kendisini sürükleyin. Beyaz uç noktalar profillere aittir, yerinde kalır. Bir eğri parçası seçmek için eğriye tıklayın: Nokta ekle yeni noktayı tıkladığınız yere koyar.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+33"/>
         <source>Guide</source>
         <translation>Kılavuz</translation>
     </message>
@@ -2117,140 +2129,188 @@
         <translation>Uzunluk: %.2f mm</translation>
     </message>
     <message>
+        <location filename="../../magicfillet.py" line="+1752"/>
+        <location line="+608"/>
+        <location filename="../../magicfillet_gui.py" line="+206"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: en az bir kenar seçin</translation>
     </message>
     <message>
+        <location line="-600"/>
+        <location line="+93"/>
         <source>Magic Fillet: the Body has no solid yet</source>
-        <translation>Magic Fillet: Body'de henüz katı yok</translation>
+        <translation>Magic Fillet: Body&apos;de henüz katı yok</translation>
     </message>
     <message>
+        <location line="-104"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: seçili bir kenar artık yok; yeniden seçin</translation>
     </message>
     <message>
+        <location line="+55"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: yarıçap sıfırdan büyük olmalı</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Magic Fillet: the geometry kernel crashed or hung on this radius. FreeCAD is not affected. Try a slightly different radius</source>
+        <translation>Magic Fillet: geometri çekirdeği bu yarıçapta çöktü ya da takıldı. FreeCAD etkilenmedi. Biraz farklı bir yarıçap deneyin</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: fillet yapılamadı. Daha küçük bir yarıçap deneyin</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>%s: the result is valid, but its strict check did not finish. A slightly different radius is safer.
+</source>
+        <translation>%s: sonuç geçerli ama sıkı denetimi bitmedi. Biraz farklı bir yarıçap daha güvenlidir.
+</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>%s: the result is valid but has a small flaw that can disturb later steps. A slightly different radius usually helps.
 </source>
         <translation>%s: sonuç geçerli ama sonraki adımları bozabilecek küçük bir kusuru var. Biraz farklı bir yarıçap denenebilir.
 </translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
         <translation>Magic Fillet: %s şimdilik tek yarıçapla oluyor, değişken yarıçapla olmuyor</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: %s cannot be rounded yet, a smaller radius will not help. The edge ends where a flat wall runs smoothly into a curved one</source>
         <translation>Magic Fillet: %s henüz yuvarlatılamıyor, yarıçapı küçültmek işe yaramaz. Kenar, düz duvarın eğri duvara teğet geçtiği yerde bitiyor</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Magic Fillet: these edges cannot take this radius: %s</source>
         <translation>Magic Fillet: bu kenarlara bu yarıçap uygulanamıyor: %s</translation>
     </message>
     <message>
+        <location line="+53"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
-        <translation>%s iç ve dış kenarları birlikte yuvarlatıyor: desen araçları yalnızca birini kopyalayabilir. Ayrı fillet'ler kullanın ya da desende Whole shape modunu seçin.
+        <translation>%s iç ve dış kenarları birlikte yuvarlatıyor: desen araçları yalnızca birini kopyalayabilir. Ayrı fillet&apos;ler kullanın ya da desende Whole shape modunu seçin.
 </translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="-956"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Kenarın bütün halkasını seçer. Yeniden tıklayınca öbür yüzün halkasına, sonra tek kenara geçer</translation>
     </message>
     <message>
+        <location line="+112"/>
         <source>Edit Magic Fillet</source>
-        <translation>Magic Fillet'i düzenle</translation>
+        <translation>Magic Fillet&apos;i düzenle</translation>
     </message>
     <message>
+        <location line="+200"/>
         <source>This radius does not work here</source>
         <translation>Bu yarıçap burada olmuyor</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-342"/>
+        <location filename="../../magicfillet_gui.py" line="+401"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
     <message>
+        <location filename="../../magicfillet_gui.py" line="+2"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation>Yarıçapı değiştirmek için oku çekin. Kenara çift tıklayınca oraya bir yarıçap noktası konur; onun okunu çekin. Noktanın kendisini sürükleyerek kenar boyunca kaydırabilirsiniz.</translation>
     </message>
     <message>
+        <location line="+7"/>
         <source>Radius of every edge without points, and of the ends you have not changed</source>
         <translation>Noktası olmayan her kenarın ve değiştirmediğiniz uçların yarıçapı</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <location line="+17"/>
         <source>Radius</source>
         <translation>Yarıçap</translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Apply</source>
         <translation>Uygula</translation>
     </message>
     <message>
+        <location line="+4"/>
         <source>Up to this radius the ball touches both faces smoothly. A larger ball rests on the edge where the shorter face ends and stays smooth on the other</source>
         <translation>Bu yarıçapa kadar top iki yüze de teğettir. Daha büyüğü, önce biten yüzün kenarına dokunur (kenar yerinde kalır), öteki yüze teğet kalır</translation>
     </message>
     <message>
+        <location line="+2"/>
         <source>Largest smooth radius</source>
         <translation>En büyük teğet yarıçap</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Radius points</source>
         <translation>Yarıçap noktaları</translation>
     </message>
     <message>
+        <location line="+15"/>
         <source>Edges</source>
         <translation>Kenarlar</translation>
     </message>
     <message>
+        <location line="+3"/>
         <source>Edges that run smoothly into each other count as one</source>
         <translation>Birbirine teğet devam eden kenarlar tek kenar sayılır</translation>
     </message>
     <message>
+        <location line="-437"/>
         <source>%s: works</source>
         <translation>%s: oluyor</translation>
     </message>
     <message>
+        <location line="+422"/>
         <source>Place (%)</source>
         <translation>Yer (%)</translation>
     </message>
     <message>
+        <location line="-722"/>
         <source>Single edge</source>
         <translation>Tek kenar</translation>
     </message>
     <message>
+        <location line="+296"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Değişken yarıçapta şimdilik hiçbir nokta en büyük teğet yarıçaptan (%s) büyük olamaz</translation>
     </message>
     <message>
+        <location line="+586"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Yuvarlatılacak kenarlara 3B görünümde tıklayın.</translation>
     </message>
     <message>
+        <location line="-883"/>
         <source>Loop</source>
         <translation>Loop</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>Other loop</source>
         <translation>Öbür loop</translation>
     </message>
     <message>
+        <location filename="../../commands.py" line="-10"/>
         <source>Magic Fillet: select edges or faces of a PartDesign Body.
 </source>
-        <translation>Magic Fillet: bir PartDesign Body'sinin kenarlarını ya da yüzlerini seçin.
+        <translation>Magic Fillet: bir PartDesign Body&apos;sinin kenarlarını ya da yüzlerini seçin.
 </translation>
     </message>
 </context>
 <context>
     <name>PimpMyFreeCAD_BodySweep</name>
     <message>
-        <location filename="../../commands.py" line="-326"/>
+        <location line="+26"/>
         <source>Body Sweep</source>
         <translation>Gövde Süpürme</translation>
     </message>
@@ -2287,9 +2347,22 @@
     </message>
 </context>
 <context>
+    <name>PimpMyFreeCAD_MagicFillet</name>
+    <message>
+        <location line="-105"/>
+        <source>Magic Fillet</source>
+        <translation>Magic Fillet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
+        <translation>PartDesign: seçili kenarları tek yarıçapla ya da kenar boyunca değişen yarıçapla yuvarlatır. Kenara nokta koyun, her birine kendi yarıçapını verin</translation>
+    </message>
+</context>
+<context>
     <name>PimpMyFreeCAD_MagicLoft</name>
     <message>
-        <location line="-172"/>
+        <location line="-131"/>
         <source>Magic Loft</source>
         <translation>Sihirli Loft</translation>
     </message>
@@ -2328,7 +2401,7 @@
 <context>
     <name>PimpMyFreeCAD_Matcap</name>
     <message>
-        <location line="+264"/>
+        <location line="+327"/>
         <source>Matcap</source>
         <translation>Matcap</translation>
     </message>
@@ -2418,7 +2491,7 @@
 <context>
     <name>PimpMyFreeCAD_RailGroove</name>
     <message>
-        <location line="-367"/>
+        <location line="-441"/>
         <source>Rail Groove</source>
         <translation>Raylı kanal</translation>
     </message>
@@ -2444,7 +2517,7 @@
 <context>
     <name>PimpMyFreeCAD_RailPipeOwnBody</name>
     <message>
-        <location line="+344"/>
+        <location line="+418"/>
         <source>Rail Pipe in its own Body</source>
         <translation>Raylı boru kendi Body&apos;sinde</translation>
     </message>
@@ -2506,17 +2579,6 @@
         <location line="-8"/>
         <source>Extra modeling tools for PartDesign and Part: Rail Pipe / Rail Groove along an editable guide curve, Magic Pad, Magic Loft, Dome, Body Sweep, Curve on Surface</source>
         <translation>PartDesign ve Part için ek modelleme araçları: düzenlenebilir bir kılavuz eğri boyunca Raylı boru / Raylı kanal, Magic Pad, Sihirli Loft, Kubbe, Gövde Süpürme, Yüzeye Eğri</translation>
-    </message>
-</context>
-<context>
-    <name>PimpMyFreeCAD_MagicFillet</name>
-    <message>
-        <source>Magic Fillet</source>
-        <translation>Magic Fillet</translation>
-    </message>
-    <message>
-        <source>PartDesign: round the selected edges, with one radius or with a radius that changes along the edge. Put points on the edge and give each its own radius</source>
-        <translation>PartDesign: seçili kenarları tek yarıçapla ya da kenar boyunca değişen yarıçapla yuvarlatır. Kenara nokta koyun, her birine kendi yarıçapını verin</translation>
     </message>
 </context>
 </TS>

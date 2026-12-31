@@ -135,6 +135,12 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 - **Radius larger than the face:** the edge where the shorter face ends stays where it is, the ball touches it and stays
   tangent to the other face. If the next face turns towards the ball, or the face runs on smoothly, the ball rolls on to it.
   *Largest smooth radius* in the panel is the limit up to which both faces are tangent, *Apply* sets it.
+- **Corner on the rim:** where a boss reaches the rim of the face it stands on, with a corner or a tangent point, that face is
+  taken as if it went on and the fillet is trimmed by a wall that rises from the rim along the upright edges of the boss, straight
+  or slanted. The fillets meet exactly on the upright edge.
+- **Extended corner:** on an outer edge the two faces are taken as if they went on. A pocket or groove inside the rounded corner does
+  not matter as long as the ball still touches both faces somewhere, and a floor at the end of the edge, also a rounded one, is
+  extended and ends the fillet.
 - **Two edges facing each other:** half the width gives a full round, more gives a pointed ridge.
 - **Difficult places:** edges that run out to nothing against a round wall, the seam line of a cylinder in the way, and inner
   corners around a rib are solved without FreeCAD's fillet where that one fails.
@@ -143,7 +149,9 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 
 Limits: a changing radius only works up to the largest smooth radius, and not on edges that run out. Edges that are partly
 inner and partly outer along one smooth chain, and seams of cones, are not supported. A new step inserted before the fillet can
-detach steps after it. The calculation runs in FreeCAD's own process, so a crash in the geometry kernel is not caught.
+detach steps after it. The fillet is calculated in a separate process, so a radius
+that crashes or hangs the geometry kernel does not close FreeCAD; it gives a message or the best valid result, sometimes after up to
+a minute. A result whose strict check did not finish is reported in the Report view and cannot be patterned by itself.
 
 ## Dome
 
