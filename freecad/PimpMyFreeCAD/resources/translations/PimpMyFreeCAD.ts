@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+382"/>
+        <location filename="../../bodysweep_feature.py" line="+416"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation type="unfinished"></translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-376"/>
+        <location filename="../../bodysweep_feature.py" line="-410"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+316"/>
+        <location line="+350"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-334"/>
-        <location line="+236"/>
+        <location filename="../../bodysweep_feature.py" line="-368"/>
+        <location line="+270"/>
         <source>Body Sweep: the path could not be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-234"/>
+        <location filename="../../bodysweep_feature.py" line="-268"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -276,27 +276,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+36"/>
         <source>Exact sweep... %d s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Exact: the ends could not be joined, the result is in %d pieces</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-28"/>
         <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+75"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation type="unfinished"></translation>
     </message>
@@ -432,7 +432,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+942"/>
+        <location filename="../../magicfillet_gui.py" line="+954"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -447,7 +447,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+19"/>
+        <location line="+25"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -739,7 +739,7 @@
     </message>
     <message>
         <location line="+10"/>
-        <location filename="../../magicfillet_gui.py" line="-65"/>
+        <location filename="../../magicfillet_gui.py" line="-71"/>
         <source>Magic Fillet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1095,7 +1095,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-826"/>
+        <location filename="../../magicfillet_gui.py" line="-838"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1120,7 +1120,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+213"/>
+        <location line="+214"/>
         <source>This radius does not work here</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1145,7 +1145,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+240"/>
+        <location line="+251"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1207,6 +1207,16 @@
     <message>
         <location line="+3"/>
         <source>Edges that run smoothly into each other count as one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Only the selected segment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rounds only the edges in the list. Off: the fillet also follows the edges that run smoothly on from them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2260,7 +2270,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2666"/>
+        <location filename="../../magicfillet.py" line="+2755"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation type="unfinished"></translation>
     </message>

@@ -305,6 +305,46 @@ o.CutPlanes = [(p, ("",)), (f, (back,))]
 doc.recompute()
 check("cutting planes: inner corner, datum and face", good(o) and near(o.Shape.Volume - step.Volume, SQUARE * 16 * 30))
 
+# only the selected segment: the smooth neighbours stay sharp, the cross section is known exactly
+bar = Part.makeBox(60, 40, 30)
+bar = bar.makeFillet(8.0, [e for e in bar.Edges if abs(e.BoundBox.ZMin - 30) < 1e-6 and e.BoundBox.XLength > 50]).removeSplitter().Solids[0]
+
+
+def touching(shape, *p):
+    return next("Edge%d" % i for i, e in enumerate(shape.Edges, 1) if e.distToShape(Part.Vertex(V(*p)))[0] < 1e-6)
+
+
+def bend(r, turn, big):
+    """What a fillet r takes from the edge of a round wall of radius big."""
+    return SQUARE * r * r * (big - r * (10 - 3 * math.pi) / (12 - 3 * math.pi)) * turn
+
+
+h_ = 8 * math.sin(math.pi / 4)
+top_, arc_, side_ = touching(bar, 0, 20, 30), touching(bar, 0, 8 - h_, 22 + h_), touching(bar, 0, 0, 10)
+doc, b, f = body(bar)
+o = fillet(b, f, [top_], 2.0)
+check("segment: off, whole chain", good(o) and near(bar.Volume - o.Shape.Volume, SQUARE * 4 * 68 + 2 * bend(2, math.pi / 2, 8)))
+o.OnlySelected = True
+doc.recompute()
+check("segment: straight edge alone", good(o) and near(bar.Volume - o.Shape.Volume, SQUARE * 4 * 24))
+mf.change_edges(o, add=[arc_])
+doc.recompute()
+check("segment: with its arc", good(o) and near(bar.Volume - o.Shape.Volume, SQUARE * 4 * 24 + bend(2, math.pi / 2, 8)))
+mf.change_edges(o, add=[side_], remove=[arc_])
+doc.recompute()
+check("segment: two edges with a gap", good(o) and near(bar.Volume - o.Shape.Volume, SQUARE * 4 * 46))
+slot_ = Part.Face(Part.Wire([Part.Arc(V(0, -10, 0), V(-10, 0, 0), V(0, 10, 0)).toShape(), Part.makeLine(V(0, 10, 0), V(30, 10, 0)),
+                             Part.Arc(V(30, 10, 0), V(40, 0, 0), V(30, -10, 0)).toShape(),
+                             Part.makeLine(V(30, -10, 0), V(0, -10, 0))])).extrude(V(0, 0, 12))
+doc, b, f = body(slot_)
+o = fillet(b, f, [touching(slot_, -10, 0, 12)], 3.0)
+o.OnlySelected = True
+doc.recompute()
+check("segment: half circle", good(o) and near(slot_.Volume - o.Shape.Volume, bend(3, math.pi, 10)))
+mf.change_edges(o, add=[touching(slot_, 15, 10, 12), touching(slot_, 40, 0, 12)])
+doc.recompute()
+check("segment: three of four, a full turn", good(o) and near(slot_.Volume - o.Shape.Volume, 2 * bend(3, math.pi, 10) + SQUARE * 9 * 30))
+
 # names with cutting planes: the rounded face and its flat ends keep theirs while planes, radius and body change
 doc = App.newDocument("names")
 b = doc.addObject("PartDesign::Body", "Body")

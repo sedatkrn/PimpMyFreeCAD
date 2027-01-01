@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+382"/>
+        <location filename="../../bodysweep_feature.py" line="+416"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Аналитический): опорная грань не поддерживается; уберите её или используйте другой метод</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-376"/>
+        <location filename="../../bodysweep_feature.py" line="-410"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: у инструмента нет твёрдого тела</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+316"/>
+        <location line="+350"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: не удалось сместить инструмент на %.3f мм</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-334"/>
-        <location line="+236"/>
+        <location filename="../../bodysweep_feature.py" line="-368"/>
+        <location line="+270"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: не удалось прочитать траекторию</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-234"/>
+        <location filename="../../bodysweep_feature.py" line="-268"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: выберите траекторию (рёбра или эскиз)</translation>
     </message>
@@ -276,27 +276,27 @@
         <translation>Ray-traced не удался, используется метод «Точный»...</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+36"/>
         <source>Exact sweep... %d s</source>
         <translation>Точная протяжка... %d с</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Body Sweep: протягивание не дало твёрдого тела</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Exact: the ends could not be joined, the result is in %d pieces</source>
         <translation>Точный: концы не удалось соединить, результат состоит из %d частей</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-28"/>
         <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
         <translation>Body Sweep (Exact): результат имеет неправильную форму; используйте другой метод</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+75"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (Аналитический): отрицательное смещение не поддерживается; используйте положительное смещение или другой метод</translation>
     </message>
@@ -433,7 +433,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+942"/>
+        <location filename="../../magicfillet_gui.py" line="+954"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -448,7 +448,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+19"/>
+        <location line="+25"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1099,7 +1099,7 @@
         <translation>Ctrl+щелчок по точкам направляющей выбирает несколько: они перемещаются и удаляются вместе</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-29"/>
+        <location filename="../../magicfillet_gui.py" line="-35"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2135,9 +2135,9 @@
         <translation>Длина: %.2f мм</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2669"/>
+        <location filename="../../magicfillet.py" line="+2758"/>
         <location line="+632"/>
-        <location filename="../../magicfillet_gui.py" line="+234"/>
+        <location filename="../../magicfillet_gui.py" line="+240"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: выберите хотя бы одно ребро</translation>
     </message>
@@ -2215,7 +2215,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-1097"/>
+        <location filename="../../magicfillet_gui.py" line="-1115"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Выбирает весь контур рёбер. Ещё один щелчок — контур другой грани, затем одно ребро</translation>
     </message>
@@ -2225,13 +2225,13 @@
         <translation>Изменить Magic Fillet</translation>
     </message>
     <message>
-        <location line="+213"/>
+        <location line="+214"/>
         <source>This radius does not work here</source>
         <translation>Этот радиус здесь не подходит</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+499"/>
+        <location filename="../../magicfillet_gui.py" line="+510"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2282,22 +2282,22 @@
         <translation>Рёбра, плавно переходящие друг в друга, считаются одним</translation>
     </message>
     <message>
-        <location line="-535"/>
+        <location line="-546"/>
         <source>%s: works</source>
         <translation>%s: подходит</translation>
     </message>
     <message>
-        <location line="+520"/>
+        <location line="+531"/>
         <source>Place (%)</source>
         <translation>Место (%)</translation>
     </message>
     <message>
-        <location line="-835"/>
+        <location line="-847"/>
         <source>Single edge</source>
         <translation>Одно ребро</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+312"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>При переменном радиусе ни одна точка пока не может быть больше наибольшего касательного радиуса (%s)</translation>
     </message>
@@ -2312,7 +2312,17 @@
         <translation>Это не плоская грань и не плоскость, которую можно здесь использовать.</translation>
     </message>
     <message>
-        <location line="+286"/>
+        <location line="+296"/>
+        <source>Only the selected segment</source>
+        <translation>Только выбранный сегмент</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rounds only the edges in the list. Off: the fillet also follows the edges that run smoothly on from them</source>
+        <translation>Скругляет только рёбра из списка. Выключено: скругление продолжается и по плавно примыкающим рёбрам</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Cutting planes</source>
         <translation>Секущие плоскости</translation>
     </message>
@@ -2342,7 +2352,7 @@
         <translation>Щёлкните в 3D-виде рёбра, которые нужно скруглить.</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1036"/>
         <source>Loop</source>
         <translation>Контур</translation>
     </message>

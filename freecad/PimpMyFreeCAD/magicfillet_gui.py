@@ -281,13 +281,13 @@ class Editor(object):
         if not mf.edge_names(self.obj):
             self.jobs, self.frames, self.key, self.largest = [], [], None, None
             return None
-        names = (tuple(mf.edge_names(self.obj)), tuple(tuple(v) for v in self.obj.EdgeDirections))
+        names = (tuple(mf.edge_names(self.obj)), tuple(tuple(v) for v in self.obj.EdgeDirections), mf.only_selected(self.obj))
         jobs = mf.read(self.obj, self.shape, self.chains if names == self.names else None)
         if isinstance(jobs, str):
             self.jobs, self.frames, self.key, self.largest = [], [], None, None
             return translate("PimpMyFreeCAD", jobs)
         self.jobs, self.names, self.chains = jobs, names, [j[0] for j in jobs]
-        key = tuple(tuple(x[0] for x in j[0].items) for j in jobs)
+        key = (mf.only_selected(self.obj), tuple(tuple(x[0] for x in j[0].items) for j in jobs))
         if key != self.key:
             self.key = key
             self.frames = [mf.frames(self.shape, j[0], 72) for j in jobs]
@@ -349,7 +349,8 @@ class Editor(object):
                 turn = (V(*rows[0][8]) - fr[0].p).dot(fr[0].t) > ch.L / 2   # stepped satirlari ters olabilir
                 a, b = (mf.to_wall(self.shape, ch, fr, [V(*q) for q in r], last)
                         for r, last in ((rows[0], turn), (rows[-1], not turn)))
-                rows = ([a] if a else []) + list(rows) + ([b] if b else [])
+                # secili parcanin durdugu uc duvara uzatilmaz
+                rows = ([a] if a and not ch.stops[int(turn)] else []) + list(rows) + ([b] if b and not ch.stops[int(not turn)] else [])
             runs = [[]]                                    # kesilmemis parcalar
             for row in rows:
                 if row is None:
@@ -676,6 +677,17 @@ class Editor(object):
             self.obj.CutOtherSide = sum(x > 0 for x in d) < sum(x < 0 for x in d)
         self.refresh()
 
+    def set_only(self, on):
+        """Yalniz secili parca: teget komsular zincire girmez. Etkin zincir tiklanan kenarinkidir."""
+        edge = next(iter(self.jobs[self.cur][0].edges), None) if self.jobs else None
+        mine = [i for i in (int(n[4:]) - 1 for n in mf.edge_names(self.obj)) if self.jobs and i in self.jobs[self.cur][0].edges]
+        self.obj.OnlySelected = bool(on)
+        self._read()
+        edge = mine[0] if mine else edge
+        self.cur = next((k for k, j in enumerate(self.jobs) if edge in j[0].edges), 0)
+        self.sel = self.click = None
+        self.refresh()
+
     def other_side(self):
         if mf.cut_links(self.obj):
             self.obj.CutOtherSide = not self.obj.CutOtherSide
@@ -941,6 +953,12 @@ class Panel(object):
         v.addWidget(self.edges)
         v.addLayout(self._buttons(((translate("PimpMyFreeCAD", "Add selection"), ed.add_edges),
                                    (translate("PimpMyFreeCAD", "Remove"), self._remove))))
+        self.only = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Only the selected segment"))
+        self.only.setToolTip(translate("PimpMyFreeCAD", "Rounds only the edges in the list. Off: the fillet also follows the edges that "
+                                       "run smoothly on from them"))
+        self.only.setChecked(mf.only_selected(ed.obj))
+        self.only.toggled.connect(ed.set_only)
+        v.addWidget(self.only)
         lay.addWidget(g)
         g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Cutting planes"))
         g.setToolTip(translate("PimpMyFreeCAD", "The fillet is made only between two planes, or on one side of a single plane. "

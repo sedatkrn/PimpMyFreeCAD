@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+382"/>
+        <location filename="../../bodysweep_feature.py" line="+416"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analytisch): eine Stützfläche wird nicht unterstützt; entfernen Sie sie oder verwenden Sie eine andere Methode</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-376"/>
+        <location filename="../../bodysweep_feature.py" line="-410"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: Das Werkzeug hat keinen Volumenkörper</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+316"/>
+        <location line="+350"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: Das Werkzeug konnte nicht um %.3f mm versetzt werden</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-334"/>
-        <location line="+236"/>
+        <location filename="../../bodysweep_feature.py" line="-368"/>
+        <location line="+270"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: Der Pfad konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-234"/>
+        <location filename="../../bodysweep_feature.py" line="-268"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: Pfad auswählen (Kanten oder eine Skizze)</translation>
     </message>
@@ -276,27 +276,27 @@
         <translation>Ray-traced fehlgeschlagen, Methode Exakt wird verwendet...</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+36"/>
         <source>Exact sweep... %d s</source>
         <translation>Exakter Sweep... %d s</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Body Sweep: the sweep gave no solid</source>
         <translation>Body Sweep: Die Austragung ergab keinen Volumenkörper</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Exact: the ends could not be joined, the result is in %d pieces</source>
         <translation>Exakt: Die Enden konnten nicht verbunden werden, das Ergebnis besteht aus %d Teilen</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-28"/>
         <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
         <translation>Body Sweep (Exact): Das Ergebnis hat nicht die richtige Form; bitte eine andere Methode verwenden</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+75"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (Analytisch): ein negativer Versatz wird nicht unterstützt; einen positiven Versatz oder eine andere Methode verwenden</translation>
     </message>
@@ -433,7 +433,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+942"/>
+        <location filename="../../magicfillet_gui.py" line="+954"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -448,7 +448,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+19"/>
+        <location line="+25"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1099,7 +1099,7 @@
         <translation>Führungspunkte mit Strg+Klick auswählen, um mehrere zu wählen: Sie werden gemeinsam verschoben und gelöscht</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-29"/>
+        <location filename="../../magicfillet_gui.py" line="-35"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2135,9 +2135,9 @@
         <translation>Länge: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2669"/>
+        <location filename="../../magicfillet.py" line="+2758"/>
         <location line="+632"/>
-        <location filename="../../magicfillet_gui.py" line="+234"/>
+        <location filename="../../magicfillet_gui.py" line="+240"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: mindestens eine Kante auswählen</translation>
     </message>
@@ -2215,7 +2215,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-1097"/>
+        <location filename="../../magicfillet_gui.py" line="-1115"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Wählt die ganze Kantenschleife. Noch ein Klick: die Schleife der anderen Fläche, dann die einzelne Kante</translation>
     </message>
@@ -2225,13 +2225,13 @@
         <translation>Magic Fillet bearbeiten</translation>
     </message>
     <message>
-        <location line="+213"/>
+        <location line="+214"/>
         <source>This radius does not work here</source>
         <translation>Dieser Radius geht hier nicht</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+499"/>
+        <location filename="../../magicfillet_gui.py" line="+510"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2282,22 +2282,22 @@
         <translation>Kanten, die glatt ineinander übergehen, zählen als eine</translation>
     </message>
     <message>
-        <location line="-535"/>
+        <location line="-546"/>
         <source>%s: works</source>
         <translation>%s: geht</translation>
     </message>
     <message>
-        <location line="+520"/>
+        <location line="+531"/>
         <source>Place (%)</source>
         <translation>Stelle (%)</translation>
     </message>
     <message>
-        <location line="-835"/>
+        <location line="-847"/>
         <source>Single edge</source>
         <translation>Einzelne Kante</translation>
     </message>
     <message>
-        <location line="+311"/>
+        <location line="+312"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Bei veränderlichem Radius darf vorerst kein Punkt größer sein als der größte tangentiale Radius (%s)</translation>
     </message>
@@ -2312,7 +2312,17 @@
         <translation>Das ist keine ebene Fläche oder Ebene, die hier verwendet werden kann.</translation>
     </message>
     <message>
-        <location line="+286"/>
+        <location line="+296"/>
+        <source>Only the selected segment</source>
+        <translation>Nur das ausgewählte Segment</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rounds only the edges in the list. Off: the fillet also follows the edges that run smoothly on from them</source>
+        <translation>Verrundet nur die Kanten in der Liste. Aus: Die Verrundung folgt auch den tangential anschließenden Kanten</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Cutting planes</source>
         <translation>Schnittebenen</translation>
     </message>
@@ -2342,7 +2352,7 @@
         <translation>Die zu verrundenden Kanten in der 3D-Ansicht anklicken.</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1036"/>
         <source>Loop</source>
         <translation>Schleife</translation>
     </message>

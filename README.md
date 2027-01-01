@@ -145,6 +145,8 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 - **Extended corner:** on an outer edge the two faces are taken as if they went on. A pocket or groove inside the rounded corner does
   not matter as long as the ball still touches both faces somewhere, and a floor at the end of the edge, also a rounded one, is
   extended and ends the fillet.
+- **Only the selected segment:** a fillet normally follows the edges that run smoothly on from the one you clicked. With this box ticked
+  it stays on the edges in the list and ends square at their ends.
 - **Cutting planes:** *Pick plane* takes a flat face, a datum plane or an origin plane. With one plane the fillet is made on one side
   of it, with two planes between them, and the edge stays sharp outside; *Other side* swaps that. Only the part of the body between the
   planes is calculated, so a difficult place outside cannot spoil the result. When a plane moves, the fillet follows.
@@ -369,8 +371,8 @@ tıklayın ya da önce seçin. Kenarın iki yüzünde birer ok var, topun yüze 
 çift tıklayınca oraya bir yarıçap noktası konur. Kenarın yanında çıkan *Loop* düğmesi bütün halkayı seçer. Yarıçap yüze sığmazsa önce
 biten yüzün kenarı yerinde kalır, top ona dokunur, öteki yüze teğet kalır; yüz yumuşakça sürüyorsa top da yuvarlanmaya devam eder.
 Paneldeki *En büyük teğet yarıçap* iki yüze birden teğet kalan sınırı gösterir, *Uygula* onu verir. Karşılıklı iki kenarda genişliğin
-yarısı yarım daire, fazlası sivri sırt yapar. Yüz adları korunur; Linear / Polar Pattern ve Mirrored fillet'i kopyalar. *Kesme
-düzlemleri* fillet'i iki düzlemin arasında ya da tek düzlemin bir yanında bitirir, dışarıda kenar keskin kalır; *Öteki yan* tersine
+yarısı yarım daire, fazlası sivri sırt yapar. Yüz adları korunur; Linear / Polar Pattern ve Mirrored fillet'i kopyalar. *Yalnız seçili
+parça* işaretliyse fillet teğet komşulara geçmez, yalnız listedeki kenarlarda kalır. *Kesme düzlemleri* fillet'i iki düzlemin arasında ya da tek düzlemin bir yanında bitirir, dışarıda kenar keskin kalır; *Öteki yan* tersine
 çevirir. Değişken yarıçap şimdilik en büyük teğet yarıçapa kadar çalışır.
 
 **Kubbe (Dome):** bir Body'nin düz yüzünü seçip düğmeye basın, *Yükseklik* verin; yüz, kenarlarda komşu yüzlere teğet bir

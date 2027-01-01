@@ -16,6 +16,7 @@
   the upright edges of the boss, so the fillets meet on that edge. Straight, slanted and conical shapes work.
   Outer edges, at any angle: the fillet is made on the extended corner and cut from the body, so a pocket inside the corner or a rounded floor at the
   end of the edge no longer stops it.
+  *Only the selected segment*: the fillet stays on the selected edges instead of following the edges that run smoothly on from them.
   Cutting planes: pick one or two planes (flat face, datum or origin plane) and the fillet is made only on one side of the plane, between
   the two, or outside them; the edge stays sharp elsewhere.
   A radius that ends exactly where the face ends (0.6 mm on a 0.6 mm strip) works. Long chains on bodies with many faces no longer
