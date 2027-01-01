@@ -151,6 +151,8 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 - **Cutting planes:** *Pick plane* takes a flat face, a datum plane or an origin plane. With one plane the fillet is made on one side
   of it, with two planes between them, and the edge stays sharp outside; *Other side* swaps that. Only the part of the body between the
   planes is calculated, so a difficult place outside cannot spoil the result. When a plane moves, the fillet follows.
+- **Floor that runs out:** in an inner corner whose flat floor narrows to nothing, or stops at a hole, the fillet is trimmed by walls
+  that rise along the floor's outline.
 - **Two edges facing each other:** half the width gives a full round, more gives a pointed ridge.
 - **Difficult places:** edges that run out to nothing against a round wall, the seam line of a cylinder in the way, and inner
   corners around a rib are solved without FreeCAD's fillet where that one fails.

@@ -9,6 +9,7 @@
 # Topolojik adlar: hesap adsiz ve etiketli bir kopyada yapilir, OCCT'nin gecmisi (hangi yuz hangi kenardan / yuzden)
 # geri okunur ve mapShapes ile asil govdenin adlarina baglanir. Boylece ne gecici belge ne de kenarin bolunmesi adlara
 # karisir: fillet yuzunun adi secilen kenardan, digerleri kendi eski yuzlerinden gelir.
+import copy
 import math
 import re
 import time
@@ -1863,6 +1864,228 @@ def _trimmed(base, jobs):
     return cur
 
 
+SEAM = math.radians(5.0)                   # kesitte bundan az kirilan iki duvar parcasi tek duvar sayilir
+
+
+class _Side(object):
+    """Kesitte koseden baslayan duvar cizgisi: yuz sinirlarina bakmadan puruzsuz suren kenarlar. at(s): (nokta, teget)."""
+
+    def __init__(self, first, p, rest, room, loose):
+        self.parts, self.L, used = [], 0.0, []
+        e, q, t = first, p, None
+        while e is not None and self.L < room:
+            fwd = e.valueAt(e.FirstParameter).distanceToPoint(q) <= e.valueAt(e.LastParameter).distanceToPoint(q)
+            self.parts.append((e, fwd, self.L, e.Length))
+            self.L += e.Length
+            used.append(e)
+            u = e.LastParameter if fwd else e.FirstParameter
+            q, t = e.valueAt(u), e.tangentAt(u) * (1 if fwd else -1)
+            e = None
+            for x in rest:
+                if any(x.isSame(y) for y in used):
+                    continue
+                for v, k in ((x.FirstParameter, 1), (x.LastParameter, -1)):
+                    if e is None and x.valueAt(v).distanceToPoint(q) < loose and (x.tangentAt(v) * k).getAngle(t) < SEAM:
+                        e = x
+
+    def at(self, s):
+        s = min(max(s, 0.0), self.L)
+        e, fwd, s0, n = next(x for x in reversed(self.parts) if s >= x[2] - 1e-12)
+        u = e.getParameterByLength(min(max(s - s0 if fwd else n - s + s0, 0.0), n))
+        return e.valueAt(u), e.tangentAt(u).normalize() * (1 if fwd else -1)
+
+    def upto(self, s):
+        """Koseden s'ye kadarki kenarlar."""
+        out = []
+        for e, fwd, s0, n in self.parts:
+            d = min(s - s0, n)
+            if d > 1e-7:
+                a = e.getParameterByLength(0.0 if fwd else n - d)
+                b = e.getParameterByLength(d if fwd else n)
+                out.append(e.Curve.toShape(a, b))
+        return out
+
+
+def _profiled(base, jobs, ask=False):
+    """Duz kenar, ona paralel duvarlar: fillet kesitte cozulur. Duvari bolen yuz sinirlari (ayni duzlemde ya da yumusak suren)
+    topu durdurmaz. Uclarda kenara dik duz yuz olmali. ask: yalniz, top ilk yuzun disina tasiyor mu. (sekil, gecmis) ya da None."""
+    cur, over = None, False
+    for ch, law in jobs:
+        if ch.closed or not law.constant or len(ch.items) != 1:
+            return None
+        e, R = ch.edges[ch.items[0][0]], law.R[0]
+        if not _straight(e):
+            return None
+        q, _t, a, b, inner, F = _faces_at(base, e)
+        (p0, t), p1 = ch.at(0.0), ch.at(ch.L)[0]
+        t = V(t).normalize()
+        for p in (p0, p1):                                 # uctaki yuzler: kenara dik
+            ends = [f for f in base.Faces if not any(f.isSame(g) for g in F) and f.distToShape(Part.Vertex(p))[0] < 1e-6]
+            if not any(abs(f.normalAt(*f.Surface.parameter(p)).dot(t)) > 1 - 1e-6 for f in ends):
+                return None
+        first = []
+        loose = min(max([1e-5] + [1.1 * v.Tolerance for v in e.Vertexes]), 0.01)     # Pocket'in kosesi 0.00005 mm acik olabiliyor (olculdu)
+        for p in (p0, p1):                                 # duvarlarin uc duzlemindeki kendi kenarlari: kesitten daha kesin
+            W = [x.translated(q - p) for x in base.Edges if not x.Degenerated and all(
+                abs((x.valueAt(x.FirstParameter + (x.LastParameter - x.FirstParameter) * k / 4) - p).dot(t)) < 1e-6 for k in range(5))]
+            first = [x for x in W if min(x.valueAt(u).distanceToPoint(q) for u in x.ParameterRange) < loose]
+            if len(first) == 2:
+                break
+        if len(first) != 2:
+            return None
+        room = 4.0 * R * max(1.0, _spread(base, ch))
+        A, B = (_Side(x, q, W, room, loose) for x in first)
+        mid = (a + b) * (1 if inner else -1)               # topun bulundugu yan
+
+        def centre(S, s):
+            p, d = S.at(s)
+            n = t.cross(d)
+            if n.dot(S.turn) < 0:
+                n = n * -1
+            return p + n * R, p, d
+        for S, O in ((A, B), (B, A)):                      # kesitte duvarin top tarafina bakan dikmesi
+            S.turn = t.cross(S.at(0.0)[1])
+            if S.turn.dot(mid) < 0:
+                S.turn = S.turn * -1
+        # iki duvarin R kadar oteleri nerede kesisiyor: once kaba, sonra ince
+        N = 60
+        PA, PB = ([centre(S, S.L * k / N)[0] for k in range(N + 1)] for S in (A, B))
+        u = t.cross(V(1, 0, 0) if abs(t.x) < 0.9 else V(0, 1, 0)).normalize()
+        w = t.cross(u)
+        hit = None
+        for i in range(N):
+            for j in range(N):
+                x, y, z = PA[i + 1] - PA[i], PB[j + 1] - PB[j], PB[j] - PA[i]
+                D = x.dot(u) * y.dot(w) - x.dot(w) * y.dot(u)
+                if abs(D) < 1e-15:
+                    continue
+                f = (z.dot(u) * y.dot(w) - z.dot(w) * y.dot(u)) / D
+                g = (z.dot(u) * x.dot(w) - z.dot(w) * x.dot(u)) / D
+                if -1e-9 <= f <= 1 + 1e-9 and -1e-9 <= g <= 1 + 1e-9 and (hit is None or i + j < hit[0]):
+                    hit = (i + j, A.L * (i + f) / N, B.L * (j + g) / N)
+        if hit is None:
+            return None
+        s, r = hit[1:]
+        for _k in range(40):
+            (c0, _p, _d), (c1, _q, _e) = centre(A, s), centre(B, r)
+            z = c1 - c0
+            if z.Length < 1e-10:
+                break
+            h = 1e-6 * R
+            x, y = (centre(A, s + h)[0] - centre(A, s - h)[0]) * (0.5 / h), (centre(B, r + h)[0] - centre(B, r - h)[0]) * (0.5 / h)
+            D = x.dot(u) * y.dot(w) - x.dot(w) * y.dot(u)
+            if abs(D) < 1e-15:
+                return None
+            s += (z.dot(u) * y.dot(w) - z.dot(w) * y.dot(u)) / D
+            r += (z.dot(u) * x.dot(w) - z.dot(w) * x.dot(u)) / D
+        (c0, pa, _d), (c1, pb, _e) = centre(A, s), centre(B, r)
+        if (c1 - c0).Length > 1e-7 or not 0 < s < A.L or not 0 < r < B.L:
+            return None
+        if Part.Vertex(c0).distToShape(Part.makeCompound(W))[0] < R - 1e-5:         # top baska bir duvara giriyor
+            return None
+        # gevsek kosede OCCT uzun uzun deneyip vazgeciyor: orada da bu kural one gecer
+        over = over or loose > 1e-4 or s > A.parts[0][3] - 1e-6 or r > B.parts[0][3] - 1e-6
+        if ask:
+            continue
+        far = c0 + (q - c0).normalize() * R
+        g = A.at(0.0)[0] - B.at(0.0)[0]                    # aciklik: B tarafi A'nin ucuna tasinir
+        ring = A.upto(s) + [Part.Arc(pa, far, pb + g).toShape()] + [x.translated(g) for x in B.upto(r)]
+        face = Part.Face(Part.Wire(Part.__sortEdges__(ring)))
+        if not face.isValid():
+            return None
+        bit = face.translated(t * -(q - p0).dot(t)).extrude(p1 - p0)
+        if bit.Volume < 0:
+            bit.reverse()
+        same = _bare(base, 0).common(_bare(bit, 0)).Volume
+        if abs(same - (0.0 if inner else bit.Volume)) > 1e-4 * bit.Volume:           # dolgu boslukta, pay malzemede olmali
+            return None
+        src = base if cur is None else cur[0]
+        for fuzzy in (0.0, 2.0 * loose) if inner else (0.0,):
+            got = _apply(src, bit, list(ch.edges.items()), inner, fuzzy, merge="quick")
+            if got is not None and usable(got[0]) and \
+                    abs(abs(got[0].Volume - src.Volume) - bit.Volume) < max(1e-3 * bit.Volume, 1e-6 * src.Volume):
+                break
+        else:
+            return None
+        if cur is not None:                                # kenar adlari hep asil govdenin; oteki adlar zincirlenir
+            got = (got[0], {k: v if v[1] and v[0].startswith("Edge") else cur[1][v[0]] for k, v in got[1].items()
+                            if v[1] and v[0].startswith("Edge") or v[0] in cur[1]})
+        cur = got
+    return over if ask else cur
+
+
+def _outlined(base, jobs):
+    """Ic kose, duz zemin ve ona dik duvarlar; zemin bir ucta sifira iniyor ya da bir delikte bitiyor. Zemin her yana uzatilir, fillet
+    sade govdede yapilir (zincir uclarindan tegetle surer), dolgu zeminin kendi cizgisinden yukari cikan duvarla kirpilir."""
+    cur = None
+    for ch, law in jobs:
+        if ch.closed or not law.constant:
+            return None
+        R = law.R[0]
+        I = [_faces_at(base, ch.edges[x[0]]) for x in ch.items]
+        if any(not x[4] or len(x[5]) != 2 for x in I):
+            return None
+        E = [ch.edges[x[0]] for x in ch.items]
+        q = ch.at(ch.L / 2)[0]
+        bit = None
+        for f in [g for g in I[0][5] if _level(g) and all(any(g.isSame(h) for h in x[5]) for x in I)]:
+            n = next(m for m, g in zip(I[0][2:4], I[0][5]) if g.isSame(f))
+            rest = [next(g for g in x[5] if not g.isSame(f)) for x in I]
+            if any(abs(g.normalAt(*g.Surface.parameter(x[0])).dot(n)) > 1e-6 for g, x in zip(rest, I)):
+                continue
+            (p0, t0), (p1, t1) = ch.at(0.0), ch.at(ch.L)
+            far = 4.0 * R
+            line = Part.Wire(Part.__sortEdges__([Part.makeLine(p0 - t0 * far, p0)] + [e.copy() for e in E]
+                                                + [Part.makeLine(p1, p1 + t1 * far)]))
+            near_ = min(range(len(E)), key=lambda i: E[i].distToShape(Part.Vertex(q))[0])
+            out = rest[near_].normalAt(*rest[near_].Surface.parameter(q))
+            big = line.BoundBox.DiagonalLength + 20.0 * R
+            plate = Part.makeBox(2 * big, 2 * big, 2 * R, V(-big, -big, -2 * R))
+            plate.Placement = App.Placement(q, App.Rotation(V(0, 0, 1), n))
+            for deep in (3.0 * R, 1.5 * R, 0.5 * R, -3.0 * R, -1.5 * R, -0.5 * R):        # duvar: cizginin malzeme yanindaki seridi
+                try:
+                    strip = line.makeOffset2D(deep, join=0, fill=True, openResult=True).Faces[0]
+                    if not strip.isValid() or not _on(strip, q - out * (0.5 * abs(deep)), 1e-4):
+                        continue
+                    plain = plate.fuse(strip.extrude(n * (3.0 * R))).removeSplitter()
+                except Exception:
+                    continue
+                if len(plain.Solids) != 1:
+                    continue
+                plain = _bare(plain.Solids[0], 1)
+                mids = [Part.Vertex(e.valueAt(sum(e.ParameterRange) / 2)) for e in E]
+                idx = [i for i, e in enumerate(plain.Edges) if not e.Degenerated and _sharp(plain, e) and any(
+                    e.distToShape(m)[0] < 1e-6 for m in mids) and all(abs((v.Point - q).dot(n)) < 1e-6 for v in e.Vertexes)]
+                if not idx:
+                    continue
+                done = _direct(plain, [(c, Law(c, [], R)) for c in chains(plain, idx)])
+                if done is None or not usable(done[0]):
+                    continue
+                fill = _bare(done[0], 0).cut(_bare(plain, 0)).common(_bare(f.copy().extrude(n * (2.0 * R)), 0))
+                for p, t in ((p0, t0 * -1), (p1, t1)):     # zemin zincirin ucundan sonra da suruyor: dolgu uzatilmaz, orada biter
+                    if _on(f, p + t * (0.02 * R), 1e-6):
+                        end = Part.makeBox(2 * big, 2 * big, 2 * big, V(-big, -big, 0))
+                        end.Placement = App.Placement(p, App.Rotation(V(0, 0, 1), t * -1))
+                        fill = fill.common(end)
+                S = [x for x in fill.Solids if x.isValid() and x.Volume > 1e-9 and any(x.distToShape(m)[0] < 1e-5 for m in mids)]
+                if len(S) == 1:
+                    bit = S[0]
+                    break
+            if bit is not None:
+                break
+        if bit is None:
+            return None
+        src = base if cur is None else cur[0]
+        got = _apply(src, bit, list(ch.edges.items()), True, merge="quick")
+        if got is None or not usable(got[0]) or abs(got[0].Volume - src.Volume - bit.Volume) > 1e-3 * bit.Volume:
+            return None
+        if cur is not None:                                # kenar adlari hep asil govdenin; oteki adlar zincirlenir
+            got = (got[0], {k: v if v[1] and v[0].startswith("Edge") else cur[1][v[0]] for k, v in got[1].items()
+                            if v[1] and v[0].startswith("Edge") or v[0] in cur[1]})
+        cur = got
+    return cur
+
+
 def _outer_first(base, jobs):
     """Dis kenarlar once. OCCT'nin sonucu kenarlarin verilis sirasina bagli; dis kenar onceyken hacim beklenene daha
     yakin (olculdu) ve sonuc tiklama sirasina bagli kalmaz."""
@@ -1960,7 +2183,7 @@ def solve(base, jobs, last=False, watch=None):
     if any(ch.extend for ch, _law in jobs):
         return _extended(base, jobs, watch)
     if any(ch.cut for ch, _law in jobs):
-        return _windowed(base, jobs, watch)
+        return _segment(base, jobs, watch) if any(any(ch.stops) for ch, _law in jobs) else _windowed(base, jobs, watch)
     first = None
     jobs = _outer_first(base, jobs)
     for ch, _law in jobs:
@@ -2007,6 +2230,20 @@ def solve(base, jobs, last=False, watch=None):
         # yaricap bir yerde yuze sigmiyorsa once bu kural (top yuze baska yerde degiyorsa gecerli), degilse yedek
         ways.insert(0 if wide else min(1, len(ways)), own)
         rim = rim and not wide
+    line = flat = None
+    if not last:
+        def flat():
+            return _profiled(base, jobs)
+        try:
+            jump = _profiled(base, jobs, True)
+        except Exception:
+            jump = None
+        if jump is not None:                               # top bir yuz sinirini asiyorsa bu kural one gecer: OCCT orada duruyor
+            ways.insert(0 if jump else min(1, len(ways)), flat)
+
+        def line():
+            return _outlined(base, jobs)
+        ways.append(line)
     for k, way in enumerate(ways):
         if watch is not None:
             if k in watch.skip:
@@ -2016,7 +2253,7 @@ def solve(base, jobs, last=False, watch=None):
             res = way()
         except Exception:                                  # bir yol patlarsa siradaki denenir
             res = None
-        if res is None or way is not own and not _fits(base, res[0], near if way is trim else jobs) or not usable(res[0]):
+        if res is None or way not in (own, line, flat) and not _fits(base, res[0], near if way is trim else jobs) or not usable(res[0]):
             continue
         if first is None:
             first = (res[0], res[1], False)
@@ -2377,7 +2614,7 @@ def _long_tool(base, ch, law):
     return for_mid[0] if len(for_mid) == 1 else None
 
 
-def _extended(base, jobs, watch=None):
+def _extended(base, jobs, watch=None, way=0):
     """Uzatilmis parcalar: her birinin kesicisi govdeden alinir; yalniz secili kenara degen parca (arkadaki baska cikintiya
     dokunulmaz). Ic kose zincirleri once, kendi yollariyla. (adsiz sekil, gecmisi, siki denetim) ya da None."""
     rest = [j for j in jobs if not j[0].extend]
@@ -2387,9 +2624,9 @@ def _extended(base, jobs, watch=None):
         if cur is None:
             return None
     if watch is not None:
-        if 0 in watch.skip:
+        if way in watch.skip:
             return None
-        watch.way(0)
+        watch.way(way)
     for ch, law in [j for j in jobs if j[0].extend]:
         tool = _long_tool(base, ch, law)
         if tool is None:
@@ -2428,6 +2665,36 @@ def _extended(base, jobs, watch=None):
         return first[0], first[1], True
     tidy = _tidy(first[:2])
     return (tidy[0], tidy[1], True) if tidy[0] is not first[0] else first
+
+
+def _segment(base, jobs, watch=None):
+    """Yalniz secili parca. Iki ucu da teget komsuda duran dis kenarda uzatilmis kesici (_long_tool) uclardaki duzlemlerde kirpilir:
+    hizli ve saglam. Digerlerinde, ya da olmazsa, govdenin o bolgesinde fillet (_windowed); o da olmazsa yine kesici."""
+    def tool():
+        J = []
+        for ch, law in jobs:
+            c = copy.copy(ch)
+            c.extend = True
+            J.append((c, law))
+        return _extended(base, J, watch, TOOL_WAY)
+    outer = not any(_faces_at(base, e)[4] for ch, _l in jobs for e in ch.edges.values())
+    easy = False
+    if outer and all(all(ch.stops) for ch, _l in jobs):    # top iki yuze de degiyorsa iki yol ayni sonucu verir
+        try:
+            big = largest(base, [ch for ch, _l in jobs])
+            easy = big is not None and max(max(law.R) for _c, law in jobs) <= big
+        except Exception:
+            easy = False
+    first = tool() if easy else None
+    if first is not None and first[2]:
+        return first
+    got = _windowed(base, jobs, watch)
+    if got is None and outer and not easy:
+        got = tool()
+    return got if got is not None and (got[2] or first is None) else first
+
+
+TOOL_WAY = 900000                          # watch: kesici yolunun sirasi, parcalarinkiyle karismasin
 
 
 def _stopped(ch, cut):

@@ -353,6 +353,53 @@ o = fillet(b, f, [touching(walled, 0, 20, 30)], 4.0)
 o.OnlySelected = o.Extended = True
 doc.recompute()
 check("extended segment stops at a wall", good(o) and near(walled.Volume - o.Shape.Volume, rolled(bar, 4.0)))
+# a pocket whose flat wall is split by two lines: the fillet runs on over them
+pit = Part.makeBox(60, 40, 20).cut(Part.makeBox(40, 20, 5, V(10, 10, 15)))
+pit = pit.generalFuse([Part.makeLine(V(10, y_, 15), V(10, y_, 20)) for y_ in (13.0, 27.0)])[0].Solids[0]
+walls = [x for x in pit.Faces if abs(x.CenterOfMass.x - 10) < 1e-6 and x.BoundBox.XLength < 1e-6]
+corner_ = [touching(pit, 10, y_, 17.5) for y_ in (10, 30)]
+doc, b, f = body(pit)
+o = fillet(b, f, corner_, 2.0)
+for r_ in (2.0, 6.0, 9.5):
+    o.Radius = r_
+    doc.recompute()
+    check("pocket wall split by lines, %g mm" % r_, len(walls) == 3 and good(o)
+          and near(o.Shape.Volume - pit.Volume, 2 * SQUARE * r_ * r_ * 5), "%.3f mm3" % (o.Shape.Volume - pit.Volume))
+
+# a thick head on a thin web: the web's face runs out to nothing between two walls at one end and stops at a hole at the other
+def on(c_, r_, a_):
+    return V(c_[0] + r_ * math.cos(math.radians(a_)), c_[1] + r_ * math.sin(math.radians(a_)), 0)
+
+
+def bow(c_, r_, a_, b_):
+    return Part.Arc(on(c_, r_, a_), on(c_, r_, (a_ + b_) / 2), on(c_, r_, b_)).toShape()
+
+
+def line_(a_, b_):
+    return Part.makeLine(a_, b_)
+
+
+mid_ = (44 * math.cos(math.radians(262)), 44 * math.sin(math.radians(262)))
+neck = (75 * math.cos(math.radians(200)), 75 * math.sin(math.radians(200)))
+low = -90.0
+p_, q_, edge_ = on(mid_, 14, -20), on((0, 0), 30, -10), on(neck, 45, low)
+head = Part.Face(Part.Wire([bow((0, 0), 30, 200, 262), bow(mid_, 14, 82, -20), line_(p_, V(p_.x - 4, -75, 0)),
+                            line_(V(p_.x - 4, -75, 0), V(p_.x + 16, -75, 0)), line_(V(p_.x + 16, -75, 0), q_),
+                            bow((0, 0), 30, -10, 200)])).extrude(V(0, 0, 14))
+web = Part.Face(Part.Wire([bow(neck, 45, 20, low), line_(edge_, V(p_.x + 16, -75, 0)), line_(V(p_.x + 16, -75, 0), q_),
+                           bow((0, 0), 30, -10, 200)])).extrude(V(0, 0, 5)).translated(V(0, 0, 4.5))
+for name, hole in (("open end", None), ("hole at the end", Part.makeCylinder(13, 30, V(mid_[0] + 4, mid_[1] - 3, 0)))):
+    part = head.fuse([web if hole is None else web.cut(hole.cut(head)), Part.makeBox(110, 18, 40, V(-70, -91, -10))]).removeSplitter().Solids[0]
+    green = next("Edge%d" % i for i, e in enumerate(part.Edges, 1) if abs(e.BoundBox.ZMax - 9.5) < 1e-6 and e.BoundBox.ZLength < 1e-6
+                 and "Circle" in e.Curve.TypeId and abs(e.Curve.Radius - 30) < 1e-6)
+    doc, b, f = body(part)
+    o = fillet(b, f, [green], 1.0)
+    for r_ in (1.0, 3.0):
+        o.Radius = r_
+        doc.recompute()
+        got = o.Shape.Volume - part.Volume
+        whole_ = SQUARE * r_ * r_ * mf.read(o)[0][0].L
+        check("thick head on a web, %s, %g mm" % (name, r_), good(o) and 0.6 * whole_ < got < 1.1 * whole_, "%.2f of %.2f mm3" % (got, whole_))
 slot_ = Part.Face(Part.Wire([Part.Arc(V(0, -10, 0), V(-10, 0, 0), V(0, 10, 0)).toShape(), Part.makeLine(V(0, 10, 0), V(30, 10, 0)),
                              Part.Arc(V(30, 10, 0), V(40, 0, 0), V(30, -10, 0)).toShape(),
                              Part.makeLine(V(30, -10, 0), V(0, -10, 0))])).extrude(V(0, 0, 12))
