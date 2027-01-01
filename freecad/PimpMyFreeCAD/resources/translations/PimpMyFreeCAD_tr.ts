@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+360"/>
+        <location filename="../../bodysweep_feature.py" line="+382"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Gövde Süpürme (Analitik): destek yüzü desteklenmiyor; kaldırın ya da başka yöntem kullanın</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-354"/>
+        <location filename="../../bodysweep_feature.py" line="-376"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Gövde Süpürme: aletin katısı yok</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+294"/>
+        <location line="+316"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Gövde Süpürme: alete %.3f mm boşluk verilemedi</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-312"/>
-        <location line="+214"/>
+        <location filename="../../bodysweep_feature.py" line="-334"/>
+        <location line="+236"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Gövde Süpürme: yol okunamadı</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-212"/>
+        <location filename="../../bodysweep_feature.py" line="-234"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Gövde Süpürme: yolu seçin (kenarlar ya da sketch)</translation>
     </message>
@@ -291,7 +291,12 @@
         <translation>Kesin: uçlar birleştirilemedi, sonuç %d parça</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+3"/>
+        <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
+        <translation>Body Sweep (Exact): sonuç doğru şekil değil; başka bir yöntem kullanın</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (Analitik): negatif ofset desteklenmez; pozitif ofset ya da başka bir yöntem kullanın</translation>
     </message>
@@ -2130,7 +2135,7 @@
         <translation>Uzunluk: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2658"/>
+        <location filename="../../magicfillet.py" line="+2669"/>
         <location line="+632"/>
         <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>

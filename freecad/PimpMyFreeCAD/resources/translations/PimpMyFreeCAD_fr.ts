@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+360"/>
+        <location filename="../../bodysweep_feature.py" line="+382"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analytique) : une face d&apos;appui n&apos;est pas prise en charge ; retirez-la ou utilisez une autre méthode</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-354"/>
+        <location filename="../../bodysweep_feature.py" line="-376"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep : l&apos;outil n&apos;a pas de solide</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+294"/>
+        <location line="+316"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep : impossible de décaler l&apos;outil de %.3f mm</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-312"/>
-        <location line="+214"/>
+        <location filename="../../bodysweep_feature.py" line="-334"/>
+        <location line="+236"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep : impossible de lire la trajectoire</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-212"/>
+        <location filename="../../bodysweep_feature.py" line="-234"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep : sélectionnez la trajectoire (arêtes ou une esquisse)</translation>
     </message>
@@ -291,7 +291,12 @@
         <translation>Exact : les extrémités n’ont pas pu être assemblées, le résultat est en %d morceaux</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+3"/>
+        <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
+        <translation>Body Sweep (Exact) : le résultat n&apos;a pas la bonne forme ; utilisez une autre méthode</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (Analytique) : un décalage négatif n&apos;est pas pris en charge ; utilisez un décalage positif ou une autre méthode</translation>
     </message>
@@ -2130,7 +2135,7 @@
         <translation>Longueur : %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2658"/>
+        <location filename="../../magicfillet.py" line="+2669"/>
         <location line="+632"/>
         <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>

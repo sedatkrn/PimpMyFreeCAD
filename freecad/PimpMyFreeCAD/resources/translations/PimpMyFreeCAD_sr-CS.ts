@@ -68,7 +68,7 @@
     </message>
     <message>
         <location line="+96"/>
-        <location filename="../../bodysweep_feature.py" line="+360"/>
+        <location filename="../../bodysweep_feature.py" line="+382"/>
         <source>Body Sweep (Analytic): a support face is not supported; remove it or use another method</source>
         <translation>Body Sweep (Analitički): oslonačko lice nije podržano; uklonite ga ili koristite drugu metodu</translation>
     </message>
@@ -95,7 +95,7 @@
     </message>
     <message>
         <location line="-2"/>
-        <location filename="../../bodysweep_feature.py" line="-354"/>
+        <location filename="../../bodysweep_feature.py" line="-376"/>
         <source>Body Sweep: the tool has no solid</source>
         <translation>Body Sweep: alat nema puno telo</translation>
     </message>
@@ -243,20 +243,20 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+294"/>
+        <location line="+316"/>
         <location line="+36"/>
         <source>Body Sweep: the tool could not be offset by %.3f mm</source>
         <translation>Body Sweep: alat nije moguće pomeriti za %.3f mm</translation>
     </message>
     <message>
         <location filename="../../bodysweep_arcs.py" line="-100"/>
-        <location filename="../../bodysweep_feature.py" line="-312"/>
-        <location line="+214"/>
+        <location filename="../../bodysweep_feature.py" line="-334"/>
+        <location line="+236"/>
         <source>Body Sweep: the path could not be read</source>
         <translation>Body Sweep: putanju nije moguće pročitati</translation>
     </message>
     <message>
-        <location filename="../../bodysweep_feature.py" line="-212"/>
+        <location filename="../../bodysweep_feature.py" line="-234"/>
         <source>Body Sweep: select the path (edges or a sketch)</source>
         <translation>Body Sweep: izaberite putanju (ivice ili skicu)</translation>
     </message>
@@ -291,7 +291,12 @@
         <translation>Tačno: krajevi nisu mogli da se spoje, rezultat ima %d delova</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+3"/>
+        <source>Body Sweep (Exact): the result is not the right shape; use another method</source>
+        <translation>Body Sweep (Exact): rezultat nema ispravan oblik; koristite drugu metodu</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Body Sweep (Analytic): a negative offset is not supported; use a positive offset or another method</source>
         <translation>Body Sweep (Analitički): negativan pomak nije podržan; koristite pozitivan pomak ili drugu metodu</translation>
     </message>
@@ -2130,7 +2135,7 @@
         <translation>Dužina: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2658"/>
+        <location filename="../../magicfillet.py" line="+2669"/>
         <location line="+632"/>
         <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>

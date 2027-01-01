@@ -311,7 +311,29 @@ def _compute_exact(tool, edges, sup, p, progress=None, cancel=None):
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the sweep gave no solid")
     if len(res.Solids) > 1:
         LAST_NOTES.append(translate("PimpMyFreeCAD", "Exact: the ends could not be joined, the result is in %d pieces") % len(res.Solids))
-    return res.Solids[0] if len(res.Solids) == 1 else res
+        return res
+    if _not_the_sweep(tool, edges, sup, p, res.Solids[0]):
+        return translate("PimpMyFreeCAD", "Body Sweep (Exact): the result is not the right shape; use another method")
+    return res.Solids[0]
+
+
+def _not_the_sweep(tool, edges, sup, p, sol):
+    """The solid against the moving tool (bodysweep_check): with curved turned tools the Exact method can close a valid solid
+    that lacks up to a fifth of the volume."""
+    from .bodysweep_check import wrong
+    from .bodysweep_motion import ToolMotion
+    try:
+        m = ToolMotion(tool, edges, orient=p.get("orient", "z"), support=sup, twist_deg=p.get("twist_deg", 0.0))
+        if m.jump:                                         # closed path, twist not a whole turn: nothing to compare with
+            return False
+
+        def pose(s):
+            o, M = m._frame(s)
+            return M @ m.M0.T, o
+        return wrong(tool, sol, pose, m.L) is not None
+    except Exception as e:                                 # the check itself could not be made: the result stays as before
+        App.Console.PrintLog("Body Sweep: the shape check did not run (%s)\n" % e)
+        return False
 
 
 def compute_analytic(tool, edges, sup, p, cancel=None, progress=None):

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2027-01-01)
 
 - **New tool: Magic Fillet (PartDesign).** Rounds edges with one radius or with a radius that changes along the edge: put points on
   the edge and give each its own radius, with arrows on both faces or in the panel. Edges that run smoothly into each other
@@ -22,12 +22,16 @@
   freeze the panel: a chain of 65 edges on a body with 757 faces took a minute per click.
 
 - **FreeCAD 1.0 and 1.1:** tested on 1.0.0 and 1.1.3. Magic Fillet did not compute and its panel did not open there; both work now.
+  The faces of a Magic Fillet get no topological names on these two versions, so later steps can lose their place there.
   A pattern of a Magic Pad cut gave no copies and no message; it now stops with an error, as these versions cannot copy a cut there.
 - **README:** Body Sweep needs scipy and shapely, *Up to body* of Magic Pad needs shapely; the tools are in the PartDesign and Part
   toolbars only if you choose so; the matcap is off at every start.
 
 - **Fix (Body Sweep): "Discretization of edge failed"** with a ball, a cone tip or any turned tool that ends on its axis. All three
   methods stopped before they started.
+- **Body Sweep, Exact: a wrong shape is no longer passed as valid.** With turned tools with a curved side (bullet, spindle) the solid
+  could lack up to a fifth of its volume without a message. The result is now compared with the moving tool and rejected when it
+  is wrong; Analytic makes these shapes on flat paths.
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and
   3D paths, paths with corners, twist, World Z and offset, usually in under a second. New module `bodysweep_ball.py`.
 
