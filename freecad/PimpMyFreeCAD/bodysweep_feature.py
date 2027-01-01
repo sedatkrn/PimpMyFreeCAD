@@ -299,15 +299,19 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
 
 def _compute_exact(tool, edges, sup, p, progress=None, cancel=None):
     """The method has lengths of its own (steps, shortest strips) made for tools of some centimetres; a tool of a millimetre lost up
-    to 40 % of its sweep. Small ones are therefore calculated enlarged. A result that is not the sweep is tried once more, larger."""
+    to 40 % of its sweep. Small ones are therefore calculated enlarged. A result that is not the sweep, or in pieces, is tried once more, larger."""
     b = tool.BoundBox
     size = max(b.XLength, b.YLength, b.ZLength)
     notes = len(LAST_NOTES)
     k = max(1.0, 20.0 / size)
     r = _exact_at(k, size, tool, edges, sup, p, progress, cancel)
-    if r is None:
+    if r is None or k > 1.0 and not isinstance(r, str) and len(r.Solids) > 1:      # (an end that did not join: a notch at its seam)
+        first, kept = r, LAST_NOTES[notes:]
         del LAST_NOTES[notes:]
         r = _exact_at(max(4.0 * k, 100.0 / size), size, tool, edges, sup, p, progress, cancel)
+        if first is not None and r != "cancelled" and (r is None or isinstance(r, str) or len(r.Solids) > 1):
+            LAST_NOTES[notes:] = kept
+            return first
     if r is None:
         del LAST_NOTES[notes:]
         return translate("PimpMyFreeCAD", "Body Sweep (Exact): the result is not the right shape; use another method")

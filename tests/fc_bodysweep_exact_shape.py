@@ -63,11 +63,11 @@ for name, tool, path in CASES:
         continue
     got = bc.Inside(bc._mesh(s, (0.005,)))(X)
     miss, more = float((hit & ~got).sum()) / hit.sum(), float((got & ~hit).sum()) / hit.sum()
-    ok = s.isValid() and miss < 0.03 and more < 0.03
+    ok = s.isValid() and len(s.Solids) == 1 and miss < 0.03 and more < 0.03
     if name.startswith("ball"):
         ok = ok and abs(s.Volume / (math.pi * 0.25 * m.L + math.pi / 6) - 1) < 2e-3
     bad += not ok
-    print("%-20s %s missing %.3f, excess %.3f, %d faces, %.1f s" % (name, "ok    " if ok else "FAILED", miss, more, len(s.Faces), time.time() - t0))
+    print("%-20s %s missing %.3f, excess %.3f, %d solids, %d faces, %.1f s" % (name, "ok    " if ok else "FAILED", miss, more, len(s.Solids), len(s.Faces), time.time() - t0))
 print("OK" if not bad else "FAILED: %d" % bad)
 sys.stdout.flush()
 os._exit(1 if bad else 0)
