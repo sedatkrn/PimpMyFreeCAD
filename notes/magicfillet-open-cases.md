@@ -1,4 +1,4 @@
-# Magic Fillet: status and next steps (31 Dec 2026, evening)
+# Magic Fillet: status and next steps (1 Jan 2027)
 
 `main` holds everything below. No release yet.
 
@@ -14,13 +14,17 @@
 
 The calculation runs in `magicfillet_worker.py`, a process of its own.
 
-## Next: cutting planes chosen by the user (author's idea)
+## Done on 1 Jan 2027: cutting planes chosen by the user (author's idea)
 
-- The user picks two planes (flat face, datum plane or origin plane). The fillet is made only between them, outside them the sharp
-  edge goes on. One plane alone should work too.
-- Uses: splitting a long fillet, and keeping it away from a place that gives a wrong result.
-- Proposal, not decided: with one plane the side where the edge was clicked is filleted, an arrow flips it.
-- Proposal: calculate only the part of the body between the planes, so a bad end outside cannot break it. Moving a plane moves the fillet.
+- One or two planes (flat face, datum or origin plane), properties `CutPlanes` and `CutOtherSide`. One plane: the side of the clicked
+  place, otherwise of the longer part. Two planes: between them. *Other side* swaps both.
+- `_windowed` in `magicfillet.py`: the part of the body between the planes is cut out, filleted there, and the change is put on the body.
+- The planes are endless: on a closed loop they also cut the edge on the opposite side.
+- Tried on 24 edges of the difficult models: all pass the strict check, three of them have no fillet at all without the planes.
+
+## Next: names on FreeCAD 1.0 and 1.1
+
+`Shape.mapShapes` gives no names there, so the faces of a Magic Fillet have none (FreeCAD's own fillet has them). Another way is needed.
 
 ## Still open
 
