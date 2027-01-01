@@ -22,7 +22,16 @@ The calculation runs in `magicfillet_worker.py`, a process of its own.
 - The planes are endless: on a closed loop they also cut the edge on the opposite side.
 - Tried on 24 edges of the difficult models: all pass the strict check, three of them have no fillet at all without the planes.
 
-## Next: names on FreeCAD 1.0 and 1.1
+- Later the same day: *Only the selected segment* and *Extended* (`_segment`, `_extended`, `_long_tool`), floors that run out to nothing
+  (`_outlined`), corners whose walls are split by lines (`_profiled`, solved in the cross-section).
+
+## Next: who tightens the tolerances
+
+A body made with Magic Fillet became invalid in memory: edge tolerances of 1e-7 where the saved one has 1e-4, "Unorientable shape" on 11
+faces. It starts at a Magic Fillet step, not at the Pocket after it. `_mended` opens the tolerance in a copy before the calculation, so Magic
+Fillet works on such a body; the cause is not found. Tried without effect: booleans, slice, fix, sew, tessellate, offset, a Pocket.
+
+## Also: names on FreeCAD 1.0 and 1.1
 
 `Shape.mapShapes` gives no names there, so the faces of a Magic Fillet have none (FreeCAD's own fillet has them). Another way is needed.
 
