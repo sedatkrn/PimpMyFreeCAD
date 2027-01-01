@@ -124,7 +124,7 @@ class Client(object):
         self.job = {"base": base, "skip": [], "t0": time.monotonic(), "trouble": False,
                     "check": CHECK + 0.04 * len(base.Faces),
                     "jobs": [{"items": [[int(i), bool(f)] for i, f, _s, _n in ch.items], "closed": bool(ch.closed),
-                              "pts": [[float(s), float(r)] for s, r in law.pts], "radius": float(law.radius), "cut": ch.cut}
+                              "pts": [[float(s), float(r)] for s, r in law.pts], "radius": float(law.radius), "cut": ch.cut, "extend": bool(ch.extend)}
                              for ch, law in jobs]}
         self._send()
 
@@ -311,6 +311,7 @@ def _main(work):
             for j in p["jobs"]:
                 ch = mf.Chain(base, [tuple(x) for x in j["items"]], j["closed"])
                 ch.cut = tuple(tuple(tuple(h) for h in r) for r in j["cut"])
+                ch.extend = j["extend"]
                 jobs.append((ch, mf.Law(ch, [tuple(x) for x in j["pts"]], j["radius"])))
             w = _Watch(work, p["skip"])
             res = mf.solve(base, jobs, watch=w)

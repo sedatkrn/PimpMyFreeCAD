@@ -433,7 +433,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+954"/>
+        <location filename="../../magicfillet_gui.py" line="+959"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -448,7 +448,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+25"/>
+        <location line="+35"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1099,7 +1099,7 @@
         <translation>Ctrl+щелчок по точкам направляющей выбирает несколько: они перемещаются и удаляются вместе</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-35"/>
+        <location filename="../../magicfillet_gui.py" line="-45"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2135,20 +2135,20 @@
         <translation>Длина: %.2f мм</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2758"/>
-        <location line="+632"/>
-        <location filename="../../magicfillet_gui.py" line="+240"/>
+        <location filename="../../magicfillet.py" line="+2908"/>
+        <location line="+634"/>
+        <location filename="../../magicfillet_gui.py" line="+250"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: выберите хотя бы одно ребро</translation>
     </message>
     <message>
-        <location line="-624"/>
-        <location line="+100"/>
+        <location line="-626"/>
+        <location line="+102"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: в теле ещё нет твёрдого тела</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="-113"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: выбранное ребро больше не существует; выберите его заново</translation>
     </message>
@@ -2163,7 +2163,7 @@
         <translation>Magic Fillet: по эту сторону секущих плоскостей нет выбранных рёбер</translation>
     </message>
     <message>
-        <location line="+397"/>
+        <location line="+399"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: радиус должен быть больше нуля</translation>
     </message>
@@ -2215,7 +2215,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-1115"/>
+        <location filename="../../magicfillet_gui.py" line="-1130"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Выбирает весь контур рёбер. Ещё один щелчок — контур другой грани, затем одно ребро</translation>
     </message>
@@ -2231,7 +2231,7 @@
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+510"/>
+        <location filename="../../magicfillet_gui.py" line="+515"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2282,17 +2282,17 @@
         <translation>Рёбра, плавно переходящие друг в друга, считаются одним</translation>
     </message>
     <message>
-        <location line="-546"/>
+        <location line="-551"/>
         <source>%s: works</source>
         <translation>%s: подходит</translation>
     </message>
     <message>
-        <location line="+531"/>
+        <location line="+536"/>
         <source>Place (%)</source>
         <translation>Место (%)</translation>
     </message>
     <message>
-        <location line="-847"/>
+        <location line="-852"/>
         <source>Single edge</source>
         <translation>Одно ребро</translation>
     </message>
@@ -2312,7 +2312,7 @@
         <translation>Это не плоская грань и не плоскость, которую можно здесь использовать.</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+301"/>
         <source>Only the selected segment</source>
         <translation>Только выбранный сегмент</translation>
     </message>
@@ -2322,7 +2322,17 @@
         <translation>Скругляет только рёбра из списка. Выключено: скругление продолжается и по плавно примыкающим рёбрам</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Extended</source>
+        <translation>Продлить</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet of an outer edge runs straight on past both ends of the segment and cuts the sides too, until the body ends or a wall comes</source>
+        <translation>Скругление наружного ребра продолжается прямо за оба конца сегмента и срезает также бока, пока не закончится тело или не встретится стенка</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Cutting planes</source>
         <translation>Секущие плоскости</translation>
     </message>
@@ -2352,7 +2362,7 @@
         <translation>Щёлкните в 3D-виде рёбра, которые нужно скруглить.</translation>
     </message>
     <message>
-        <location line="-1036"/>
+        <location line="-1051"/>
         <source>Loop</source>
         <translation>Контур</translation>
     </message>

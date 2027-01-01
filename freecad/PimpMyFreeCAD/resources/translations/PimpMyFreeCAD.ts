@@ -432,7 +432,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+954"/>
+        <location filename="../../magicfillet_gui.py" line="+959"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -447,7 +447,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+25"/>
+        <location line="+35"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -739,7 +739,7 @@
     </message>
     <message>
         <location line="+10"/>
-        <location filename="../../magicfillet_gui.py" line="-71"/>
+        <location filename="../../magicfillet_gui.py" line="-81"/>
         <source>Magic Fillet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1095,7 +1095,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-838"/>
+        <location filename="../../magicfillet_gui.py" line="-843"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1145,7 +1145,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+256"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1220,7 +1220,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Extended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet of an outer edge runs straight on past both ends of the segment and cuts the sides too, until the body ends or a wall comes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Cutting planes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2270,20 +2280,20 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2755"/>
+        <location filename="../../magicfillet.py" line="+2905"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+632"/>
+        <location line="+634"/>
         <location filename="../../magicfillet_gui.py" line="+62"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-624"/>
-        <location line="+100"/>
+        <location line="-626"/>
+        <location line="+102"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2319,7 +2329,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-443"/>
+        <location line="-445"/>
         <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2329,7 +2339,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+421"/>
+        <location line="+423"/>
         <source>%s: the result is valid, but its strict check did not finish. A slightly different radius is safer.
 </source>
         <translation type="unfinished"></translation>

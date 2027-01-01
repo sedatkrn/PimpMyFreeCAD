@@ -433,7 +433,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+954"/>
+        <location filename="../../magicfillet_gui.py" line="+959"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -448,7 +448,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+25"/>
+        <location line="+35"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1099,7 +1099,7 @@
         <translation>Ctrl+クリックでガイド点を複数選択できます。まとめて移動・削除されます</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-35"/>
+        <location filename="../../magicfillet_gui.py" line="-45"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2135,20 +2135,20 @@
         <translation>長さ: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2758"/>
-        <location line="+632"/>
-        <location filename="../../magicfillet_gui.py" line="+240"/>
+        <location filename="../../magicfillet.py" line="+2908"/>
+        <location line="+634"/>
+        <location filename="../../magicfillet_gui.py" line="+250"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: エッジを1つ以上選択してください</translation>
     </message>
     <message>
-        <location line="-624"/>
-        <location line="+100"/>
+        <location line="-626"/>
+        <location line="+102"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: ボディにまだソリッドがありません</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="-113"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: 選択したエッジがなくなりました。選択し直してください</translation>
     </message>
@@ -2163,7 +2163,7 @@
         <translation>Magic Fillet: 切断平面のこちら側に選択したエッジがありません</translation>
     </message>
     <message>
-        <location line="+397"/>
+        <location line="+399"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: 半径は 0 より大きくしてください</translation>
     </message>
@@ -2215,7 +2215,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-1115"/>
+        <location filename="../../magicfillet_gui.py" line="-1130"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>エッジのループ全体を選択します。もう一度クリックすると反対の面のループ、次に単独のエッジになります</translation>
     </message>
@@ -2231,7 +2231,7 @@
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+510"/>
+        <location filename="../../magicfillet_gui.py" line="+515"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2282,17 +2282,17 @@
         <translation>滑らかにつながるエッジは1つとして数えます</translation>
     </message>
     <message>
-        <location line="-546"/>
+        <location line="-551"/>
         <source>%s: works</source>
         <translation>%s: 使えます</translation>
     </message>
     <message>
-        <location line="+531"/>
+        <location line="+536"/>
         <source>Place (%)</source>
         <translation>位置 (%)</translation>
     </message>
     <message>
-        <location line="-847"/>
+        <location line="-852"/>
         <source>Single edge</source>
         <translation>単独のエッジ</translation>
     </message>
@@ -2312,7 +2312,7 @@
         <translation>ここで使用できる平らな面または平面ではありません。</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+301"/>
         <source>Only the selected segment</source>
         <translation>選択したセグメントのみ</translation>
     </message>
@@ -2322,7 +2322,17 @@
         <translation>リスト内のエッジだけを丸めます。オフの場合、滑らかにつながるエッジにもフィレットが続きます</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Extended</source>
+        <translation>延長</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet of an outer edge runs straight on past both ends of the segment and cuts the sides too, until the body ends or a wall comes</source>
+        <translation>外側エッジのフィレットがセグメントの両端を越えてまっすぐ続き、側面も切り取ります。ボディの端または壁で止まります</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Cutting planes</source>
         <translation>切断平面</translation>
     </message>
@@ -2352,7 +2362,7 @@
         <translation>丸めるエッジを3Dビューでクリックしてください。</translation>
     </message>
     <message>
-        <location line="-1036"/>
+        <location line="-1051"/>
         <source>Loop</source>
         <translation>ループ</translation>
     </message>

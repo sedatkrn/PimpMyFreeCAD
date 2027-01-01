@@ -682,10 +682,15 @@ class Editor(object):
         edge = next(iter(self.jobs[self.cur][0].edges), None) if self.jobs else None
         mine = [i for i in (int(n[4:]) - 1 for n in mf.edge_names(self.obj)) if self.jobs and i in self.jobs[self.cur][0].edges]
         self.obj.OnlySelected = bool(on)
+        self.panel.long.setEnabled(bool(on))
         self._read()
         edge = mine[0] if mine else edge
         self.cur = next((k for k, j in enumerate(self.jobs) if edge in j[0].edges), 0)
         self.sel = self.click = None
+        self.refresh()
+
+    def set_long(self, on):
+        self.obj.Extended = bool(on)
         self.refresh()
 
     def other_side(self):
@@ -958,7 +963,17 @@ class Panel(object):
                                        "run smoothly on from them"))
         self.only.setChecked(mf.only_selected(ed.obj))
         self.only.toggled.connect(ed.set_only)
-        v.addWidget(self.only)
+        self.long = QtWidgets.QCheckBox(translate("PimpMyFreeCAD", "Extended"))
+        self.long.setToolTip(translate("PimpMyFreeCAD", "The fillet of an outer edge runs straight on past both ends of the segment "
+                                       "and cuts the sides too, until the body ends or a wall comes"))
+        self.long.setChecked(ed.obj.Extended)
+        self.long.setEnabled(mf.only_selected(ed.obj))
+        self.long.toggled.connect(ed.set_long)
+        row = QtWidgets.QHBoxLayout()
+        row.addWidget(self.only)
+        row.addWidget(self.long)
+        row.addStretch(1)
+        v.addLayout(row)
         lay.addWidget(g)
         g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Cutting planes"))
         g.setToolTip(translate("PimpMyFreeCAD", "The fillet is made only between two planes, or on one side of a single plane. "

@@ -333,6 +333,26 @@ check("segment: with its arc", good(o) and near(bar.Volume - o.Shape.Volume, SQU
 mf.change_edges(o, add=[side_], remove=[arc_])
 doc.recompute()
 check("segment: two edges with a gap", good(o) and near(bar.Volume - o.Shape.Volume, SQUARE * 4 * 46))
+
+
+def rolled(shape, r):
+    """What a fillet r along the whole line x = 0, z = 30 takes from the shape, straight from a prism and a cylinder."""
+    prism = Part.makeBox(r, 400, r, V(0, -200, 30 - r))
+    return shape.common(prism.cut(Part.makeCylinder(r, 400, V(r, -200, 30 - r), V(0, 1, 0)))).Volume
+
+
+mf.change_edges(o, remove=[side_])
+o.Extended = True
+for r_ in (2.0, 12.48):
+    o.Radius = r_
+    doc.recompute()
+    check("extended segment cuts the sides too, %g mm" % r_, good(o) and near(bar.Volume - o.Shape.Volume, rolled(bar, r_)))
+walled = bar.fuse(Part.makeBox(60, 10, 50, V(0, -10, 0))).removeSplitter().Solids[0]
+doc, b, f = body(walled)
+o = fillet(b, f, [touching(walled, 0, 20, 30)], 4.0)
+o.OnlySelected = o.Extended = True
+doc.recompute()
+check("extended segment stops at a wall", good(o) and near(walled.Volume - o.Shape.Volume, rolled(bar, 4.0)))
 slot_ = Part.Face(Part.Wire([Part.Arc(V(0, -10, 0), V(-10, 0, 0), V(0, 10, 0)).toShape(), Part.makeLine(V(0, 10, 0), V(30, 10, 0)),
                              Part.Arc(V(30, 10, 0), V(40, 0, 0), V(30, -10, 0)).toShape(),
                              Part.makeLine(V(30, -10, 0), V(0, -10, 0))])).extrude(V(0, 0, 12))

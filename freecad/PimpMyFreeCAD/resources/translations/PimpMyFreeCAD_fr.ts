@@ -433,7 +433,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+954"/>
+        <location filename="../../magicfillet_gui.py" line="+959"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -448,7 +448,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
-        <location line="+25"/>
+        <location line="+35"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1099,7 +1099,7 @@
         <translation>Ctrl+clic sur les points de guide pour en sélectionner plusieurs : ils se déplacent et se suppriment ensemble</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-35"/>
+        <location filename="../../magicfillet_gui.py" line="-45"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2135,20 +2135,20 @@
         <translation>Longueur : %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+2758"/>
-        <location line="+632"/>
-        <location filename="../../magicfillet_gui.py" line="+240"/>
+        <location filename="../../magicfillet.py" line="+2908"/>
+        <location line="+634"/>
+        <location filename="../../magicfillet_gui.py" line="+250"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet : sélectionnez au moins une arête</translation>
     </message>
     <message>
-        <location line="-624"/>
-        <location line="+100"/>
+        <location line="-626"/>
+        <location line="+102"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet : le corps n&apos;a pas encore de solide</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="-113"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet : une arête sélectionnée n&apos;existe plus ; sélectionnez-la à nouveau</translation>
     </message>
@@ -2163,7 +2163,7 @@
         <translation>Magic Fillet : aucune arête sélectionnée ne se trouve de ce côté des plans de coupe</translation>
     </message>
     <message>
-        <location line="+397"/>
+        <location line="+399"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet : le rayon doit être supérieur à zéro</translation>
     </message>
@@ -2215,7 +2215,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-1115"/>
+        <location filename="../../magicfillet_gui.py" line="-1130"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Sélectionne toute la boucle d&apos;arêtes. Un autre clic : la boucle de l&apos;autre face, puis l&apos;arête seule</translation>
     </message>
@@ -2231,7 +2231,7 @@
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+510"/>
+        <location filename="../../magicfillet_gui.py" line="+515"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2282,17 +2282,17 @@
         <translation>Les arêtes qui se prolongent en douceur comptent pour une seule</translation>
     </message>
     <message>
-        <location line="-546"/>
+        <location line="-551"/>
         <source>%s: works</source>
         <translation>%s : fonctionne</translation>
     </message>
     <message>
-        <location line="+531"/>
+        <location line="+536"/>
         <source>Place (%)</source>
         <translation>Position (%)</translation>
     </message>
     <message>
-        <location line="-847"/>
+        <location line="-852"/>
         <source>Single edge</source>
         <translation>Arête seule</translation>
     </message>
@@ -2312,7 +2312,7 @@
         <translation>Ce n&apos;est pas une face plane ni un plan utilisable ici.</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+301"/>
         <source>Only the selected segment</source>
         <translation>Seulement le segment sélectionné</translation>
     </message>
@@ -2322,7 +2322,17 @@
         <translation>Arrondit seulement les arêtes de la liste. Désactivé : le congé suit aussi les arêtes qui les prolongent en continuité</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Extended</source>
+        <translation>Prolongé</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet of an outer edge runs straight on past both ends of the segment and cuts the sides too, until the body ends or a wall comes</source>
+        <translation>Le congé d&apos;une arête extérieure continue tout droit au-delà des deux extrémités du segment et coupe aussi les côtés, jusqu&apos;à la fin du corps ou jusqu&apos;à une paroi</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Cutting planes</source>
         <translation>Plans de coupe</translation>
     </message>
@@ -2352,7 +2362,7 @@
         <translation>Cliquez sur les arêtes à arrondir dans la vue 3D.</translation>
     </message>
     <message>
-        <location line="-1036"/>
+        <location line="-1051"/>
         <source>Loop</source>
         <translation>Boucle</translation>
     </message>
