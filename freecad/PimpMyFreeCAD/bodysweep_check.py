@@ -14,8 +14,13 @@ import numpy as np
 LIMIT = 0.01           # of the tool's size: errors up to this are let pass
 
 
-def _mesh(shape, tol):
-    v, t = shape.tessellate(tol)
+def _mesh(shape, tols):
+    """Triangles of a shape, from coarse to fine; a mesh that is dense already stays (OCC gives a ball 260000 triangles and
+    takes minutes at a tolerance where 8000 are enough)."""
+    for tol in tols:
+        v, t = shape.copy().tessellate(tol)
+        if len(t) > 15000:
+            break
     v, t = np.array([(p.x, p.y, p.z) for p in v]), np.array(t, int)
     a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
     n = np.cross(b - a, c - a)
@@ -117,7 +122,7 @@ def wrong(tool, solid, pose, L, limit=LIMIT):
     size = max(b.XLength, b.YLength, b.ZLength)
     lim = limit * size
     rng = np.random.default_rng(3)
-    T, S = _mesh(tool, 0.15 * lim), _mesh(solid, 0.25 * lim)
+    T, S = _mesh(tool, (0.5 * lim, 0.25 * lim, 0.15 * lim)), _mesh(solid, (0.5 * lim, 0.25 * lim))
     in_tool, in_solid = Inside(T), Inside(S)
     X, n = _pick(T, 3000, rng)
     X = X - lim * n

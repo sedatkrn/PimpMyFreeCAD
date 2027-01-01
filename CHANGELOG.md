@@ -29,9 +29,11 @@
 
 - **Fix (Body Sweep): "Discretization of edge failed"** with a ball, a cone tip or any turned tool that ends on its axis. All three
   methods stopped before they started.
-- **Body Sweep, Exact: a wrong shape is no longer passed as valid.** With turned tools with a curved side (bullet, spindle) the solid
-  could lack up to a fifth of its volume without a message. The result is now compared with the moving tool and rejected when it
-  is wrong; Analytic makes these shapes on flat paths.
+- **Fix (Body Sweep, Exact): small and curved tools lost part of their sweep.** A tool of about a millimetre (turned shapes, boxes with
+  rounded edges) could lack up to 40 % of the volume without a message. Small tools are now calculated enlarged, every result is compared
+  with the moving tool, and a wrong one is tried again or rejected.
+- **Fix (Body Sweep, Exact and Ray-traced): a ball on a 3D curve came out lumpy.** The side is now made on the path itself and its radius is
+  measured. New test `tests/fc_bodysweep_exact_shape.py`.
 - **Body Sweep, Analytic: balls.** The side is the ball's circle carried along the path, the ends are half balls: open, closed and
   3D paths, paths with corners, twist, World Z and offset, usually in under a second. New module `bodysweep_ball.py`.
 

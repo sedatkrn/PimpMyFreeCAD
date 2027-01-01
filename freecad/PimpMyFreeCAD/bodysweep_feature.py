@@ -298,30 +298,59 @@ def compute(tool, edges, sup, p, progress=None, cancel=None):
 
 
 def _compute_exact(tool, edges, sup, p, progress=None, cancel=None):
+    """The method has lengths of its own (steps, shortest strips) made for tools of some centimetres; a tool of a millimetre lost up
+    to 40 % of its sweep. Small ones are therefore calculated enlarged. A result that is not the sweep is tried once more, larger."""
+    b = tool.BoundBox
+    size = max(b.XLength, b.YLength, b.ZLength)
+    notes = len(LAST_NOTES)
+    k = max(1.0, 20.0 / size)
+    r = _exact_at(k, size, tool, edges, sup, p, progress, cancel)
+    if r is None:
+        del LAST_NOTES[notes:]
+        r = _exact_at(max(4.0 * k, 100.0 / size), size, tool, edges, sup, p, progress, cancel)
+    if r is None:
+        del LAST_NOTES[notes:]
+        return translate("PimpMyFreeCAD", "Body Sweep (Exact): the result is not the right shape; use another method")
+    return r
+
+
+def _exact_at(k, size, tool, edges, sup, p, progress, cancel):
+    """The Exact method with everything enlarged k times; solid in the real size, error text, or None: not the right shape."""
     from . import bodysweep as bs
     import time
     t0 = time.time()
     # (the method's own log is for developers; the panel shows the seconds, in the user's language)
     say = None if progress is None else (lambda _s: progress(translate("PimpMyFreeCAD", "Exact sweep... %d s") % (time.time() - t0)))
-    out = bs.run(None, tool, edges, None, sup, show=False, verify=False, progress=say, cancel=cancel, **p) or {}
+    t, E, face, q = tool, edges, sup, dict(p)
+    if k > 1.0:
+        o = App.Vector()
+        t, E = tool.scaled(k, o).Solids[0], [e.scaled(k, o).Edges[0] for e in edges]
+        face = None if sup is None else sup.scaled(k, o).Faces[0]
+        for n in ("sec_tol", "fit_tol"):
+            if n in q:
+                q[n] *= k
+    out = bs.run(None, t, E, None, face, show=False, verify=False, progress=say, cancel=cancel, **q) or {}
     if "error" in out:
         return out["error"]
     res = out.get("res")
     if res is None or res.isNull() or not res.Solids:
         return QT_TRANSLATE_NOOP("PimpMyFreeCAD", "Body Sweep: the sweep gave no solid")
+    if k > 1.0:
+        res = res.scaled(1.0 / k, App.Vector())
     if len(res.Solids) > 1:
         LAST_NOTES.append(translate("PimpMyFreeCAD", "Exact: the ends could not be joined, the result is in %d pieces") % len(res.Solids))
         return res
-    if _not_the_sweep(tool, edges, sup, p, res.Solids[0]):
-        return translate("PimpMyFreeCAD", "Body Sweep (Exact): the result is not the right shape; use another method")
-    return res.Solids[0]
+    return None if _not_the_sweep(tool, edges, sup, p, res.Solids[0], size) else res.Solids[0]
 
 
-def _not_the_sweep(tool, edges, sup, p, sol):
+def _not_the_sweep(tool, edges, sup, p, sol, size):
     """The solid against the moving tool (bodysweep_check): with curved turned tools the Exact method can close a valid solid
     that lacks up to a fifth of the volume."""
+    from .bodysweep_ball import radius
     from .bodysweep_check import wrong
     from .bodysweep_motion import ToolMotion
+    if radius(tool) is not None and len(sol.Faces) <= 3:    # one pipe and two half balls: its radius is measured while it is made
+        return False
     try:
         m = ToolMotion(tool, edges, orient=p.get("orient", "z"), support=sup, twist_deg=p.get("twist_deg", 0.0))
         if m.jump:                                         # closed path, twist not a whole turn: nothing to compare with
@@ -330,7 +359,8 @@ def _not_the_sweep(tool, edges, sup, p, sol):
         def pose(s):
             o, M = m._frame(s)
             return M @ m.M0.T, o
-        return wrong(tool, sol, pose, m.L) is not None
+        limit = max(0.02, 1.5 * p.get("fit_tol", 0.0) / size)       # of the tool's size; a coarse Tolerance is the user's choice
+        return wrong(tool, sol, pose, m.L, min(limit, 0.1)) is not None
     except Exception as e:                                 # the check itself could not be made: the result stays as before
         App.Console.PrintLog("Body Sweep: the shape check did not run (%s)\n" % e)
         return False

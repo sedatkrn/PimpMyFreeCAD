@@ -525,6 +525,21 @@ def finish(brep, poses, L, tool, faces, rings, s, bounds, hull, size, fit_tol, b
                  [1e-4 * size, 5e-4 * size, 2e-3 * size], fit_tol, breaks, log)
 
 
+def _uneven(side, spine, r):
+    """Largest error of a pipe's radius, as a share of it: points all over the side against the curve it follows."""
+    worst = 0.0
+    for f in side.Faces:
+        a, b, c, d = f.ParameterRange
+        long_u = f.Surface.value(a, c).distanceToPoint(f.Surface.value(b, c)) > f.Surface.value(a, c).distanceToPoint(f.Surface.value(a, d))
+        for i in range(1, 32):
+            for j in range(4):
+                x, y = i / 32.0, (j + 0.5 * (i % 2)) / 4.0
+                x, y = (x, y) if long_u else (y, x)
+                q = f.Surface.value(a + (b - a) * x, c + (d - c) * y)
+                worst = max(worst, abs(spine.distToShape(Part.Vertex(q))[0] - r))
+    return worst / r
+
+
 def ball(poses, L, tool, edges=()):
     """Swept solid of a ball, or None when the tool is not one. At every pose the ball touches its envelope along the
     circle square to the motion of its centre, so the side is that circle swept along the centre's path and the ends
@@ -551,7 +566,7 @@ def ball(poses, L, tool, edges=()):
     if edges:
         w = Part.Wire(Part.__sortEdges__(list(edges)))
         a0, a1 = w.OrderedVertexes[0].Point, w.OrderedVertexes[-1].Point
-        if max(w.distToShape(Part.Vertex(_v(x)))[0] for x in C[::max(1, n // 12)]) < 1e-4 * r:
+        if max(w.distToShape(Part.Vertex(_v(x)))[0] for x in C[::max(1, n // 12)]) < 2e-3 * r:     # (the poses of Exact: 1e-3)
             if (a0 - _v(C[0])).Length > (a1 - _v(C[0])).Length:
                 C, t0, t1 = C[::-1], -t1, -t0
             C = np.concatenate([[_a(w.OrderedVertexes[0].Point)], C[1:-1], [_a(w.OrderedVertexes[-1].Point)]])
@@ -567,19 +582,19 @@ def ball(poses, L, tool, edges=()):
         b = Part.BSplineCurve()
         b.interpolate(Points=[_v(C[i]) for i in x], InitialTangent=_v(t0), FinalTangent=_v(t1))
         spine.append(Part.Wire(b.toShape()))
-    side = None
+    side, best = None, 0.0
     for w in spine:
         try:
             q = w.makePipe(Part.Wire(Part.makeCircle(r, _v(C[0]), _v(t0))))
         except Part.OCCError:
             continue
-        if side is None:
-            side = q
-        if all(f.Surface.TypeId != "Part::GeomBSplineSurface" or f.Surface.Continuity != "C0" for f in q.Faces):
-            side = q
+        off = _uneven(q, w, r)
+        if side is None or off < 0.5 * best:               # OCC's pipe swelled by 22 % on a densely sampled curve, still valid
+            side, best = q, off
+        if best < 1e-3:
             break
-    if side is None:
-        raise EndError("no pipe along the way of the ball's centre")
+    if side is None or best > 0.01:
+        raise EndError("no even pipe along the way of the ball's centre")
     ends = []
     for x, d in ((C[0], -t0), (C[-1], t1)):
         # the half ball starts its seam where the side has it
