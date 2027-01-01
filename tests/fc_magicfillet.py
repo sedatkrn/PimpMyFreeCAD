@@ -2,6 +2,7 @@
 # Magic Fillet: run with freecadcmd. Volumes are compared with the exact cross section, names with a sketch on a later face.
 import math
 import os
+import re
 import sys
 
 import FreeCAD as App
@@ -266,6 +267,83 @@ doc, b, f = body(tower)
 o = fillet(b, f, [front_], 3.0)
 check("material behind the end stays", good(o) and near(tower.Volume - o.Shape.Volume, SQUARE * 9 * 20), "%.3f mm3"
       % (tower.Volume - o.Shape.Volume))
+
+# cutting planes: the fillet is made on one side of a plane, between two planes or outside them
+doc, b, f = body(BOX)
+o = fillet(b, f, [edge(BOX, (0, 0, 20), (40, 0, 20))], 5.0)
+cuts = []
+for x_ in (10.0, 25.0):
+    p = b.newObject("PartDesign::Plane", "Cut")
+    p.Placement = App.Placement(V(x_, 0, 0), App.Rotation(V(0, 0, 1), V(1, 0, 0)))
+    cuts.append((p, ("",)))
+for name, planes, other, long_ in (("one plane", cuts[:1], False, 30), ("one plane, other side", cuts[:1], True, 10),
+                                   ("between two planes", cuts, False, 15), ("outside two planes", cuts, True, 25)):
+    o.CutPlanes, o.CutOtherSide = planes, other
+    doc.recompute()
+    check("cutting planes: " + name, good(o) and near(BOX.Volume - o.Shape.Volume, SQUARE * 25 * long_))
+o.CutPlanes, o.CutOtherSide = cuts, False
+cuts[1][0].Placement = App.Placement(V(30, 0, 0), cuts[1][0].Placement.Rotation)
+doc.recompute()
+check("cutting planes: moved plane moves the fillet", good(o) and near(BOX.Volume - o.Shape.Volume, SQUARE * 25 * 20))
+o.RadiusPoints = [V(0, 0.0, 2.0), V(0, 1.0, 6.0)]
+doc.recompute()
+ch_, law_, _m = mf.read(o)[0]
+want = sum(law_(ch_.L * (k + 0.5) / 4000) ** 2 for k in range(4000)
+           if 10 < ch_.at(ch_.L * (k + 0.5) / 4000)[0].x < 30) * SQUARE * ch_.L / 4000
+check("cutting planes: changing radius stays the same", good(o) and near(BOX.Volume - o.Shape.Volume, want, 2e-3))
+o.RadiusPoints = []
+cuts[1][0].Placement = App.Placement(V(200, 0, 0), cuts[1][0].Placement.Rotation)
+o.CutPlanes = cuts[1:]
+doc.recompute()
+check("cutting planes: nothing on this side is an error", "Invalid" in o.State)
+doc, b, f = body(step)                                     # inner corner, a flat face of the body as the plane
+o = fillet(b, f, [edge(step, (10, 0, 5), (10, 40, 5))], 4.0)
+p = b.newObject("PartDesign::Plane", "Cut")
+p.Placement = App.Placement(V(0, 10, 0), App.Rotation(V(0, 0, 1), V(0, 1, 0)))
+back = next("Face%d" % i for i, x in enumerate(step.Faces, 1) if abs(x.CenterOfMass.y - 40) < 1e-6)
+o.CutPlanes = [(p, ("",)), (f, (back,))]
+doc.recompute()
+check("cutting planes: inner corner, datum and face", good(o) and near(o.Shape.Volume - step.Volume, SQUARE * 16 * 30))
+
+# names with cutting planes: the rounded face and its flat ends keep theirs while planes, radius and body change
+doc = App.newDocument("names")
+b = doc.addObject("PartDesign::Body", "Body")
+box = b.newObject("PartDesign::AdditiveBox", "Box")
+box.Length, box.Width, box.Height = 40, 30, 20
+cuts = []
+for x_ in (10.0, 25.0):
+    p = b.newObject("PartDesign::Plane", "Cut")
+    p.Placement = App.Placement(V(x_, 0, 0), App.Rotation(V(0, 0, 1), V(1, 0, 0)))
+    cuts.append((p, ("",)))
+b.Tip = box
+doc.recompute()
+o = fillet(b, box, [edge(box.Shape, (0, 0, 20), (40, 0, 20))], 5.0)
+
+
+def who():
+    """What the names stand for: {name: kind of face and its plane or side}."""
+    out = {}
+    for i, x in enumerate(o.Shape.Faces, 1):
+        c = x.CenterOfMass
+        kind = "round %s" % (c.x > 17) if "Plane" not in x.Surface.TypeId else next(
+            ("end %d" % k for k, (q, _s) in enumerate(cuts) if x.Area < 30 and abs(c.x - q.Placement.Base.x) < 1e-6), "side")
+        out[re.sub(r";:H[0-9a-f]+(:[0-9a-f]+)?", "", o.Shape.getElementMappedName("Face%d" % i))] = kind
+    return out
+
+
+named = any(o.Shape.getElementMappedName("Face%d" % i) for i in range(1, len(o.Shape.Faces) + 1))
+if not named:
+    print("FreeCAD 1.0 / 1.1: mapShapes gives no names there, name test skipped")
+for other in (False, True) if named else ():
+    seen = []
+    for r_, a_, c_, wide in ((5.0, 10.0, 25.0, 30), (2.0, 10.0, 25.0, 30), (5.0, 14.0, 32.0, 30), (5.0, 10.0, 25.0, 55)):
+        o.Radius, o.CutPlanes, o.CutOtherSide, box.Width = r_, cuts, other, wide
+        for (q, _s), v_ in zip(cuts, (a_, c_)):
+            q.Placement = App.Placement(V(v_, 0, 0), q.Placement.Rotation)
+        doc.recompute()
+        seen.append(who() if good(o) else None)
+    check("cutting planes: names stay, %s" % ("outside" if other else "between"),
+          all(x is not None and x == seen[0] and len(x) == len(o.Shape.Faces) and "" not in x for x in seen), "" if seen[0] == seen[-1] else str(seen))
 
 # the calculation runs in a process of its own: when that dies, FreeCAD stays and the job is done again
 from freecad.PimpMyFreeCAD.magicfillet_worker import client  # noqa: E402

@@ -428,7 +428,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+829"/>
+        <location filename="../../magicfillet_gui.py" line="+942"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -443,6 +443,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
+        <location line="+19"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1093,7 +1094,7 @@
         <translation>Ctrl+щелчок по точкам направляющей выбирает несколько: они перемещаются и удаляются вместе</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicfillet_gui.py" line="-29"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2129,25 +2130,35 @@
         <translation>Длина: %.2f мм</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+1752"/>
-        <location line="+608"/>
-        <location filename="../../magicfillet_gui.py" line="+206"/>
+        <location filename="../../magicfillet.py" line="+2658"/>
+        <location line="+632"/>
+        <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: выберите хотя бы одно ребро</translation>
     </message>
     <message>
-        <location line="-600"/>
-        <location line="+93"/>
+        <location line="-624"/>
+        <location line="+100"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: в теле ещё нет твёрдого тела</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-111"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: выбранное ребро больше не существует; выберите его заново</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="-362"/>
+        <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
+        <translation>Magic Fillet: секущая плоскость больше не существует или не плоская; выберите её заново</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Magic Fillet: no selected edge lies on this side of the cutting planes</source>
+        <translation>Magic Fillet: по эту сторону секущих плоскостей нет выбранных рёбер</translation>
+    </message>
+    <message>
+        <location line="+397"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: радиус должен быть больше нуля</translation>
     </message>
@@ -2157,7 +2168,8 @@
         <translation>Magic Fillet: геометрическое ядро аварийно завершилось или зависло на этом радиусе. FreeCAD не затронут. Попробуйте немного другой радиус</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+3"/>
+        <location line="+15"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: скругление не удалось. Попробуйте меньший радиус</translation>
     </message>
@@ -2191,30 +2203,30 @@
         <translation>Magic Fillet: для этих рёбер такой радиус невозможен: %s</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+69"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s скругляет внутренние и внешние рёбра вместе: массивы могут скопировать только один из видов. Используйте отдельные скругления или режим массива Whole shape.
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-956"/>
+        <location filename="../../magicfillet_gui.py" line="-1097"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Выбирает весь контур рёбер. Ещё один щелчок — контур другой грани, затем одно ребро</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+114"/>
         <source>Edit Magic Fillet</source>
         <translation>Изменить Magic Fillet</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+213"/>
         <source>This radius does not work here</source>
         <translation>Этот радиус здесь не подходит</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+401"/>
+        <location filename="../../magicfillet_gui.py" line="+499"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2265,32 +2277,67 @@
         <translation>Рёбра, плавно переходящие друг в друга, считаются одним</translation>
     </message>
     <message>
-        <location line="-437"/>
+        <location line="-535"/>
         <source>%s: works</source>
         <translation>%s: подходит</translation>
     </message>
     <message>
-        <location line="+422"/>
+        <location line="+520"/>
         <source>Place (%)</source>
         <translation>Место (%)</translation>
     </message>
     <message>
-        <location line="-722"/>
+        <location line="-835"/>
         <source>Single edge</source>
         <translation>Одно ребро</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+311"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>При переменном радиусе ни одна точка пока не может быть больше наибольшего касательного радиуса (%s)</translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+244"/>
+        <source>Click a flat face, or a datum or origin plane (also in the tree).</source>
+        <translation>Щёлкните плоскую грань, опорную плоскость или плоскость начала координат (можно в дереве).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>This is not a flat face or a plane that can be used here.</source>
+        <translation>Это не плоская грань и не плоскость, которую можно здесь использовать.</translation>
+    </message>
+    <message>
+        <location line="+286"/>
+        <source>Cutting planes</source>
+        <translation>Секущие плоскости</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet is made only between two planes, or on one side of a single plane. Outside them the edge stays sharp</source>
+        <translation>Скругление строится только между двумя плоскостями или по одну сторону от одной плоскости. За их пределами ребро остаётся острым</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick plane</source>
+        <translation>Выбрать плоскость</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Other side</source>
+        <translation>Другая сторона</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One plane: the fillet goes to its other side. Two planes: outside them instead of between them</source>
+        <translation>Одна плоскость: скругление переходит на другую сторону. Две плоскости: снаружи, а не между ними</translation>
+    </message>
+    <message>
+        <location line="+148"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Щёлкните в 3D-виде рёбра, которые нужно скруглить.</translation>
     </message>
     <message>
-        <location line="-883"/>
+        <location line="-1018"/>
         <source>Loop</source>
         <translation>Контур</translation>
     </message>

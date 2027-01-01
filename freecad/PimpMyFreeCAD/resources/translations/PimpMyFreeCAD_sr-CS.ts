@@ -428,7 +428,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+829"/>
+        <location filename="../../magicfillet_gui.py" line="+942"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -443,6 +443,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
+        <location line="+19"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1093,7 +1094,7 @@
         <translation>Ctrl+klik na tačke vodilice bira više njih: pomeraju se i brišu zajedno</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicfillet_gui.py" line="-29"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2129,25 +2130,35 @@
         <translation>Dužina: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+1752"/>
-        <location line="+608"/>
-        <location filename="../../magicfillet_gui.py" line="+206"/>
+        <location filename="../../magicfillet.py" line="+2658"/>
+        <location line="+632"/>
+        <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: izaberite bar jednu ivicu</translation>
     </message>
     <message>
-        <location line="-600"/>
-        <location line="+93"/>
+        <location line="-624"/>
+        <location line="+100"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: telo još nema čvrsti oblik</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-111"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: izabrana ivica više ne postoji; izaberite je ponovo</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="-362"/>
+        <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
+        <translation>Magic Fillet: ravan sečenja više ne postoji ili nije ravna; izaberite je ponovo</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Magic Fillet: no selected edge lies on this side of the cutting planes</source>
+        <translation>Magic Fillet: nijedna izabrana ivica nije sa ove strane ravni sečenja</translation>
+    </message>
+    <message>
+        <location line="+397"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: poluprečnik mora biti veći od nule</translation>
     </message>
@@ -2157,7 +2168,8 @@
         <translation>Magic Fillet: geometrijsko jezgro se srušilo ili zaglavilo na ovom poluprečniku. FreeCAD nije pogođen. Probajte malo drugačiji poluprečnik</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+3"/>
+        <location line="+15"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: zaobljenje nije uspelo. Pokušajte sa manjim poluprečnikom</translation>
     </message>
@@ -2191,30 +2203,30 @@
         <translation>Magic Fillet: ove ivice ne mogu da prime ovaj poluprečnik: %s</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+69"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s zaobljava unutrašnje i spoljašnje ivice zajedno: šabloni mogu da kopiraju samo jednu vrstu. Koristite odvojena zaobljenja ili režim šablona Whole shape.
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-956"/>
+        <location filename="../../magicfillet_gui.py" line="-1097"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Bira celu petlju ivica. Još jedan klik: petlja drugog lica, zatim pojedinačna ivica</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+114"/>
         <source>Edit Magic Fillet</source>
         <translation>Uredi Magic Fillet</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+213"/>
         <source>This radius does not work here</source>
         <translation>Ovaj poluprečnik ovde ne može</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+401"/>
+        <location filename="../../magicfillet_gui.py" line="+499"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2265,32 +2277,67 @@
         <translation>Ivice koje glatko prelaze jedna u drugu računaju se kao jedna</translation>
     </message>
     <message>
-        <location line="-437"/>
+        <location line="-535"/>
         <source>%s: works</source>
         <translation>%s: može</translation>
     </message>
     <message>
-        <location line="+422"/>
+        <location line="+520"/>
         <source>Place (%)</source>
         <translation>Mesto (%)</translation>
     </message>
     <message>
-        <location line="-722"/>
+        <location line="-835"/>
         <source>Single edge</source>
         <translation>Pojedinačna ivica</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+311"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Kod promenljivog poluprečnika za sada nijedna tačka ne sme biti veća od najvećeg tangentnog poluprečnika (%s)</translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+244"/>
+        <source>Click a flat face, or a datum or origin plane (also in the tree).</source>
+        <translation>Kliknite na ravnu površ, pomoćnu ravan ili ravan koordinatnog početka (može i u stablu).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>This is not a flat face or a plane that can be used here.</source>
+        <translation>Ovo nije ravna površ niti ravan koja se ovde može koristiti.</translation>
+    </message>
+    <message>
+        <location line="+286"/>
+        <source>Cutting planes</source>
+        <translation>Ravni sečenja</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet is made only between two planes, or on one side of a single plane. Outside them the edge stays sharp</source>
+        <translation>Zaobljenje se pravi samo između dve ravni ili sa jedne strane jedne ravni. Izvan njih ivica ostaje oštra</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick plane</source>
+        <translation>Izaberi ravan</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Other side</source>
+        <translation>Druga strana</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One plane: the fillet goes to its other side. Two planes: outside them instead of between them</source>
+        <translation>Jedna ravan: zaobljenje prelazi na drugu stranu. Dve ravni: izvan njih umesto između njih</translation>
+    </message>
+    <message>
+        <location line="+148"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Kliknite u 3D prikazu na ivice koje treba zaobliti.</translation>
     </message>
     <message>
-        <location line="-883"/>
+        <location line="-1018"/>
         <source>Loop</source>
         <translation>Petlja</translation>
     </message>

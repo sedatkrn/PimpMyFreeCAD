@@ -170,7 +170,9 @@ class _Watcher(object):
         self.ed = ed
 
     def addSelection(self, doc, obj, sub, pnt):
-        if "Edge" in sub:
+        if self.ed.picking:                                # panelde Pick plane basili: yuz ya da duzlem bekleniyor
+            QtCore.QTimer.singleShot(0, self.ed.picked_plane)
+        elif "Edge" in sub:
             QtCore.QTimer.singleShot(0, lambda: self.ed.picked(sub.split(".")[-1], pnt))
 
 
@@ -181,6 +183,8 @@ class Editor(object):
         self.gp = obj.getGlobalPlacement() if hasattr(obj, "getGlobalPlacement") else App.Placement()
         self.fresh = obj.Name if fresh is obj else None
         sm.edit_transaction(self.fresh, translate("PimpMyFreeCAD", "Edit Magic Fillet"), self.doc)
+        mf.add_cut_properties(obj)
+        self.picking = False                               # kesme duzlemi secimi bekleniyor
         self.shape = mf.base_shape(obj)
         self.cur = 0                                       # etkin zincir
         self.sel = None                                    # secili noktanin zincirdeki yeri (s) ya da None
@@ -252,10 +256,12 @@ class Editor(object):
         self.k_coord, self.k_pts = coin.SoCoordinate3(), coin.SoPointSet()
         self.l_coord, self.l_line = coin.SoCoordinate3(), coin.SoLineSet()
         self.o_coord, self.o_line = coin.SoCoordinate3(), coin.SoLineSet()   # seridin siniri
+        self.p_coord, self.p_line = coin.SoCoordinate3(), coin.SoLineSet()   # kesme duzlemleri
         for n in (_points((0.80, 1.0, 0.88), 2, self.o_coord, self.o_line),
                   _points((0.6, 0.5, 0.15), 1.5, self.c_coord, self.c_line),
                   _points((0.98, 0.80, 0.15), 3, self.a_coord, self.a_line),
                   _points((0.4, 0.8, 1.0), 4, self.l_coord, self.l_line),
+                  _points((1.0, 0.45, 0.75), 2, self.p_coord, self.p_line),
                   _points((0.95, 0.95, 0.95), 9, self.e_coord, self.e_pts),
                   _points((0.98, 0.80, 0.15), 10, self.m_coord, self.m_pts),
                   _points((0.4, 0.8, 1.0), 8, self.k_coord, self.k_pts),
@@ -263,6 +269,7 @@ class Editor(object):
             ann.addChild(n)
         self.l_line.numVertices.setNum(0)
         self.o_line.numVertices.setNum(0)
+        self.p_line.numVertices.setNum(0)
         self.root.addChild(ann)
         self.parent.addChild(self.root)
 
@@ -349,6 +356,8 @@ class Editor(object):
                     runs.append([])
                 else:
                     runs[-1].append([tuple(q) for q in row])
+            if ch.cut:                                     # kesme duzlemleri: serit onlarda biter
+                runs = [x for run in runs if len(run) > 1 for x in mf.cut_rows(run, ch.cut, ch.closed and len(runs) == 1)]
             for run in runs:
                 if len(run) < 2:
                     continue
@@ -358,7 +367,7 @@ class Editor(object):
                 F.append(np.stack([a, a + 1, a + m + 1, a + m, np.full(len(a), -1)], 1).ravel())
                 P.append(Q.reshape(-1, 3))
                 n += k * m
-                lines += [Q[:, 0].tolist(), Q[:, -1].tolist()] + ([] if ch.closed else [Q[0].tolist(), Q[-1].tolist()])
+                lines += [Q[:, 0].tolist(), Q[:, -1].tolist()] + ([] if ch.closed and not ch.cut else [Q[0].tolist(), Q[-1].tolist()])
         self._mesh(np.concatenate(P).tolist() if P else [], np.concatenate(F).tolist() if F else [], rgb, lines)
 
     def _exact(self):
@@ -418,6 +427,7 @@ class Editor(object):
         self.waiting = False
         err = self._read()
         L = []
+        self._planes()
         self._strips()
         self.exact.start()                                 # el durunca gercek yuzler
         num = []
@@ -588,6 +598,95 @@ class Editor(object):
         self.sel = s
         self.refresh()
 
+    # --- kesme duzlemleri ---
+    def _planes(self):
+        """Her duzlem, kenari kestigi yerde bir cerceve ve fillet'in kaldigi yana bakan kisa bir cizgiyle gorunur."""
+        P, N = [], []
+        links = mf.cut_links(self.obj)
+        box = self.shape.BoundBox.DiagonalLength
+        size = min(max([2.5 * max(j[1].R) for j in self.jobs] + [0.03 * box]), 0.12 * box)
+        cut = self.jobs[0][0].cut if self.jobs else ()
+        for o, sub in links:
+            x = mf.plane_of(self.obj, o, sub)
+            if x is None:
+                continue
+            p, n = x
+            at = []
+            for fr in self.frames:
+                d = [(f.p - p).dot(n) for f in fr]
+                at += [f.p + (g.p - f.p) * (a / (a - b)) for f, g, a, b in zip(fr, fr[1:], d, d[1:]) if a * b < 0 or a == 0 and b]
+                at += [fr[-1].p] if d[-1] == 0 else []
+            if not at:
+                c = self.shape.BoundBox.Center
+                at = [c - n * (c - p).dot(n)]
+            rot = App.Rotation(V(0, 0, 1), n)
+            a, b = rot.multVec(V(size, 0, 0)), rot.multVec(V(0, size, 0))
+            sides = [V(*h[3:]) for r in cut for h in r if abs((V(*h[:3]) - p).dot(n)) < 1e-6 and abs(V(*h[3:]).dot(n)) > 1 - 1e-6]
+            for c in at[:12]:
+                P += [tuple(self.world(c + q)) for q in (a + b, b - a, (a + b) * -1, a - b, a + b)]
+                N.append(5)
+                if sides:
+                    P += [tuple(self.world(q)) for q in (c, c + sides[0] * size)]
+                    N.append(2)
+        self.p_line.numVertices.setNum(0)
+        self.p_coord.point.setValues(0, max(len(P), 1), P or [(0.0, 0.0, 0.0)])
+        self.p_coord.point.setNum(max(len(P), 1))
+        self.p_line.numVertices.setValues(0, len(N), N)
+        self.p_line.numVertices.setNum(len(N))
+
+    def pick_plane(self, on):
+        """Pick plane dugmesi. Once secilmis bir yuz / duzlem varsa hemen alinir."""
+        self.picking = bool(on)
+        self.loop.away()
+        if on:
+            self.picked_plane()
+        if self.picking:
+            self.panel.say(translate("PimpMyFreeCAD", "Click a flat face, or a datum or origin plane (also in the tree)."), "#e0a040")
+        self.panel.pick.setChecked(self.picking)
+
+    def picked_plane(self):
+        if self.closed_() or not self.picking:
+            return
+        sel = [(so.Object, sub) for so in Gui.Selection.getSelectionEx() for sub in (so.SubElementNames or ("",))]
+        if not sel:
+            return
+        Gui.Selection.clearSelection()
+        o, sub = sel[-1]
+        sub = sub.split(".")[-1]
+        sub = sub if sub.startswith("Face") else ""
+        links = mf.cut_links(self.obj)
+        if o is self.obj or self.obj in o.OutListRecursive or mf.plane_of(self.obj, o, sub) is None:
+            self.panel.say(translate("PimpMyFreeCAD", "This is not a flat face or a plane that can be used here."), "#ff6b60")
+            return
+        if any(o is a and sub == b for a, b in links):
+            return
+        self.picking = False
+        self.panel.pick.setChecked(False)
+        self.set_planes(links[-1:] + [(o, sub)] if len(links) > 1 else links + [(o, sub)])
+
+    def set_planes(self, links):
+        """Duzlemleri yaz. Tek duzlemde, etkin kenarda tiklanan yerin (yoksa kenarin uzun parcasinin) yani secilir."""
+        self.obj.CutPlanes = [(o, (sub,)) for o, sub in links]
+        self.obj.CutOtherSide = False
+        if len(links) == 1 and self.jobs:
+            p, n = mf.plane_of(self.obj, *links[0])
+            ch = self.jobs[self.cur][0]
+            s = self.sel if self.sel is not None else self.click
+            d = [(f.p - p).dot(n) for f in mf.frames(self.shape, ch, 24)] if s is None else [(ch.at(s)[0] - p).dot(n)]
+            self.obj.CutOtherSide = sum(x > 0 for x in d) < sum(x < 0 for x in d)
+        self.refresh()
+
+    def other_side(self):
+        if mf.cut_links(self.obj):
+            self.obj.CutOtherSide = not self.obj.CutOtherSide
+            self.refresh()
+
+    def remove_plane(self, k):
+        links = mf.cut_links(self.obj)
+        if links:
+            del links[k if 0 <= k < len(links) else -1]
+            self.set_planes(links)
+
     # --- loop dugmesi ---
     def closed_(self):
         return getattr(self, "closed", False)
@@ -696,6 +795,8 @@ class Editor(object):
     def on_btn(self, cb):
         ev = cb.getEvent()
         if ev.getButton() != coin.SoMouseButtonEvent.BUTTON1 or cb.isHandled():
+            return
+        if self.picking:                                   # yuz seciliyor: tiklama FreeCAD'in
             return
         if ev.wasCtrlDown() or ev.wasShiftDown():          # Ctrl + tiklama: FreeCAD'in coklu secimi
             return
@@ -841,6 +942,28 @@ class Panel(object):
         v.addLayout(self._buttons(((translate("PimpMyFreeCAD", "Add selection"), ed.add_edges),
                                    (translate("PimpMyFreeCAD", "Remove"), self._remove))))
         lay.addWidget(g)
+        g = QtWidgets.QGroupBox(translate("PimpMyFreeCAD", "Cutting planes"))
+        g.setToolTip(translate("PimpMyFreeCAD", "The fillet is made only between two planes, or on one side of a single plane. "
+                                                "Outside them the edge stays sharp"))
+        v = QtWidgets.QVBoxLayout(g)
+        self.planes = QtWidgets.QListWidget()
+        self.planes.setFixedHeight(48)
+        v.addWidget(self.planes)
+        row = QtWidgets.QHBoxLayout()
+        self.pick = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Pick plane"))
+        self.pick.setCheckable(True)
+        self.pick.clicked.connect(lambda on=False: ed.pick_plane(on))
+        row.addWidget(self.pick)
+        self.flip = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Other side"))
+        self.flip.setToolTip(translate("PimpMyFreeCAD", "One plane: the fillet goes to its other side. Two planes: outside them "
+                                                        "instead of between them"))
+        self.flip.clicked.connect(lambda checked=False: ed.other_side())
+        row.addWidget(self.flip)
+        self.unplane = QtWidgets.QPushButton(translate("PimpMyFreeCAD", "Remove"))
+        self.unplane.clicked.connect(lambda checked=False: ed.remove_plane(self.planes.currentRow()))
+        row.addWidget(self.unplane)
+        v.addLayout(row)
+        lay.addWidget(g)
         self.log = QtWidgets.QPlainTextEdit()              # iletiler altta, yeri sabit: ustteki araclar kaymaz
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(200)
@@ -985,6 +1108,12 @@ class Panel(object):
             self.most.setText("\u2014" if self.ed.largest is None else length_text(self.ed.largest))
             self.most_row.setEnabled(self.ed.largest is not None)
             self._list()
+            names = ["%s%s" % (o.Label, "  " + sub if sub else "") for o, sub in mf.cut_links(self.ed.obj)]
+            if names != [self.planes.item(i).text() for i in range(self.planes.count())]:
+                self.planes.clear()
+                self.planes.addItems(names)
+            self.flip.setEnabled(bool(names))
+            self.unplane.setEnabled(bool(names))
             H, h = self.ed.handles(), self.ed.selected()
             self.table.setRowCount(len(H))
             L = self.ed.jobs[self.ed.cur][0].L if self.ed.jobs else 1.0

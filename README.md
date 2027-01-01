@@ -123,6 +123,10 @@ those faces. The boolean still runs in FreeCAD's process; a separate safe worker
 
 ## Magic Fillet
 
+<p>
+  <img src="https://raw.githubusercontent.com/sedatkrn/PimpMyFreeCAD/extras/images/magic-fillet-cutting-planes.png" width="80%" alt="Magic Fillet with a changing radius between two cutting planes, with its panel">
+</p>
+
 Rounds edges of a Body, with one radius or with a radius that changes along the edge. Press **Magic Fillet** and click the
 edges in the 3D view, or select edges or faces first. Edges that run smoothly into each other count as one.
 
@@ -141,6 +145,9 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 - **Extended corner:** on an outer edge the two faces are taken as if they went on. A pocket or groove inside the rounded corner does
   not matter as long as the ball still touches both faces somewhere, and a floor at the end of the edge, also a rounded one, is
   extended and ends the fillet.
+- **Cutting planes:** *Pick plane* takes a flat face, a datum plane or an origin plane. With one plane the fillet is made on one side
+  of it, with two planes between them, and the edge stays sharp outside; *Other side* swaps that. Only the part of the body between the
+  planes is calculated, so a difficult place outside cannot spoil the result. When a plane moves, the fillet follows.
 - **Two edges facing each other:** half the width gives a full round, more gives a pointed ridge.
 - **Difficult places:** edges that run out to nothing against a round wall, the seam line of a cylinder in the way, and inner
   corners around a rib are solved without FreeCAD's fillet where that one fails.
@@ -149,7 +156,8 @@ edges in the 3D view, or select edges or faces first. Edges that run smoothly in
 
 Limits: a changing radius only works up to the largest smooth radius, and not on edges that run out. Edges that are partly
 inner and partly outer along one smooth chain, and seams of cones, are not supported. A new step inserted before the fillet can
-detach steps after it. The fillet is calculated in a separate process, so a radius
+detach steps after it. On FreeCAD 1.0 and 1.1 the new faces get no topological names, so later steps can lose their place there when
+the model changes. The fillet is calculated in a separate process, so a radius
 that crashes or hangs the geometry kernel does not close FreeCAD; it gives a message or the best valid result, sometimes after up to
 a minute. A result whose strict check did not finish is reported in the Report view and cannot be patterned by itself.
 
@@ -361,8 +369,9 @@ tıklayın ya da önce seçin. Kenarın iki yüzünde birer ok var, topun yüze 
 çift tıklayınca oraya bir yarıçap noktası konur. Kenarın yanında çıkan *Loop* düğmesi bütün halkayı seçer. Yarıçap yüze sığmazsa önce
 biten yüzün kenarı yerinde kalır, top ona dokunur, öteki yüze teğet kalır; yüz yumuşakça sürüyorsa top da yuvarlanmaya devam eder.
 Paneldeki *En büyük teğet yarıçap* iki yüze birden teğet kalan sınırı gösterir, *Uygula* onu verir. Karşılıklı iki kenarda genişliğin
-yarısı yarım daire, fazlası sivri sırt yapar. Yüz adları korunur; Linear / Polar Pattern ve Mirrored fillet'i kopyalar. Değişken
-yarıçap şimdilik en büyük teğet yarıçapa kadar çalışır.
+yarısı yarım daire, fazlası sivri sırt yapar. Yüz adları korunur; Linear / Polar Pattern ve Mirrored fillet'i kopyalar. *Kesme
+düzlemleri* fillet'i iki düzlemin arasında ya da tek düzlemin bir yanında bitirir, dışarıda kenar keskin kalır; *Öteki yan* tersine
+çevirir. Değişken yarıçap şimdilik en büyük teğet yarıçapa kadar çalışır.
 
 **Kubbe (Dome):** bir Body'nin düz yüzünü seçip düğmeye basın, *Yükseklik* verin; yüz, kenarlarda komşu yüzlere teğet bir
 kubbeye dönüşür, *Ters* katının içine oyar. Çevresi duvarsa kubbe duvarın kendi eğimiyle teğet başlar (mermi biçimi; eğimli

@@ -428,7 +428,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+829"/>
+        <location filename="../../magicfillet_gui.py" line="+942"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -443,6 +443,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
+        <location line="+19"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1093,7 +1094,7 @@
         <translation>Ctrl+clic en puntos de guía para seleccionar varios: se mueven y se eliminan juntos</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicfillet_gui.py" line="-29"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2129,25 +2130,35 @@
         <translation>Longitud: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+1752"/>
-        <location line="+608"/>
-        <location filename="../../magicfillet_gui.py" line="+206"/>
+        <location filename="../../magicfillet.py" line="+2658"/>
+        <location line="+632"/>
+        <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: seleccione al menos una arista</translation>
     </message>
     <message>
-        <location line="-600"/>
-        <location line="+93"/>
+        <location line="-624"/>
+        <location line="+100"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: el cuerpo aún no tiene sólido</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-111"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: una arista seleccionada ya no existe; selecciónela de nuevo</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="-362"/>
+        <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
+        <translation>Magic Fillet: un plano de corte ya no existe o no es plano; selecciónelo de nuevo</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Magic Fillet: no selected edge lies on this side of the cutting planes</source>
+        <translation>Magic Fillet: ninguna arista seleccionada está en este lado de los planos de corte</translation>
+    </message>
+    <message>
+        <location line="+397"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: el radio debe ser mayor que cero</translation>
     </message>
@@ -2157,7 +2168,8 @@
         <translation>Magic Fillet: el núcleo geométrico falló o se bloqueó con este radio. FreeCAD no se ve afectado. Pruebe un radio ligeramente distinto</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+3"/>
+        <location line="+15"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: el redondeo ha fallado. Pruebe un radio menor</translation>
     </message>
@@ -2191,30 +2203,30 @@
         <translation>Magic Fillet: estas aristas no admiten este radio: %s</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+69"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s redondea juntas aristas interiores y exteriores: los patrones solo pueden copiar unas de ellas. Use redondeos separados o el modo Whole shape del patrón.
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-956"/>
+        <location filename="../../magicfillet_gui.py" line="-1097"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Selecciona el bucle completo de aristas. Otro clic: el bucle de la otra cara y después la arista sola</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+114"/>
         <source>Edit Magic Fillet</source>
         <translation>Editar Magic Fillet</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+213"/>
         <source>This radius does not work here</source>
         <translation>Este radio no funciona aquí</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+401"/>
+        <location filename="../../magicfillet_gui.py" line="+499"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2265,32 +2277,67 @@
         <translation>Las aristas que continúan suavemente unas en otras cuentan como una</translation>
     </message>
     <message>
-        <location line="-437"/>
+        <location line="-535"/>
         <source>%s: works</source>
         <translation>%s: funciona</translation>
     </message>
     <message>
-        <location line="+422"/>
+        <location line="+520"/>
         <source>Place (%)</source>
         <translation>Posición (%)</translation>
     </message>
     <message>
-        <location line="-722"/>
+        <location line="-835"/>
         <source>Single edge</source>
         <translation>Arista sola</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+311"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Con radio variable, por ahora ningún punto puede superar el mayor radio tangente (%s)</translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+244"/>
+        <source>Click a flat face, or a datum or origin plane (also in the tree).</source>
+        <translation>Haga clic en una cara plana, un plano de referencia o un plano del origen (también en el árbol).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>This is not a flat face or a plane that can be used here.</source>
+        <translation>Esto no es una cara plana ni un plano que se pueda usar aquí.</translation>
+    </message>
+    <message>
+        <location line="+286"/>
+        <source>Cutting planes</source>
+        <translation>Planos de corte</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet is made only between two planes, or on one side of a single plane. Outside them the edge stays sharp</source>
+        <translation>El redondeo se hace solo entre dos planos, o a un lado de un único plano. Fuera de ellos la arista queda viva</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick plane</source>
+        <translation>Elegir plano</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Other side</source>
+        <translation>Otro lado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One plane: the fillet goes to its other side. Two planes: outside them instead of between them</source>
+        <translation>Un plano: el redondeo pasa al otro lado. Dos planos: fuera de ellos en lugar de entre ellos</translation>
+    </message>
+    <message>
+        <location line="+148"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Haga clic en la vista 3D en las aristas que quiera redondear.</translation>
     </message>
     <message>
-        <location line="-883"/>
+        <location line="-1018"/>
         <source>Loop</source>
         <translation>Bucle</translation>
     </message>

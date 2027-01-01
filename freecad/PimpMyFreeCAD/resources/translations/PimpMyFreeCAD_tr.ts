@@ -428,7 +428,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+829"/>
+        <location filename="../../magicfillet_gui.py" line="+942"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -443,6 +443,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
+        <location line="+19"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -1093,7 +1094,7 @@
         <translation>Birden çok rehber noktası seçmek için Ctrl+tık: birlikte taşınır ve silinir</translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-10"/>
+        <location filename="../../magicfillet_gui.py" line="-29"/>
         <location filename="../../magicloft_gui.py" line="+11"/>
         <location filename="../../railpipe_gui.py" line="+10"/>
         <source>Add point</source>
@@ -2129,25 +2130,35 @@
         <translation>Uzunluk: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+1752"/>
-        <location line="+608"/>
-        <location filename="../../magicfillet_gui.py" line="+206"/>
+        <location filename="../../magicfillet.py" line="+2658"/>
+        <location line="+632"/>
+        <location filename="../../magicfillet_gui.py" line="+234"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation>Magic Fillet: en az bir kenar seçin</translation>
     </message>
     <message>
-        <location line="-600"/>
-        <location line="+93"/>
+        <location line="-624"/>
+        <location line="+100"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation>Magic Fillet: Body&apos;de henüz katı yok</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-111"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation>Magic Fillet: seçili bir kenar artık yok; yeniden seçin</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="-362"/>
+        <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
+        <translation>Magic Fillet: bir kesme düzlemi artık yok ya da düz değil; yeniden seçin</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Magic Fillet: no selected edge lies on this side of the cutting planes</source>
+        <translation>Magic Fillet: kesme düzlemlerinin bu yanında seçili kenar yok</translation>
+    </message>
+    <message>
+        <location line="+397"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation>Magic Fillet: yarıçap sıfırdan büyük olmalı</translation>
     </message>
@@ -2157,7 +2168,8 @@
         <translation>Magic Fillet: geometri çekirdeği bu yarıçapta çöktü ya da takıldı. FreeCAD etkilenmedi. Biraz farklı bir yarıçap deneyin</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+3"/>
+        <location line="+15"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation>Magic Fillet: fillet yapılamadı. Daha küçük bir yarıçap deneyin</translation>
     </message>
@@ -2191,30 +2203,30 @@
         <translation>Magic Fillet: bu kenarlara bu yarıçap uygulanamıyor: %s</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+69"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation>%s iç ve dış kenarları birlikte yuvarlatıyor: desen araçları yalnızca birini kopyalayabilir. Ayrı fillet&apos;ler kullanın ya da desende Whole shape modunu seçin.
 </translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-956"/>
+        <location filename="../../magicfillet_gui.py" line="-1097"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation>Kenarın bütün halkasını seçer. Yeniden tıklayınca öbür yüzün halkasına, sonra tek kenara geçer</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+114"/>
         <source>Edit Magic Fillet</source>
         <translation>Magic Fillet&apos;i düzenle</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+213"/>
         <source>This radius does not work here</source>
         <translation>Bu yarıçap burada olmuyor</translation>
     </message>
     <message>
         <location filename="../../commands.py" line="-342"/>
-        <location filename="../../magicfillet_gui.py" line="+401"/>
+        <location filename="../../magicfillet_gui.py" line="+499"/>
         <source>Magic Fillet</source>
         <translation>Magic Fillet</translation>
     </message>
@@ -2265,32 +2277,67 @@
         <translation>Birbirine teğet devam eden kenarlar tek kenar sayılır</translation>
     </message>
     <message>
-        <location line="-437"/>
+        <location line="-535"/>
         <source>%s: works</source>
         <translation>%s: oluyor</translation>
     </message>
     <message>
-        <location line="+422"/>
+        <location line="+520"/>
         <source>Place (%)</source>
         <translation>Yer (%)</translation>
     </message>
     <message>
-        <location line="-722"/>
+        <location line="-835"/>
         <source>Single edge</source>
         <translation>Tek kenar</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+311"/>
         <source>With a changing radius no point may be larger than the largest smooth radius (%s) for now</source>
         <translation>Değişken yarıçapta şimdilik hiçbir nokta en büyük teğet yarıçaptan (%s) büyük olamaz</translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+244"/>
+        <source>Click a flat face, or a datum or origin plane (also in the tree).</source>
+        <translation>Düz bir yüze, datum ya da origin düzlemine tıklayın (ağaçtan da olur).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>This is not a flat face or a plane that can be used here.</source>
+        <translation>Bu, burada kullanılabilecek düz bir yüz ya da düzlem değil.</translation>
+    </message>
+    <message>
+        <location line="+286"/>
+        <source>Cutting planes</source>
+        <translation>Kesme düzlemleri</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet is made only between two planes, or on one side of a single plane. Outside them the edge stays sharp</source>
+        <translation>Fillet yalnız iki düzlemin arasında ya da tek düzlemin bir yanında yapılır. Dışarıda kenar keskin kalır</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick plane</source>
+        <translation>Düzlem seç</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Other side</source>
+        <translation>Öteki yan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One plane: the fillet goes to its other side. Two planes: outside them instead of between them</source>
+        <translation>Tek düzlem: fillet öteki yana geçer. İki düzlem: aralarında değil, dışlarında yapılır</translation>
+    </message>
+    <message>
+        <location line="+148"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation>Yuvarlatılacak kenarlara 3B görünümde tıklayın.</translation>
     </message>
     <message>
-        <location line="-883"/>
+        <location line="-1018"/>
         <source>Loop</source>
         <translation>Loop</translation>
     </message>

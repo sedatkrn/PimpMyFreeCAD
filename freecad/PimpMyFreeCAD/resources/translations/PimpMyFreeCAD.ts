@@ -427,7 +427,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../magicfillet_gui.py" line="+829"/>
+        <location filename="../../magicfillet_gui.py" line="+942"/>
         <location filename="../../magicloft_gui.py" line="+941"/>
         <location line="+51"/>
         <location filename="../../railpipe_gui.py" line="+5"/>
@@ -442,6 +442,7 @@
     <message>
         <location line="+3"/>
         <location filename="../../magicfillet_gui.py" line="+1"/>
+        <location line="+19"/>
         <location filename="../../magicloft_gui.py" line="-51"/>
         <location line="+54"/>
         <location filename="../../railpipe_gui.py" line="+1"/>
@@ -733,7 +734,7 @@
     </message>
     <message>
         <location line="+10"/>
-        <location filename="../../magicfillet_gui.py" line="-46"/>
+        <location filename="../../magicfillet_gui.py" line="-65"/>
         <source>Magic Fillet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1089,7 +1090,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet_gui.py" line="-713"/>
+        <location filename="../../magicfillet_gui.py" line="-826"/>
         <source>Selects the whole loop of edges. Click again for the loop of the other face, then for the single edge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1109,12 +1110,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+96"/>
         <source>Edit Magic Fillet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+213"/>
         <source>This radius does not work here</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1129,7 +1130,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+397"/>
+        <location line="+240"/>
+        <source>Click a flat face, or a datum or origin plane (also in the tree).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>This is not a flat face or a plane that can be used here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+240"/>
         <source>Drag the arrow to change the radius. Double-click the edge to put a radius point there, then drag its arrow. Drag the point itself to slide it along the edge.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1194,7 +1205,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+6"/>
+        <source>Cutting planes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The fillet is made only between two planes, or on one side of a single plane. Outside them the edge stays sharp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Other side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One plane: the fillet goes to its other side. Two planes: outside them instead of between them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+148"/>
         <source>Click the edges to round in the 3D view.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2219,25 +2255,25 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../magicfillet.py" line="+1749"/>
+        <location filename="../../magicfillet.py" line="+2655"/>
         <source>Magic Fillet: a selected edge no longer exists; select it again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+608"/>
-        <location filename="../../magicfillet_gui.py" line="+56"/>
+        <location line="+632"/>
+        <location filename="../../magicfillet_gui.py" line="+62"/>
         <source>Magic Fillet: select at least one edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-600"/>
-        <location line="+93"/>
+        <location line="-624"/>
+        <location line="+100"/>
         <source>Magic Fillet: the Body has no solid yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-52"/>
         <source>Magic Fillet: the radius must be larger than zero</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2247,7 +2283,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>Magic Fillet: %s works with one radius for now, not with a changing one</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2262,12 +2298,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-14"/>
+        <location line="+15"/>
         <source>Magic Fillet: the fillet failed. Try a smaller radius</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-443"/>
+        <source>Magic Fillet: a cutting plane no longer exists or is not flat; select it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Magic Fillet: no selected edge lies on this side of the cutting planes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+421"/>
         <source>%s: the result is valid, but its strict check did not finish. A slightly different radius is safer.
 </source>
         <translation type="unfinished"></translation>
@@ -2279,7 +2326,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+63"/>
         <source>%s rounds inner and outer edges together: patterns can copy only one of them. Use separate fillets, or the pattern mode Whole shape.
 </source>
         <translation type="unfinished"></translation>
