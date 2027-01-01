@@ -21,6 +21,7 @@
   Inner corners on a flat floor that runs out to nothing between two walls, or ends at a hole: the floor is extended, the fillet made there
   and trimmed along the floor's own outline.
   Walls split into several faces by lines (a pocket drawn along other edges): the fillet of a straight corner runs on over the lines.
+  A body that FreeCAD calls invalid only because its edge tolerances became too tight is mended in a copy before the calculation.
   Cutting planes: pick one or two planes (flat face, datum or origin plane) and the fillet is made only on one side of the plane, between
   the two, or outside them; the edge stays sharp elsewhere.
   A radius that ends exactly where the face ends (0.6 mm on a 0.6 mm strip) works. Long chains on bodies with many faces no longer

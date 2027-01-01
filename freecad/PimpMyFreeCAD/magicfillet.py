@@ -2176,10 +2176,35 @@ def _fits(base, shape, jobs):
     return lo <= shape.Volume - base.Volume <= hi
 
 
+def _mended(base):
+    """Gecersiz gorunen govdenin onarilmis kopyasi; eleman sirasi ayni kalir. Onceki adimlardan gelen govdede kenar toleransi bazen
+    0.0000001 mm'ye inmis oluyor: yuzler yerinde ama 'kapanmiyor' (olculdu). Kopyada tolerans gerektigi kadar acilir."""
+    for tol in (1e-6, 1e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3):
+        c = base.copy()
+        c.limitTolerance(tol)
+        if c.isValid():
+            return c if len(c.Edges) == len(base.Edges) and len(c.Faces) == len(base.Faces) else None
+    return None
+
+
+def _moved(base, jobs):
+    """Ayni isler, elemanlari ayni sirada olan baska bir kopyada."""
+    out = []
+    for ch, law in jobs:
+        c = Chain(base, [x[:2] for x in ch.items], ch.closed)
+        c.cut, c.stops, c.extend = ch.cut, ch.stops, ch.extend
+        out.append((c, Law(c, law.pts, law.radius)))
+    return out
+
+
 def solve(base, jobs, last=False, watch=None):
     """jobs: [(Chain, Law)]. (adsiz sekil, gecmisi, siki denetimden gecti mi) ya da None (yapilamadi). Sira: OCCT, dikisi
     kaydirip OCCT, karsilikli kenarlari ayri ayri, zincirleri sirayla; siki denetimden gecen ilk sonuc, yoksa gecerli
     olan ilki. watch: hesap sureci ilerlemeyi oradan izler, coken / takilan yollari (skip) atlatir."""
+    if not last and not base.isValid():
+        good = _mended(base)
+        if good is not None:
+            return solve(good, _moved(good, jobs), last, watch)
     if any(ch.extend for ch, _law in jobs):
         return _extended(base, jobs, watch)
     if any(ch.cut for ch, _law in jobs):
