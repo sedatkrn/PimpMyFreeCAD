@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Magic Fillet:** edges that run between many small faces joined smoothly (the rim of a pocket in a rounded body) can be filleted;
+  on such edges the calculation can take up to a minute.
+- **Magic Fillet:** a fillet as tall as the wall beside it is exact and much faster. Where its edge ends within 0.005 mm of the
+  wall's far edge, or within the body's own corner tolerance, the two count as one edge. For a flat floor with walls square to it.
+
 ## 0.8.0 (2027-01-01)
 
 - **New tool: Magic Fillet (PartDesign).** Rounds edges with one radius or with a radius that changes along the edge: put points on
