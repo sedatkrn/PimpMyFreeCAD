@@ -838,7 +838,7 @@ def _apply(base, bit, i0, inner, fuzzy=0.0, merge=True):
             own = [min(own, key=lambda j: bf[j - 1].distToShape(f)[0])]
         src = i0 if not isinstance(i0, list) else min(i0, key=lambda x: max(x[1].distToShape(Part.Vertex(m))[0] for m in M))[0]
         names["Face%d" % i] = ("Face%d" % own[0], False) if own else ("Edge%d" % (src + 1), True)
-    res = (A.fuse([B], fuzzy) if fuzzy else A.fuse(B)) if inner else A.cut(B)
+    res = (A.fuse([B], fuzzy) if fuzzy else A.fuse(B)) if inner else A.cut([B], fuzzy) if fuzzy else A.cut(B)
     if len(res.Solids) != 1:
         return None
     same = {"%s%d" % (n, i): ("%s%d" % (n, i), False) for n, x in
@@ -2014,6 +2014,338 @@ def _profiled(base, jobs, ask=False):
     return over if ask else cur
 
 
+# ------------------------------------------------------------------ parcali yuzlerin uzerinden yuvarlanan top (Sedat Kuran)
+# Kenarin bir yani birbirine yumusak baglanan cok sayida kucuk yuzse OCCT bir yuzden otekine gecemiyor. Burada her yan tek yuzey
+# sayilir: topun merkezi adim adim bulunur (iki yana da yaricap kadar uzak), degme yerlerinden yuzey ve kesici kurulur.
+class _Skin(object):
+    """Kenarin bir yaninda yumusak suren butun yuzler, tek yuzey gibi."""
+
+    def __init__(self, base, seeds, avoid, reach, line):
+        F, todo = list(seeds), list(seeds)
+        while todo:
+            f = todo.pop()
+            for e in f.Edges:
+                if e.Degenerated or e.isSeam(f) or e.distToShape(line)[0] > reach:
+                    continue
+                p = e.valueAt(sum(e.ParameterRange) / 2)
+                for g in _faces_of(base, e):
+                    if any(g.isSame(x) for x in F) or any(g.isSame(x) for x in avoid):
+                        continue
+                    if f.normalAt(*f.Surface.parameter(p)).getAngle(g.normalAt(*g.Surface.parameter(p))) < SEAM:
+                        F.append(g)
+                        todo.append(g)
+        self.faces, self.boxes, self.last = F, [f.BoundBox for f in F], 0
+
+    def near(self, c):
+        """(uzaklik, nokta, yuz)."""
+        v, best = Part.Vertex(c), None
+        for i in [self.last] + [k for k in range(len(self.faces)) if k != self.last]:
+            if best is not None:
+                b = self.boxes[i]
+                if V(max(b.XMin - c.x, 0, c.x - b.XMax), max(b.YMin - c.y, 0, c.y - b.YMax),
+                     max(b.ZMin - c.z, 0, c.z - b.ZMax)).Length >= best[0]:
+                    continue
+            d, pts = self.faces[i].distToShape(v)[:2]
+            if best is None or d < best[0] - 1e-12:
+                best = (d, pts[0][0], i)
+        self.last = best[2]
+        return best[0], best[1], self.faces[best[2]]
+
+
+def _seat(A, B, p, t, n, r, side, c=None):
+    """Topun yeri: merkezi p'deki dik duzlemde, iki yana da r uzaklikta: (merkez, degme yeri A, B) ya da None (yuzun sonunda kaliyor)."""
+    if c is None:
+        c = p - (n[0] + n[1]) * (side * r / (1 + n[0].dot(n[1])))
+    for _k in range(60):
+        c = c - t * (c - p).dot(t)
+        (da, qa, fa), (db, qb, fb) = A.near(c), B.near(c)
+        if da < 1e-9 or db < 1e-9:
+            return None
+        a, b, ea, eb = (c - qa) * (1 / da), (c - qb) * (1 / db), r - da, r - db
+        if max(abs(ea), abs(eb)) < 1e-8 * max(1.0, r):
+            break
+        a, b = a - t * a.dot(t), b - t * b.dot(t)
+        aa, ab, bb = a.dot(a), a.dot(b), b.dot(b)
+        D = aa * bb - ab * ab
+        if abs(D) < 1e-12:
+            return None
+        d = a * ((ea * bb - eb * ab) / D) + b * ((eb * aa - ea * ab) / D)
+        k = (0.25 if _k < 30 else 0.1) * r                 # kavisli yuzde uzun adim ileri geri sicriyor
+        c = c + (d * (k / d.Length) if d.Length > k else d)
+    else:
+        return None
+    for q, f in ((qa, fa), (qb, fb)):                      # yuze teget mi, yoksa kenarina mi dayaniyor
+        if -side * (c - q).normalize().dot(f.normalAt(*f.Surface.parameter(q))) < math.cos(SEAM):
+            return None
+    return c, qa, qb
+
+
+class _Roll(object):
+    """Zincirin [lo, hi] parcasinda yuvarlanan topun kesici / dolgu parcasi."""
+
+    def __init__(self, base, ch, r, lo, hi):
+        self.ch, self.r, self.lo, self.hi = ch, r, lo, hi
+        self.F, last = {}, None
+        for i, _f, s0, n in ch.items:
+            x = _faces_at(base, ch.edges[i])
+            f = list(x[5])
+            if len(f) != 2:
+                raise ValueError("faces")
+            N = [g.normalAt(*g.Surface.parameter(ch.at(s0)[0])) for g in f]
+            if last is not None and N[0].dot(last[0]) + N[1].dot(last[1]) < N[1].dot(last[0]) + N[0].dot(last[1]):
+                f.reverse()
+            last = [g.normalAt(*g.Surface.parameter(ch.at(s0 + n)[0])) for g in f]
+            self.F[i] = f
+        self.inner = _faces_at(base, ch.edges[ch.items[0][0]])[4]
+        self.side = -1 if self.inner else 1
+        line = Part.makeCompound([e.copy() for e in ch.edges.values()])
+        a, b = [x[0] for x in self.F.values()], [x[1] for x in self.F.values()]
+        self.A = _Skin(base, a, b, 4.0 * r, line)
+        self.B = _Skin(base, b, self.A.faces, 4.0 * r, line)
+        self.got = self._march()
+
+    def _cut(self, s, c=None):
+        p, t = self.ch.at(s)
+        t, r = V(t).normalize(), self.r
+        n = [f.normalAt(*f.Surface.parameter(p)) for f in self.F[self.ch.edge_at(s)[0]]]
+        x = _seat(self.A, self.B, p, t, n, r, self.side, c)
+        if x is None:
+            return None
+        return self._profile(s, p, t, *x)
+
+    def _profile(self, s, p, t, c, qa, qb):
+        r = self.r
+        a, b = (qa - c) * (1 / r), (qb - c) * (1 / r)
+        up, half = (a + b).normalize(), a.getAngle(b) / 2
+        o = 0.3 * r
+        return {"s": s, "p": p, "t": t, "c": c, "w": math.cos(half), "up": up,
+                "P": [qa, c + up * (r / math.cos(half)), qb, qa + a * o, p + (a + b) * (o / (1 + a.dot(b))), qb + b * o]}
+
+    def _march(self):
+        S = {self.lo, self.hi}
+        for _i, _f, s0, n in self.ch.items:
+            S |= {s0 + n * k / 4 for k in range(5) if self.lo < s0 + n * k / 4 < self.hi}
+        got, c = {}, None
+        for s in sorted(S):                                # once kendi tahmininden, olmazsa komsu kesitin merkezinden
+            g = self._cut(s)
+            if g is None and c is not None:
+                g = self._cut(s, self.ch.at(s)[0] + c)
+            got[s] = g
+            c = None if g is None else g["c"] - g["p"]
+        for _k in range(8):                                # kesitler, aradaki egri 0.0002 r'ye oturana kadar siklasir
+            if any(g is None for g in got.values()):
+                return None
+            K = sorted(got)
+            C = [_through_points([got[k]["P"][j] for k in K], K) for j in range(3)]
+            add = {}
+            for x, y in zip(K, K[1:]):
+                if y - x < 0.02 * self.r:
+                    continue
+                g = self._cut((x + y) / 2, (got[x]["c"] + got[y]["c"]) * 0.5)
+                if g is None or max(c.value(g["s"]).distanceToPoint(g["P"][j]) for j, c in enumerate(C)) > 2e-4 * self.r:
+                    add[(x + y) / 2] = g
+            if not add or len(got) > 500:
+                break
+            got.update(add)
+        return None if any(g is None for g in got.values()) else [got[k] for k in sorted(got)]
+
+    def seen_in(self, shape):
+        """Sonuc dogru mu, hacme bakmadan: parcali BSpline yuzlerde OCCT'nin hacmi iki katina kadar sapiyor (olculdu). Yayin noktalari
+        sonucun yuzeyinde, yayin iki yani dolu / bos, degme yerinin hemen otesinde eski yuz yerinde olmali."""
+        shell, solid = shape.Shells[0], shape.Solids[0]
+        n, r = len(self.got), self.r
+        lo, hi = self.got[0]["s"], self.got[-1]["s"]
+        rim = [g for g in self.got if min(g["s"] - lo, hi - g["s"]) > min(0.25 * (hi - lo), 1.5 * r)] or [self.got[n // 2]]
+        odd = 0                                            # OCCT'nin ic / dis cevabi tek tuk noktada yanilabiliyor
+        for g in rim[::max(1, len(rim) // 20)]:
+            c, half = g["c"], math.acos(min(1.0, g["w"]))
+            w = (g["P"][2] - g["P"][0]).normalize()
+            for x in (-0.7, 0.0, 0.7):
+                d = g["up"] * math.cos(half * x) + w * math.sin(half * x)
+                if shell.distToShape(Part.Vertex(c + d * r))[0] > 2e-3 * r:
+                    return False
+                odd += solid.isInside(c + d * (0.98 * r), 1e-6, False) == self.inner
+                odd += solid.isInside(c + d * (1.02 * r), 1e-6, False) != self.inner
+            for q, S, k in ((g["P"][0], self.A, -1), (g["P"][2], self.B, 1)):
+                e = (q - c).normalize()
+                z = w * k - e * (w * k).dot(e)             # yuz boyunca, yaydan uzaga
+                y = S.near(q + z.normalize() * (0.1 * r))[1]
+                if shell.distToShape(Part.Vertex(y))[0] > 2e-3 * r:
+                    return False
+        return odd <= 2
+
+    def beyond(self, end, far):
+        """Gonye icin kosenin otesi: top, suren yuzun gercek sekli ile kosede biten duvarin duz uzantisi arasinda yuvarlanir.
+        Uzaklasan kesitler ya da None."""
+        g = self.got[end]
+        t = g["t"] * (1 if end else -1)
+        S = [self.A, self.B]
+        size = 20.0 * (self.r + far)
+        for k, j in ((0, 0), (1, 2)):
+            n = (g["P"][j] - g["c"]).normalize()
+            if min(f.distToShape(Part.Vertex(g["P"][j] + t * (0.3 * self.r)))[0] for f in S[k].faces) > 0.05 * self.r:
+                w = Part.makePlane(size, size, V(-size / 2, -size / 2, 0))
+                w.Placement = App.Placement(g["P"][j], App.Rotation(V(0, 0, 1), n * (1 if self.side > 0 else -1)))
+                S[k] = _Skin.__new__(_Skin)
+                S[k].faces, S[k].boxes, S[k].last = [w], [w.BoundBox], 0
+        out, c = [], g["c"]
+        for k in range(1, 9):
+            p = g["p"] + t * (far * k / 8)
+            x = _seat(S[0], S[1], p, g["t"], None, self.r, self.side, c + t * (far / 8))
+            if x is None:
+                return None
+            c = x[0]
+            out.append(self._profile(g["s"] + far * k / 8 * (1 if end else -1), p, g["t"], *x))
+        return out
+
+    def solids(self, ends, far, more=(None, None)):
+        """(yuva, yuvarlak parca). Yuva: kenardan topun merkezine kadar, yuzlere dik yanlarla; parca: merkezden yaya kadar. ends: iki uctaki sinir (nokta, iceri
+        bakan normal)."""
+        r = self.r
+        G = [dict(g) for g in (more[0] or [])[::-1] + self.got + (more[1] or [])]
+        for g in G:
+            g["P"] = g["P"] + [g["c"]]
+
+        def moved(g, d):                                   # ucun disinda ayni kesit, duz uzar
+            t = g["t"]
+            return dict(g, s=g["s"] + d, P=[q - t * (q - g["p"]).dot(t) + t * d for q in g["P"]])
+        G = [moved(G[0], -far), moved(G[0], -0.5 * far)] + G + [moved(G[-1], 0.5 * far), moved(G[-1], far)]
+        par = [g["s"] for g in G]
+        R = [_through_points([g["P"][j] * (g["w"] if j == 1 else 1.0) for g in G], par) for j in range(7)]
+        W = _through_points([V(g["w"], g["s"], 0) for g in G], par)
+        kn, mu, w = W.getKnots(), W.getMultiplicities(), [q.x for q in W.getPoles()]
+
+        def face(*rows):
+            k = len(rows)
+            P = [[q * (1 / x) if i == 1 else q for q, x in zip(R[i].getPoles(), w)] for i in rows]
+            f = Part.BSplineSurface()
+            f.buildFromPolesMultsKnots(P, [k, k], mu, [0.0, 1.0], kn, False, False, k - 1, 3,
+                                       [list(w) if i == 1 else [1.0] * len(w) for i in rows])
+            return f.toShape()
+
+        def body(faces):
+            ends_ = [Part.Face(Part.Wire(Part.__sortEdges__([f.Surface.vIso(v).toShape(0, 1) for f in faces]))) for v in (par[0], par[-1])]
+            c = Part.Compound(faces + ends_)
+            c.sewShape(1e-5)
+            if len(c.Shells) != 1:
+                return None
+            x = Part.Solid(c.Shells[0])
+            if x.Volume < 0:
+                x.reverse()
+            for (p, t), m, g in zip(ends, more, (G[0], G[-1])):        # ucun disi; yalniz orada, halkanin karsi yani kirpilmasin
+                deep = g["p"].distanceToPoint(p) + far + (m and abs(m[-1]["s"] - m[0]["s"]) * 1.2 or 0.0) + 2.0 * r
+                wide = deep + 3.0 * r
+                b = Part.makeBox(2 * wide, 2 * wide, deep, V(-wide, -wide, 0))
+                b.Placement = App.Placement(p, App.Rotation(V(0, 0, 1), t * -1))
+                x = x.cut(b)
+            if not x.Solids:
+                return None
+            x = max(x.Solids, key=lambda q: q.Volume)
+            return x if x.isValid() else None
+        return body([face(3, 6), face(6, 5), face(5, 4), face(4, 3)]), body([face(0, 1, 2), face(2, 6), face(6, 0)])
+
+
+def _through_points(P, par):
+    c = Part.BSplineCurve()
+    c.interpolate(Points=P, Parameters=[float(x) for x in par])
+    return c
+
+
+def _patched(base, jobs):
+    """Zincirin bir yaninda yumusak baglanan birden cok yuz var mi: _rolled orada ise yarar."""
+    for ch, _law in jobs:
+        for i in ch.edges:
+            for f in _faces_of(base, ch.edges[i]):
+                for e in f.Edges:
+                    if not e.Degenerated and not e.isSeam(f) and not e.isSame(ch.edges[i]) and not _sharp(base, e) \
+                            and len(_faces_of(base, e)) == 2:
+                        return True
+    return False
+
+
+def _rolled(base, jobs, tick=lambda: None):
+    """Butun zincirler yuvarlanan topla (_Roll). Zincirlerin bulustugu kosede iki kesici aciortay duzleminde gonye birlesir.
+    (sekil, gecmis) ya da None."""
+    if any(not law.constant or not ch.items for ch, law in jobs):
+        return None
+    parts = []                                             # [_Roll, [(nokta, iceri normal)] * 2, kosenin otesindeki kesitler * 2]
+    for ch, law in jobs:
+        cuts = [0.0, ch.L / 2, ch.L] if ch.closed else [0.0, ch.L]
+        for lo, hi in zip(cuts, cuts[1:]):
+            x = _Roll(base, ch, law.R[0], lo, hi)
+            tick()                                         # hesap suruyor: FreeCAD takildi sanip sureci kapatmasin
+            if x.got is None:
+                return None
+            E = [(x.got[0]["p"], x.got[0]["t"]), (x.got[-1]["p"], x.got[-1]["t"] * -1)]
+            parts.append([x, E, [None, None]])
+    plain = [list(x[1]) for x in parts]
+    for i, x in enumerate(parts):
+        for k in (0, 1):
+            p, t = plain[i][k]
+            mates = [(j, m) for j in range(len(parts)) for m in (0, 1) if (j, m) != (i, k) and plain[j][m][0].distanceToPoint(p) < 5e-3]
+            if len(mates) > 1:
+                return None                                # uc kenarin kosesi: kure yamasi gerekir
+            for j, m in mates:
+                u = plain[j][m][1]
+                if parts[j][0].inner != x[0].inner or parts[j][0].r != x[0].r or (t - u).Length < 0.5:
+                    return None
+                x[1][k] = (p, (t - u).normalize())
+                turn = (t * -1).getAngle(u)                # iki kenar duz devam etseydi 0
+                if turn > SEAM:
+                    far = x[0].r * math.tan(min(turn, 2.4) / 2) * max(1.0, _spread(base, x[0].ch))
+                    x[2][k] = next((m for m in (x[0].beyond(-1 if k else 0, far * z + 0.2 * x[0].r) for z in (1.4, 1.15, 1.0)) if m), None)
+                    if x[2][k] is None:
+                        return None
+    tools = []
+    for x in parts:                                        # ucun payi: kirpma bir boyda tutmazsa otekinde tutuyor
+        for k in (0.5, 0.3, 0.8, 1.2):
+            t = x[0].solids(x[1], k * x[0].r, x[2])
+            if t[0] is not None and t[1] is not None:
+                one = t[0].cut(t[1])                       # kesici: yuva eksi yuvarlak parca
+                if len(one.Solids) == 1 and one.isValid():
+                    break
+        else:
+            return None
+        tools.append((x[0], one.Solids[0], t))
+        tick()
+
+    def linked(got, cur):                                  # kenar adlari hep asil govdenin; oteki adlar zincirlenir
+        return got if cur is None else (got[0], {k: v if v[1] and v[0].startswith("Edge") else cur[1][v[0]] for k, v in got[1].items()
+                                                 if v[1] and v[0].startswith("Edge") or v[0] in cur[1]})
+    for fuzzy in (0.0, 1e-4, 1e-3):
+        cur = None
+        for x, one, (slot, plug) in tools:
+            # tek kesici yuze teget gelir, bazen bir parcayi atliyor; yuva + parca'da teget kesim yok
+            for steps in (((one, x.inner),), ((slot, x.inner), (plug, not x.inner))):
+                now = cur
+                for t, add in steps:
+                    tick()
+                    try:
+                        got = _apply(base if now is None else now[0], t, list(x.ch.edges.items()), add, fuzzy, merge=False)
+                    except Exception:                      # bos sonuc: siradaki yol
+                        got = None
+                    if got is None or not usable(got[0]):
+                        now = None
+                        break
+                    now = linked(got, now)
+                if now is not None and x.seen_in(now[0]):
+                    break
+                now = None
+            cur = now
+            if cur is None:
+                break
+        if cur is None:
+            continue
+        for tol in (1e-5, 1e-4, 1e-3, 5e-3):               # elle kurulan yuzeyin izi yuze 0.00001 mm'den uzak olabiliyor
+            c = cur[0].copy()
+            c.limitTolerance(tol)
+            if clean(c)[1] and len(c.Edges) == len(cur[0].Edges):
+                return c, cur[1]
+            tick()
+        return cur                                         # sekli dogru, siki denetimde kucuk kusuru var: yeniden denemek duzeltmiyor
+    return None
+
+
 def _outlined(base, jobs):
     """Ic kose, duz zemin ve ona dik duvarlar; zemin bir ucta sifira iniyor ya da bir delikte bitiyor. Zemin her yana uzatilir, fillet
     sade govdede yapilir (zincir uclarindan tegetle surer), dolgu zeminin kendi cizgisinden yukari cikan duvarla kirpilir."""
@@ -2255,8 +2587,23 @@ def solve(base, jobs, last=False, watch=None):
         # yaricap bir yerde yuze sigmiyorsa once bu kural (top yuze baska yerde degiyorsa gecerli), degilse yedek
         ways.insert(0 if wide else min(1, len(ways)), own)
         rim = rim and not wide
-    line = flat = None
+    line = flat = ball = snap = None
     if not last:
+        def snap():
+            return _snapped(base, jobs)
+        try:
+            meets = _snapped(base, jobs, True)
+        except Exception:
+            meets = None
+        def ball():
+            return _rolled(base, jobs, lambda: watch is not None and watch.way(ways.index(ball)))
+        try:
+            many = _patched(base, jobs)
+        except Exception:
+            many = False
+        if many:
+            ways.insert(min(2, len(ways)), ball)
+
         def flat():
             return _profiled(base, jobs)
         try:
@@ -2269,6 +2616,8 @@ def solve(base, jobs, last=False, watch=None):
         def line():
             return _outlined(base, jobs)
         ways.append(line)
+        if meets:                                          # fillet'in kenari duvarin kenarina biniyor: once bu
+            ways.insert(0, snap)
     for k, way in enumerate(ways):
         if watch is not None:
             if k in watch.skip:
@@ -2278,7 +2627,7 @@ def solve(base, jobs, last=False, watch=None):
             res = way()
         except Exception:                                  # bir yol patlarsa siradaki denenir
             res = None
-        if res is None or way not in (own, line, flat) and not _fits(base, res[0], near if way is trim else jobs) or not usable(res[0]):
+        if res is None or way not in (own, line, flat, ball, snap) and not _fits(base, res[0], near if way is trim else jobs) or not usable(res[0]):
             continue
         if first is None:
             first = (res[0], res[1], False)
@@ -2289,7 +2638,7 @@ def solve(base, jobs, last=False, watch=None):
         tidy = _tidy(res)
         if tidy is not res:
             return tidy[0], tidy[1], True
-        if rim and k == 0:
+        if rim and k == 0 or way is ball:
             return first
     return first
 
@@ -2519,6 +2868,79 @@ def _just_under(base, jobs, mates=True):
         hit = hit or bool(lim)
         out.append((ch, Law(ch, [], min(lim) * (1 - 1e-3)) if lim else law))
     return out if hit else None
+
+
+SNAP = 0.005                               # mm: bundan yakin kenarlar tek kenar sayilir
+
+
+def _snapped(base, jobs, ask=False):
+    """Kenar yakinsama (Sedat Kuran): fillet'in kenari duvarin oteki kenarina SNAP'ten (ya da govdenin kendi kose payindan) yakin
+    bitiyorsa ikisi tek kenardir, yaricap tam duvar boyu alinir. OCCT aradaki ince seridi cozemiyor. Duz zemin, ona dik duvarlar:
+    fillet zeminden yukseltilen temiz bir blokta yapilir (orada duvar bitmiyor), blogun yuvarlanan kosesi govdeye islenir.
+    ask: yalniz kural gecerli mi. (sekil, gecmis) ya da None."""
+    R = [law.R[0] for _ch, law in jobs]
+    if any(not law.constant for _c, law in jobs) or max(R) - min(R) > 1e-9:
+        return None
+    picked = [(i, e) for ch, _l in jobs for i, e in ch.edges.items()]
+    faces = [_faces_of(base, e) for _i, e in picked]
+    if any(len(x) != 2 for x in faces):
+        return None
+
+    def upright(f, e, n):                                  # duvar zemine dik: normali her yerde n'ye dik
+        a, b = e.ParameterRange
+        return all(abs(f.normalAt(*f.Surface.parameter(e.valueAt(a + (b - a) * k))).dot(n)) < 1e-6 for k in (0.02, 0.35, 0.7, 0.98))
+
+    def height(f, e, n):                                   # duvarin boyu kenar boyunca: (en az, en cok)
+        out, (a, b) = [], e.ParameterRange
+        size = f.BoundBox.DiagonalLength + 1.0
+        for k in (0.03, 0.25, 0.5, 0.75, 0.97):
+            q = e.valueAt(a + (b - a) * k)
+            ray = f.common(Part.makeLine(q, q + n * size))
+            out.append(ray.Length)
+        return min(out), max(out)
+    for F in faces[0]:
+        if F.Surface.TypeId != "Part::GeomPlane" or not all(any(x.isSame(F) for x in y) for y in faces):
+            continue
+        n = F.normalAt(0, 0)
+        kind = {_faces_at(base, e)[4] for _i, e in picked}
+        if len(kind) != 1:
+            return None
+        inner = kind.pop()
+        up = n if inner else n * -1
+        walls = [next(x for x in y if not x.isSame(F)) for y in faces]
+        if not all(upright(w, e, n) for w, (_i, e) in zip(walls, picked)):
+            continue
+        ends = [v for _i, e in picked for v in e.Vertexes]
+        rest = [e for e in F.Edges if not any(e.isSame(x) for _i, x in picked) and any(v.isSame(w) for v in e.Vertexes for w in ends)]
+
+        def stands(e):                                     # zincirin dayandigi yan duvar da dik olmali, yoksa ucu baska biter
+            w = [x for x in _faces_of(base, e) if not x.isSame(F)]
+            return len(w) == 1 and upright(w[0], e, n) and _faces_at(base, e)[4] == inner and height(w[0], e, up)[0] >= R[0] - SNAP
+        if not all(stands(e) for e in rest):
+            continue
+        H = [height(w, e, up) for w, (_i, e) in zip(walls, picked)]
+        loose = max(SNAP, 2.0 * max(v.Tolerance for w in walls for v in w.Vertexes))
+        lim = [h for x in H for h in x if abs(h - R[0]) <= loose * 1.01]
+        if not lim or min(x[0] for x in H) < R[0] - loose * 1.01:
+            continue
+        if ask:
+            return True
+        r = min(lim)
+        block = F.extrude(up * (2.0 * r + 1.0))
+        block = block.Solids[0]
+        E = []
+        for _i, e in picked:
+            q = Part.Vertex(e.valueAt(sum(e.ParameterRange) / 2))
+            E.append(min(block.Edges, key=lambda x: x.distToShape(q)[0]))
+        bit = block.cut(block.makeFillet(r, E))
+        if not bit.Solids or not bit.isValid():
+            return None
+        for fuzzy in (0.0, 1e-3, SNAP):
+            res = _apply(base, bit, picked, inner, fuzzy, merge=False)
+            if res is not None and usable(res[0]) and abs(abs(res[0].Volume - base.Volume) / bit.Volume - 1) < 5e-3:
+                return res
+        return None
+    return None
 
 
 def _reseamed(base, jobs):

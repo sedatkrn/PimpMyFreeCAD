@@ -471,6 +471,15 @@ else:
     got = mf._solved(BOX, [(ch, mf.Law(ch, [], 4.5)) for ch in c])[0]
     check("next radius after that", got is not None and near(BOX.Volume - got[0].Volume, SQUARE * 4.5 ** 2 * 40))
 
+# a fillet as tall as the wall: edges closer than 0.005 mm are one edge
+for r_ in (4.997, 5.0, 5.003):
+    box_ = Part.makeBox(60, 40, 20).cut(Part.makeBox(40, 20, 5, V(10, 10, 15)))
+    d_, b_, f_ = body(box_)
+    o_ = fillet(b_, f_, [edge(box_, (10, 10, 15), (50, 10, 15))], r_)
+    check("pocket 5 mm deep, radius %g: exact, no sliver" % r_,
+          good(o_) and near(o_.Shape.Volume - box_.Volume, 25 * (1 - math.pi / 4) * 40, 1e-5) and min(e.Length for e in o_.Shape.Edges) > 1)
+    App.closeDocument(d_.Name)
+
 print("FAILED: %s" % FAILED if FAILED else "all ok")
 for d in list(App.listDocuments()):
     App.closeDocument(d)
